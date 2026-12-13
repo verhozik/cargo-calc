@@ -152,12 +152,21 @@ function globalSearch() {
 function saveSettings() { save(K.settings, { dark: document.body.classList.contains('dark'), compact: document.body.classList.contains('compact'), commission: document.getElementById('commissionRate').value }); }
 function toggleDark() { document.body.classList.toggle('dark'); saveSettings(); }
 function toggleCompact() { document.body.classList.toggle('compact'); saveSettings(); }
+function toggleImportText() {
+  const t = document.getElementById('importText');
+  const b = document.getElementById('applyTextBtn');
+  const show = t.style.display === 'none';
+  t.style.display = show ? 'block' : 'none';
+  b.style.display = show ? 'block' : 'none';
+}
+
 function exportAllData() {
   const data = {}; Object.keys(K).forEach(k => data[k] = load(K[k], {}));
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url; a.download = 'cargo-backup.json'; a.click(); URL.revokeObjectURL(url);
 }
+
 function importAllData(e) {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
@@ -166,28 +175,36 @@ function importAllData(e) {
       const data = JSON.parse(ev.target.result);
       if (!confirm('Заменить все текущие данные данными из бэкапа?')) return;
       let imported = 0;
-      Object.keys(K).forEach(k => {
-        if (data[k]) {
-          save(K[k], data[k]);
-          imported++;
-        }
+      Object.keys(K).forEach(k => { if (data[k]) { save(K[k], data[k]); imported++; } });
+      // Поддержка старых ключей
+      const oldMap = { cargo_boxes: K.boxes, cargo_rates: K.rates, cargo_settings: K.settings, cargo_companies: K.cargo, cargo_favorites: K.favorites, cargo_history: K.history, cargo_current_box: K.currentBox };
+      Object.keys(oldMap).forEach(oldKey => {
+        if (data[oldKey] && !data[oldMap[oldKey]]) { save(oldMap[oldKey], data[oldKey]); imported++; }
       });
-      // Если в бэкапе нет ключа K, но есть старые названия — попробуем их
-      if (data.cargo_boxes && !data[K.boxes]) save(K.boxes, data.cargo_boxes);
-      if (data.cargo_rates && !data[K.rates]) save(K.rates, data.cargo_rates);
-      if (data.cargo_settings && !data[K.settings]) save(K.settings, data.cargo_settings);
-      if (data.cargo_companies && !data[K.cargo]) save(K.cargo, data.cargo_companies);
-      if (data.cargo_favorites && !data[K.favorites]) save(K.favorites, data.cargo_favorites);
-      if (data.cargo_history && !data[K.history]) save(K.history, data.cargo_history);
-      if (data.cargo_current_box && !data[K.currentBox]) save(K.currentBox, data.cargo_current_box);
       alert(`✅ Импортировано разделов: ${imported}. Страница перезагрузится.`);
       setTimeout(() => location.reload(), 1000);
-    } catch(err) {
-      alert('❌ Ошибка файла: ' + err.message);
-    }
+    } catch(err) { alert('❌ Ошибка файла: ' + err.message); }
   };
   r.readAsText(f);
 }
+
+function importFromText() {
+  const raw = document.getElementById('importText').value.trim();
+  if (!raw) { alert('Вставь текст бэкапа в поле выше'); return; }
+  try {
+    const data = JSON.parse(raw);
+    if (!confirm('Заменить текущие данные вставленными?')) return;
+    let imported = 0;
+    Object.keys(K).forEach(k => { if (data[k]) { save(K[k], data[k]); imported++; } });
+    const oldMap = { cargo_boxes: K.boxes, cargo_rates: K.rates, cargo_settings: K.settings, cargo_companies: K.cargo, cargo_favorites: K.favorites, cargo_history: K.history, cargo_current_box: K.currentBox };
+    Object.keys(oldMap).forEach(oldKey => {
+      if (data[oldKey] && !data[oldMap[oldKey]]) { save(oldMap[oldKey], data[oldKey]); imported++; }
+    });
+    alert(`✅ Импортировано разделов: ${imported}. Страница перезагрузится.`);
+    setTimeout(() => location.reload(), 1000);
+  } catch(err) { alert('❌ Не похоже на JSON: ' + err.message); }
+}
+
 function clearAllData() { if (!confirm('Удалить ВСЁ?')) return; Object.values(K).forEach(k => localStorage.removeItem(k)); alert('✅ Удалено'); setTimeout(() => location.reload(), 1000); }
 
 function initApp() {
