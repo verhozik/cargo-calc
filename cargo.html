@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Карго Калькулятор</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff6b00">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<h1>📦 Карго Калькулятор</h1>
+
+<div class="tabs">
+  <div class="tab active" data-mode="boxes" onclick="switchMode('boxes')">📦 Коробки</div>
+  <div class="tab" data-mode="A" onclick="switchMode('A')">🛍️ Товар</div>
+</div>
+<div class="tabs">
+  <div class="tab" data-mode="G" onclick="switchMode('G')">🚚 Карго</div>
+  <div class="tab" data-mode="H" onclick="switchMode('H')">📜 История</div>
+  <div class="tab" data-mode="C" onclick="switchMode('C')">⚙️</div>
+  <div class="tab" data-mode="search" onclick="switchMode('search')">🔍 Поиск</div>
+</div>
+
+<div id="modeboxes" class="mode active">
+  <div id="boxesList"></div>
+  <button onclick="createNewBox()">➕ Новая коробка</button>
+</div>
+
+<div id="modeBoxEdit" class="mode">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <button class="btn-secondary btn-small" onclick="backToBoxes()">← Назад</button>
+      <button class="btn-danger btn-small" onclick="deleteCurrentBox()">🗑️</button>
+    </div>
+    <label>Название коробки</label>
+    <input type="text" id="boxName" placeholder="Заказ №15">
+    <label>🚚 Карго-компания</label>
+    <select id="boxCargo" onchange="onBoxCargoChange()"></select>
+    <label>🔑 Номер ячейки</label>
+    <input type="text" id="boxCellCode" placeholder="Например: A-123">
+    <label>💰 Тариф карго (за 1 кг)</label>
+    <select id="boxTariff" onchange="saveCurrentBox()"><option value="">— Не выбран —</option></select>
+    <p class="field-hint">Тариф за кг заменяет строку «Карго», если она не заполнена. ТК и прочие расходы учитываются всегда.</p>
+    <label>📌 Статус</label>
+    <select id="boxStatus">
+      <option value="paid">💳 Оплачен</option>
+      <option value="warehouse">🏭 На складе в Китае</option>
+      <option value="transit">✈️ В пути</option>
+      <option value="received">✅ Получен</option>
+      <option value="problem">⚠️ Проблема</option>
+    </select>
+    <label>📅 Дата заказа</label>
+    <input type="date" id="boxDate">
+  </div>
+
+  <div class="card">
+    <label>💱 Курсы для этой коробки</label>
+    <div class="rate-row">
+      <div class="rate-block"><label>¥ → ₽</label><input type="number" id="boxRateCNY" placeholder="12.5" step="0.01"></div>
+      <div class="rate-block"><label>₮ → ₽</label><input type="number" id="boxRateUSDT" placeholder="92.0" step="0.01"></div>
+      <div class="rate-block"><label>$ → ₽</label><input type="number" id="boxRateUSD" placeholder="90.0" step="0.01"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>💼 Комиссия и объёмный тариф</label>
+    <div class="two-col">
+      <div><label>Комиссия посредника (%)</label><input type="number" id="boxCommission" placeholder="из настроек" step="0.1"></div>
+      <div><label>Порог плотности (кг/м³)</label><input type="number" id="boxDensityThreshold" placeholder="100" step="1"></div>
+    </div>
+    <div class="two-col" style="margin-top:8px;">
+      <div><label>Тариф за 1 м³</label><input type="number" id="boxTariffM3" placeholder="0.00" step="0.01"></div>
+      <div><label>Валюта тарифа м³</label><select id="boxTariffM3Cur"><option value="USD">$</option><option value="CNY">¥</option><option value="RUB">₽</option><option value="USDT">₮</option></select></div>
+    </div>
+    <p class="field-hint">Комиссия пустая = берётся из настроек. Тариф за м³ нужен для расчёта доставки по объёму или по плотности.</p>
+  </div>
+
+  <div class="card">
+    <label>📦 Общие параметры коробки</label>
+    <div class="two-col">
+      <div><label>⚖️ Полный вес (кг)</label><input type="number" id="boxTotalWeight" placeholder="0.00" step="0.01"></div>
+      <div><label>📦 Треков ожидаем</label><input type="number" id="boxTracksCount" placeholder="0" step="1" min="0"></div>
+    </div>
+    <label style="margin-top:10px;">💰 Общие расходы на перевозку</label>
+    <div class="box-delivery-row"><label>🚚 Карго</label><input type="number" id="boxDeliveryCargo" placeholder="0" step="0.01"><select id="boxCurrencyCargo"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+    <div class="box-delivery-row"><label>🚛 ТК</label><input type="number" id="boxDeliveryTK" placeholder="0" step="0.01"><select id="boxCurrencyTK"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+    <div class="box-delivery-row"><label>📦 Упаковка</label><input type="number" id="boxDeliveryPack" placeholder="0" step="0.01"><select id="boxCurrencyPack"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+    <div class="box-delivery-row"><label>🧱 Обрешётка</label><input type="number" id="boxDeliveryFrame" placeholder="0" step="0.01"><select id="boxCurrencyFrame"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+    <div class="box-delivery-row"><label>🛡️ Страховка</label><input type="number" id="boxDeliveryIns" placeholder="0" step="0.01"><select id="boxCurrencyIns"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+    <div class="box-delivery-row"><label>📋 Прочее</label><input type="number" id="boxDeliveryExtra" placeholder="0" step="0.01"><select id="boxCurrencyExtra"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+  </div>
+
+  <div class="card">
+    <label>📦 Треки (упаковки)</label>
+    <p class="field-hint">Цена и вес товара — общие за всё количество. Расчёт обновляется автоматически.</p>
+    <input type="text" id="searchBox" placeholder="🔍 Поиск внутри этой коробки..." oninput="filterItems()" style="margin-bottom:8px;">
+    <div id="tracksList"></div>
+    <button class="btn-track" onclick="addTrack()">➕ Добавить трек (упаковку)</button>
+    <div id="results"></div>
+  </div>
+</div>
+
+<div id="modeA" class="mode">
+  <div class="card">
+    <label>💰 Цена товара (общая)</label>
+    <div class="currency-field"><input type="number" id="priceA" placeholder="0.00" step="0.01"><span class="cur-sym">¥</span></div>
+    <label>⚖️ Вес (кг)</label>
+    <input type="number" id="weightA" placeholder="0.00" step="0.01">
+    <label>🚚 Тариф доставки (¥ за 1 кг)</label>
+    <input type="number" id="rateA" placeholder="0.00" step="0.01">
+    <label>💱 Курс ¥ → ₽</label>
+    <input type="number" id="rateA_cny" placeholder="12.5" step="0.01">
+    <button onclick="calcA()">Рассчитать</button>
+    <div id="resultsA"></div>
+  </div>
+</div>
+
+<div id="modeG" class="mode">
+  <div class="card"><label>🚚 Мои карго-компании</label><div id="cargoList"></div><button class="btn-secondary" onclick="showCargoForm()">+ Добавить карго</button></div>
+  <div id="cargoFormContainer"></div>
+</div>
+
+<div id="modeH" class="mode">
+  <div class="card"><label>📜 История расчётов</label><div id="historyList"></div></div>
+</div>
+
+<div id="modesearch" class="mode">
+  <div class="card">
+    <label>🔍 Поиск по всем товарам</label>
+    <input type="text" id="globalSearchInput" placeholder="Введи название, заметку, трек..." oninput="globalSearch()" style="margin-bottom:10px;">
+    <div id="globalSearchResults"><div class="empty-state"><div class="icon">🔍</div><p>Введи запрос для поиска</p></div></div>
+  </div>
+</div>
+
+<div id="modeC" class="mode">
+  <div class="card">
+    <label>⚙️ Настройки</label>
+    <div class="toggle-row"><span>🌙 Тёмная тема</span><label class="switch"><input type="checkbox" id="darkToggle" onchange="toggleDark()"><span class="slider"></span></label></div>
+    <div class="toggle-row"><span>💼 Комиссия по умолчанию (%)</span><input type="number" id="commissionRate" placeholder="0" step="0.1" style="width:80px; margin:0;"></div>
+    <div class="toggle-row"><span>💱 Курс по умолчанию ¥ → ₽</span><input type="number" id="defaultRateCNY" placeholder="12.5" step="0.01" style="width:90px; margin:0;"></div>
+    <div class="toggle-row"><span>💵 Курс по умолчанию ₮ → ₽</span><input type="number" id="defaultRateUSDT" placeholder="92.0" step="0.01" style="width:90px; margin:0;"></div>
+    <div class="toggle-row"><span>💲 Курс по умолчанию $ → ₽</span><input type="number" id="defaultRateUSD" placeholder="90.0" step="0.01" style="width:90px; margin:0;"></div>
+  </div>
+  <div class="card">
+    <label>💾 Данные</label>
+    <button class="btn-secondary" onclick="exportAllData()">📤 Экспорт (резерв)</button>
+    <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📥 Импорт</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllData(event)">
+    <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="clearAllData()">🗑️ Удалить всё</button>
+  </div>
+</div>
+
+<div class="scroll-btns">
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Наверх">▲</button>
+  <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})" title="Вниз">▼</button>
+</div>
+
+<div id="photoModal" class="modal pv" onclick="if(event.target===this)closePhotoModal()">
+  <button class="pv-close" onclick="closePhotoModal()">✕</button>
+  <button class="pv-prev" onclick="pvStep(-1)">‹</button>
+  <img id="modalPhoto" src="">
+  <button class="pv-next" onclick="pvStep(1)">›</button>
+  <div class="pv-counter" id="pvCounter"></div>
+</div>
+
+<div id="massRateModal" class="modal" onclick="if(event.target===this)closeMassRateModal()">
+  <div class="modal-content">
+    <div class="modal-head"><h2>🔄 Обновление курсов</h2><button class="modal-close" onclick="closeMassRateModal()">✕</button></div>
+    <div class="radio-group">
+      <label><input type="radio" name="massRateMode" value="all" checked> Ко всем товарам</label>
+      <label><input type="radio" name="massRateMode" value="custom"> Только со своим курсом</label>
+      <label><input type="radio" name="massRateMode" value="no-custom"> Только без своего курса</label>
+    </div>
+    <button onclick="applyMassRate()">✅ Применить</button>
+    <button class="btn-secondary" onclick="closeMassRateModal()">Отмена</button>
+  </div>
+</div>
+
+<div id="moveModal" class="modal" onclick="if(event.target===this)closeMoveModal()"><div class="modal-content"><div id="moveModalContent"></div></div></div>
+<div id="boxMoveModal" class="modal" onclick="if(event.target===this)closeBoxMoveModal()"><div class="modal-content"><div id="boxMoveContent"></div></div></div>
+<div id="favoritesModal" class="modal" onclick="if(event.target===this)closeFavoritesModal()"><div class="modal-content"><div id="favoritesModalContent"></div></div></div>
+<div id="historyViewModal" class="modal" onclick="if(event.target===this)closeHistoryView()"><div class="modal-content"><div id="historyViewContent"></div></div></div>
+
+<div id="pdfLoader" class="pdf-loader"><div class="spinner"></div><div>Генерирую...</div></div>
+<div id="pdfRenderArea"></div>
+
+<script src="app.js"></script>
+<script src="box.js"></script>
+<script src="calc.js"></script>
+<script src="modal.js"></script>
+<script src="export.js"></script>
+<script>initApp();</script>
+
+</body>
+</html>
