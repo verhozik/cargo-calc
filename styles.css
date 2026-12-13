@@ -52,7 +52,6 @@ button:active { background: var(--accent-dark); }
 .field-hint { font-size: 10px; color: var(--text3); margin: -4px 0 6px 0; }
 .opt-hidden { display: none !important; }
 
-/* ===== КНОПКА «ТРИ ТОЧКИ» И ВЫПАДАЮЩЕЕ МЕНЮ ===== */
 .dot-btn { background: var(--btn-sec-bg); color: var(--btn-sec-text); border: none; border-radius: 8px; width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; cursor: pointer; margin: 0; padding: 0; flex: none; line-height: 1; }
 .dd-wrap { position: relative; }
 .dropdown { position: absolute; right: 0; top: 34px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); z-index: 60; min-width: 230px; padding: 4px; display: none; }
@@ -63,23 +62,19 @@ button:active { background: var(--accent-dark); }
 .dd-item.danger { color: var(--danger); }
 .dd-sep { height: 1px; background: var(--border); margin: 4px 6px; }
 
-/* ===== ВЕРХНЯЯ СТРОКА ТОВАРА ===== */
 .item-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .item-top .dot-btn { width: 30px; height: 26px; font-size: 14px; }
 .defect-badge { display: none; background: var(--danger-bg); color: var(--danger); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--danger); margin-left: auto; white-space: nowrap; }
 .item-card.defect .defect-badge { display: inline-block; }
 
-/* ===== КНОПКИ ВВЕРХ / ВНИЗ ===== */
 .scroll-btns { position: fixed; right: 10px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 90; }
 .scroll-btns button { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; border: none; box-shadow: 0 4px 12px rgba(0,0,0,.25); font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; margin: 0; padding: 0; }
 
-/* ===== ФОТО ===== */
 .add-camera-btn, .add-photo-btn { width: 60px; height: 60px; border-radius: 8px; background: var(--item-bg); border: 2px dashed var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 22px; color: var(--text3); flex: none; }
 .photo-thumb .mv-left, .photo-thumb .mv-right { position: absolute; bottom: 2px; width: 17px; height: 17px; border-radius: 4px; background: rgba(0,0,0,.55); color: #fff; font-size: 9px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; padding: 0; margin: 0; }
 .photo-thumb .mv-left { left: 2px; }
 .photo-thumb .mv-right { right: 2px; }
 
-/* ===== ПОЛНОЭКРАННЫЙ ПРОСМОТР ФОТО ===== */
 .pv { background: rgba(0,0,0,.93); }
 .pv img { max-width: 92vw; max-height: 76vh; border-radius: 8px; }
 .pv-close { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,.15); color: #fff; width: 42px; height: 42px; border-radius: 50%; border: none; font-size: 19px; cursor: pointer; margin: 0; padding: 0; }
@@ -88,20 +83,17 @@ button:active { background: var(--accent-dark); }
 .pv-next { right: 8px; }
 .pv-counter { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #fff; background: rgba(0,0,0,.5); padding: 4px 14px; border-radius: 12px; font-size: 12px; }
 
-/* ===== ФОТО-ГАЛЕРЕЯ ===== */
 .photos-gallery { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 .photo-thumb { width: 60px; height: 60px; border-radius: 8px; overflow: hidden; position: relative; cursor: pointer; border: 1px solid var(--border); flex: none; }
 .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .photo-thumb .del-photo { position: absolute; top: 2px; right: 2px; background: var(--danger); color: #fff; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; padding: 0; margin: 0; }
 
-/* ===== МАРКЕТПЛЕЙС ===== */
 .mp-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
 .mp-icon { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0; }
 .mp-row input { flex: 1; margin: 0 !important; }
 .mp-link-actions { display: flex; gap: 3px; }
 .mp-link-actions button { padding: 4px 6px; width: auto; margin: 0; font-size: 11px; }
 
-/* ===== ТРЕКИ ===== */
 .track-toggle { background: none; border: none; color: var(--track-border); font-size: 14px; cursor: pointer; padding: 4px 8px; width: auto; margin: 0; }
 .track-card.collapsed .track-fields { display: none; }
 .track-card.collapsed .track-head { margin-bottom: 0; }
@@ -210,9 +202,8 @@ button:active { background: var(--accent-dark); }
 .search-result-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
 .search-result-price { font-size: 13px; color: var(--accent); font-weight: 700; }
 .search-badge { display: inline-flex; align-items:center; gap:4px; padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 600; margin-right: 4px; }
-.search-badge.box { background: var(--accent-soft); color: var(--accent-dark); }
-body.dark .search-badge.box { color: var(--accent); }
-.search-badge.track { background: var(--brown-soft); color: var(--brown); }
+.search-badge.box { background: #fff3e0; color: #ff6b00; }
+.search-badge.track { background: #e8eaf6; color: #5c6bc0; }
 .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); gap:8px; }
 .toggle-row:last-child { border: none; }
 .toggle-row > span { display:flex; align-items:center; gap:7px; font-size:13.5px; }
@@ -223,22 +214,20 @@ body.dark .search-badge.box { color: var(--accent); }
 input:checked + .slider { background: var(--accent); }
 input:checked + .slider:before { transform: translateX(21px); }
 .empty-state { text-align: center; padding: 32px 16px; color: var(--text3); }
-.empty-state .ic { color: var(--text3); opacity:.6; margin-bottom:10px; }
-.empty-state p { margin:4px 0; }
+.empty-state .icon { font-size: 40px; margin-bottom: 8px; }
 .cargo-item { background: var(--card); padding: 13px; border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--border); }
 .cargo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.cargo-name { font-size: 16px; font-weight: 700; color: var(--accent); display:flex; align-items:center; gap:7px; }
-.cargo-details { font-size: 12px; color: var(--text2); margin-bottom: 6px; display:flex; align-items:center; gap:6px; }
-.cargo-details .ic { color:var(--text3); }
+.cargo-name { font-size: 16px; font-weight: 700; color: var(--accent); }
+.cargo-details { font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+.cargo-details strong { color: var(--text); }
 .tariff-list { margin-top: 8px; }
 .tariff-item { background: var(--item-bg); padding: 9px; border-radius: 8px; margin-bottom: 6px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items:flex-start; gap:6px; }
 .tariff-info { flex: 1; }
-.tariff-name { font-weight: 600; font-size: 13px; display:flex; align-items:center; gap:5px; }
-.tariff-name .ic { color:var(--fav); }
+.tariff-name { font-weight: 600; font-size: 13px; }
 .tariff-price { font-size: 12px; color: var(--text2); margin-top: 2px; }
 .tariff-date { font-size: 9.5px; color: var(--text3); margin-top: 2px; }
 .cargo-form { background: var(--item-bg); padding: 13px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
-.cargo-form h3 { margin:0 0 12px; color:var(--accent); display:flex; align-items:center; gap:7px; font-size:16px; }
+.cargo-form h3 { margin:0 0 12px; color:var(--accent); font-size:16px; }
 .tariff-form-row { background: var(--card); padding: 9px; border-radius: 8px; margin-bottom: 6px; border: 1px solid var(--border); }
 .tariff-form-row input { margin-bottom: 5px; padding: 8px; font-size: 14px; }
 .pdf-loader { position: fixed; inset: 0; background: rgba(20,18,12,.8); z-index: 200; display: none; align-items: center; justify-content: center; flex-direction: column; color: #fff; gap:14px; }
@@ -247,7 +236,7 @@ input:checked + .slider:before { transform: translateX(21px); }
 @keyframes spin { to { transform: rotate(360deg); } }
 #pdfRenderArea { position: absolute; left: -9999px; top: 0; width: 800px; background: #fff; color: #000; padding: 30px; }
 
-/* ===== АДАПТИВНОСТЬ ===== */
+/* ===== МОБИЛЬНЫЕ ===== */
 @media (max-width: 768px) {
   body { padding: 10px; }
   h1 { font-size: 18px; }
@@ -299,25 +288,39 @@ input:checked + .slider:before { transform: translateX(21px); }
 
 /* ===== КОМПАКТНЫЙ РЕЖИМ ДЛЯ ПК ===== */
 @media (min-width: 1024px) {
-  body { max-width: 1180px; margin: 0 auto; padding: 16px 24px 60px; font-size: 14px; }
-  h1 { font-size: 19px; margin-bottom: 12px; }
-  .card { padding: 13px; margin-bottom: 10px; border-radius: 11px; }
+  body { max-width: 960px; margin: 0 auto; padding: 16px 20px 60px; font-size: 14px; }
+  h1 { font-size: 18px; margin-bottom: 10px; }
+  .card { padding: 12px; margin-bottom: 10px; border-radius: 10px; }
   label { font-size: 12px; margin-bottom: 3px; }
   input[type="number"], input[type="text"], input[type="url"], input[type="date"], textarea, select {
     padding: 8px 10px; font-size: 14px; margin-bottom: 6px; border-radius: 7px;
   }
   button { padding: 10px; font-size: 14px; border-radius: 7px; }
-  .tabs { padding: 3px; margin-bottom: 5px; }
-  .tab { padding: 7px 4px; font-size: 11px; }
-  #boxesList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Вкладки — не на всю ширину */
+  .tabs { max-width: 600px; margin: 0 auto 6px; }
+
+  /* Список коробок — карточки не уже 320px */
+  #boxesList { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
   #boxesList .card { margin-bottom: 0; }
+
+  /* Кнопка «Новая коробка» — не на всю ширину */
+  #modeboxes > button { max-width: 320px; margin: 10px auto 0; display: block; }
+
+  /* Поля трека — в 3 колонки */
   .track-fields-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .track-fields { padding: 9px; margin-bottom: 8px; }
+
+  /* Товары внутри трека — 2 колонки */
   .track-items-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .item-card { padding: 9px; margin-bottom: 0; border-radius: 9px; }
+
+  /* Общие расходы — поля в ряд плотнее */
   .box-delivery-row { margin-bottom: 6px; }
   .box-delivery-row input { padding: 7px !important; font-size: 13px; }
   .box-delivery-row select { padding: 6px !important; font-size: 11px; }
+
+  /* Живые блоки расчёта компактнее */
   .item-live { padding: 5px 7px; font-size: 11.5px; }
   .item-live .live-total { font-size: 13px; }
   .track-live { padding: 7px; font-size: 10.5px; }
@@ -326,17 +329,24 @@ input:checked + .slider:before { transform: translateX(21px); }
   .sum-row .sum-val { font-size: 13px; }
   .summary-block { padding: 7px 5px; }
   .summary-block .num { font-size: 15px; }
-  #cargoList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Карго-компании — не уже 320px */
+  #cargoList { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
   .cargo-item { margin-bottom: 0; }
+
+  /* Кнопки действий — не на всю ширину */
+  .item-actions button { max-width: 120px; }
+  .track-items-actions button { max-width: 200px; }
+  .track-minimize { max-width: 300px; }
+  .track-head-actions button { max-width: 120px; }
 }
 
 @media (min-width: 1440px) {
-  body { max-width: 1320px; }
-  #boxesList { grid-template-columns: repeat(3, 1fr); }
+  body { max-width: 1100px; }
   .track-items-list { grid-template-columns: repeat(3, 1fr); }
-  #cargoList { grid-template-columns: repeat(3, 1fr); }
 }
 
+/* ===== РУЧНОЙ КОМПАКТНЫЙ РЕЖИМ ===== */
 body.compact { font-size: 13px; }
 body.compact .card { padding: 10px; margin-bottom: 8px; }
 body.compact h1 { font-size: 17px; margin-bottom: 8px; }
