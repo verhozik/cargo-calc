@@ -101,14 +101,14 @@ function minimizeTrack(btn) {
   const card = btn.closest('.track-card');
   card.classList.toggle('minimized');
   const isMin = card.classList.contains('minimized');
-  btn.textContent = isMin ? '▼ Развернуть трек полностью' : '▲ Свернуть трек (фото + названия)';
+  btn.innerHTML = isMin ? `${ic('chev-d')} Развернуть трек полностью` : `${ic('chev-u')} Свернуть трек`;
   setTimeout(() => { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 40);
 }
 function updateTrackTitle(input) {
   const card = input.closest('.track-card');
   const titleText = card.querySelector('.track-title-text');
   const code = input.value.trim();
-  titleText.textContent = code ? `📦 ${code}` : '📦 Трек (упаковка)';
+  titleText.innerHTML = `${ic('box')} <span style="overflow:hidden; text-overflow:ellipsis;">${code || 'Трек (упаковка)'}</span>`;
 }
 
 function addTrack(savedData) {
@@ -119,42 +119,47 @@ function addTrack(savedData) {
   track.dataset.trackId = d.id || Date.now() + Math.random();
   track.innerHTML = `
     <div class="track-head">
-      <div class="track-title"><span class="track-title-text">📦 Трек (упаковка)</span></div>
+      <div class="track-title">
+        <button class="track-toggle" onclick="toggleTrack(this)">${ic('chev-d')}</button>
+        <span class="track-title-text">${ic('box')} <span>Трек (упаковка)</span></span>
+      </div>
       <div class="track-head-actions">
-        <button class="btn-secondary btn-tiny track-toggle-head" style="display:none;" onclick="toggleTrack(this)">▶ Инфо</button>
+        <button class="btn-secondary btn-tiny track-toggle-head" style="display:none;" onclick="toggleTrack(this)">${ic('chev-r')} Инфо</button>
         <div class="dd-wrap"><button class="dot-btn" onclick="trackMenu(this)">⋮</button><div class="dropdown"></div></div>
       </div>
     </div>
     <div class="track-warn" style="display:none;"></div>
     <div class="track-fields">
-      <label>🔢 Номер трека <span style="font-size:10px; color:var(--text3);">(необязательно)</span></label>
+      <label>${ic('hash')} Номер трека <span style="font-size:10px; color:var(--text3);">(необязательно)</span></label>
       <input type="text" class="trackCode" placeholder="Например: SF1234567890" value="${d.trackCode || ''}">
-      <div class="track-fields-grid"><div><label>⚖️ Вес упаковки (кг)</label><input type="number" class="trackWeight" placeholder="0.00" step="0.01" value="${d.weight || ''}"></div></div>
-      <div class="track-fields-grid" style="margin-top:8px;">
-        <div><label>📏 Длина (см)</label><input type="number" class="trackLength" placeholder="0" step="0.1" value="${d.length || ''}"></div>
-        <div><label>📏 Ширина (см)</label><input type="number" class="trackWidth" placeholder="0" step="0.1" value="${d.width || ''}"></div>
+      <div class="track-fields-grid">
+        <div><label>${ic('scale')} Вес упаковки (кг)</label><input type="number" class="trackWeight" placeholder="0.00" step="0.01" value="${d.weight || ''}"></div>
       </div>
       <div class="track-fields-grid" style="margin-top:8px;">
-        <div><label>📏 Высота (см)</label><input type="number" class="trackHeight" placeholder="0" step="0.1" value="${d.height || ''}"></div>
+        <div><label>${ic('scale')} Длина (см)</label><input type="number" class="trackLength" placeholder="0" step="0.1" value="${d.length || ''}"></div>
+        <div><label>${ic('scale')} Ширина (см)</label><input type="number" class="trackWidth" placeholder="0" step="0.1" value="${d.width || ''}"></div>
+      </div>
+      <div class="track-fields-grid" style="margin-top:8px;">
+        <div><label>${ic('scale')} Высота (см)</label><input type="number" class="trackHeight" placeholder="0" step="0.1" value="${d.height || ''}"></div>
       </div>
       <p class="field-hint">Размеры нужны для объёмного веса. Объём считается автоматически.</p>
       <div class="track-china-delivery">
-        <label>🚚 Доставка по Китаю</label>
+        <label>${ic('truck2')} Доставка по Китаю</label>
         <div class="currency-field"><input type="number" class="trackChinaDelivery" placeholder="0.00" step="0.01" value="${d.chinaDelivery || ''}"><span class="cur-sym">¥</span></div>
         <p class="field-hint">Делится между товарами трека: с весом — по весу, остаток — без веса поровну.</p>
       </div>
       <div style="display:flex; justify-content:flex-end; margin-top:4px;">
-        <button class="btn-secondary btn-tiny" onclick="toggleTrack(this.closest('.track-card'))">▲ Скрыть инфо трека</button>
+        <button class="btn-secondary btn-tiny" onclick="toggleTrack(this.closest('.track-card'))">${ic('chev-u')} Скрыть инфо трека</button>
       </div>
     </div>
     <div class="track-items">
-      <div class="track-items-head">🛍️ Товары внутри этого трека</div>
+      <div class="track-items-head">${ic('bag')} Товары внутри этого трека</div>
       <div class="track-items-list"></div>
       <div class="track-items-actions">
-        <button class="btn-secondary btn-small" onclick="addItem(this.closest('.track-card'))">➕ Добавить товар</button>
+        <button class="btn-secondary btn-small" onclick="addItem(this.closest('.track-card'))">${ic('plus')} Добавить товар</button>
       </div>
     </div>
-    <button class="btn-secondary btn-small track-minimize" onclick="minimizeTrack(this)">▲ Свернуть трек (фото + названия)</button>
+    <button class="btn-secondary btn-small track-minimize" onclick="minimizeTrack(this)">${ic('chev-u')} Свернуть трек</button>
   `;
   list.appendChild(track);
   (d.items || []).forEach(item => addItem(track, item));
@@ -165,7 +170,7 @@ function addTrack(savedData) {
   const codeInput = track.querySelector('.trackCode');
   codeInput.addEventListener('input', () => updateTrackTitle(codeInput));
   updateTrackTitle(codeInput);
-  if (d.minimized) { track.classList.add('minimized'); track.querySelector('.track-minimize').textContent = '▼ Развернуть трек полностью'; }
+  if (d.minimized) { track.classList.add('minimized'); track.querySelector('.track-minimize').innerHTML = `${ic('chev-d')} Развернуть трек полностью`; }
   scheduleRecalc();
 }
 
@@ -184,7 +189,7 @@ function collectItemData(row) {
 }
 
 function photoThumbHTML(p) {
-  return `<div class="photo-thumb"><img src="${p}" onclick="openPhotoFromThumb(this)"><div class="del-photo" onclick="removePhoto(this)">✕</div><button class="mv-left" onclick="photoShift(this,-1)">◀</button><button class="mv-right" onclick="photoShift(this,1)">▶</button></div>`;
+  return `<div class="photo-thumb"><img src="${p}" onclick="openPhotoFromThumb(this)"><div class="del-photo" onclick="removePhoto(this)">${ic('x')}</div><button class="mv-left" onclick="photoShift(this,-1)">◀</button><button class="mv-right" onclick="photoShift(this,1)">▶</button></div>`;
 }
 function addItem(trackEl, savedData) {
   const list = trackEl.querySelector('.track-items-list');
@@ -199,13 +204,13 @@ function addItem(trackEl, savedData) {
   row.innerHTML = `
     <div class="item-top">
       <div class="dd-wrap"><button class="dot-btn" onclick="itemMenu(this)">⋮</button><div class="dropdown left"></div></div>
-      <span class="defect-badge">⚠️ Брак / не пришло</span>
+      <span class="defect-badge">${ic('alert')} Брак / не пришло</span>
     </div>
     <div class="photos-gallery">
       ${photos.map(photoThumbHTML).join('')}
-      <div class="add-camera-btn" onclick="this.nextElementSibling.click()" title="Сфотографировать">📸</div>
+      <div class="add-camera-btn" onclick="this.nextElementSibling.click()" title="Сфотографировать">${ic('camera')}</div>
       <input type="file" accept="image/*" capture="environment" style="display:none" class="cam-input" onchange="handlePhotoSelect(this)">
-      <div class="add-photo-btn" onclick="this.nextElementSibling.click()" title="Из галереи">🖼</div>
+      <div class="add-photo-btn" onclick="this.nextElementSibling.click()" title="Из галереи">${ic('image')}</div>
       <input type="file" accept="image/*" multiple style="display:none" class="photo-input" onchange="handlePhotoSelect(this)">
     </div>
     <input type="text" placeholder="Название товара" class="itemName" value="${d.name || ''}" style="margin-bottom:7px;">
@@ -220,9 +225,9 @@ function addItem(trackEl, savedData) {
         <span class="cur-sym small">кг всего</span>
       </div>
       <p class="field-hint">Цена и вес — общие за всё количество товара.</p>
-      <div class="qty-row"><label>Общее кол-во, шт</label><input type="number" class="itemQty" step="1" value="${d.qty || 1}" min="1" oninput="onQtyChange(this)"></div>
+      <div class="qty-row"><label>${ic('hash')} Общее кол-во, шт</label><input type="number" class="itemQty" step="1" value="${d.qty || 1}" min="1" oninput="onQtyChange(this)"></div>
       <div class="derived-row">
-        <label>За 1 штуку (считается само, можно править)</label>
+        <label>${ic('info')} За 1 штуку (считается само, можно править)</label>
         <div class="price-row">
           <div class="currency-field" style="flex:1;"><input type="number" class="itemPricePerCNY" step="0.01" oninput="onPerCNY(this)" placeholder="0.00"><span class="cur-sym small">¥/шт</span></div>
           <span style="color:var(--text3); font-size:12px;">⇄</span>
@@ -237,13 +242,13 @@ function addItem(trackEl, savedData) {
         <div class="mp-icon" style="background:${mp?mp.color:'#999'}; display:${mp?'flex':'none'};">${mp?mp.letter:''}</div>
         <input type="url" class="itemMarketplace" placeholder="Ссылка на маркетплейс…" value="${d.marketplaceUrl || ''}" oninput="updateMpIcon(this); updateLinkButton(this)">
         <div class="mp-link-actions">
-          ${d.marketplaceUrl ? `<button class="btn-info btn-tiny link-open-btn" onclick="window.open('${d.marketplaceUrl}','_blank')">↗</button>` : ''}
-          <button class="btn-danger btn-tiny" onclick="clearMarketplace(this)" title="Очистить">✕</button>
+          ${d.marketplaceUrl ? `<button class="btn-info btn-tiny link-open-btn" onclick="window.open('${d.marketplaceUrl}','_blank')">${ic('ext')}</button>` : ''}
+          <button class="btn-danger btn-tiny" onclick="clearMarketplace(this)" title="Очистить">${ic('x')}</button>
         </div>
       </div>
-      <div class="custom-rate-row ${d.customRate ? '' : 'opt-hidden'}"><label>Свой курс ¥</label><input type="number" class="itemCustomRate" step="0.01" value="${d.customRate || ''}" placeholder="из коробки" oninput="onCustomRateChange(this)"></div>
-      <div class="margin-row"><label>💹 Продажа за 1 шт</label><div class="currency-field" style="flex:1;"><input type="number" class="itemTargetPrice" step="0.01" value="${d.targetPrice || ''}" placeholder="—"><span class="cur-sym">₽</span></div></div>
-      <div class="note-row ${d.note ? '' : 'opt-hidden'}"><textarea placeholder="📝 Заметки" class="itemNote">${d.note || ''}</textarea></div>
+      <div class="custom-rate-row ${d.customRate ? '' : 'opt-hidden'}"><label>${ic('refresh')} Свой курс ¥</label><input type="number" class="itemCustomRate" step="0.01" value="${d.customRate || ''}" placeholder="из коробки" oninput="onCustomRateChange(this)"></div>
+      <div class="margin-row"><label>${ic('trend')} Продажа за 1 шт</label><div class="currency-field" style="flex:1;"><input type="number" class="itemTargetPrice" step="0.01" value="${d.targetPrice || ''}" placeholder="—"><span class="cur-sym">₽</span></div></div>
+      <div class="note-row ${d.note ? '' : 'opt-hidden'}"><textarea placeholder="Заметки…" class="itemNote">${d.note || ''}</textarea></div>
     </div>
     <div class="item-live"></div>
   `;
@@ -267,16 +272,17 @@ function itemMenu(btn) {
   const hasRate = !card.querySelector('.custom-rate-row').classList.contains('opt-hidden');
   const hasNote = !card.querySelector('.note-row').classList.contains('opt-hidden');
   dd.innerHTML = `
-    <button class="dd-item" onclick="itemAct('fav',this)">⭐ В избранное</button>
-    <button class="dd-item" onclick="itemAct('favpick',this)">📥 Добавить из избранного</button>
-    <button class="dd-item" onclick="itemAct('move',this)">↔ Перенести в другой трек</button>
-    <button class="dd-item" onclick="itemAct('copy',this)">📋 Копировать</button>
+    <button class="dd-item" onclick="itemAct('fav',this)">${ic('star')} В избранное</button>
+    <button class="dd-item" onclick="itemAct('favpick',this)">${ic('down')} Добавить из избранного</button>
+    <button class="dd-item" onclick="itemAct('move',this)">${ic('move')} Перенести в другой трек</button>
+    <button class="dd-item" onclick="itemAct('copy',this)">${ic('copy')} Копировать</button>
     <div class="dd-sep"></div>
-    <button class="dd-item ${isDefect?'danger':''}" onclick="itemAct('defect',this)">${isDefect?'✅ Убрать брак':'⚠️ Брак / не пришло'}</button>
-    <button class="dd-item" onclick="itemAct('rate',this)">💱 ${hasRate?'Скрыть свой курс':'Свой курс'}</button>
-    <button class="dd-item" onclick="itemAct('note',this)">📝 ${hasNote?'Скрыть заметку':'Заметка'}</button>
+    <button class="dd-item ${isDefect?'danger':''}" onclick="itemAct('defect',this)">${ic(isDefect?'check':'alert')} ${isDefect?'Убрать брак':'Брак / не пришло'}</button>
+    <button class="dd-item" onclick="itemAct('rate',this)">${ic('refresh')} ${hasRate?'Скрыть свой курс':'Свой курс'}</button>
+    <button class="dd-item" onclick="itemAct('note',this)">${ic('clip')} ${hasNote?'Скрыть заметку':'Заметка'}</button>
     <div class="dd-sep"></div>
-    <button class="dd-item danger" onclick="itemAct('del',this)">🗑 Удалить товар</button>`;
+    <button class="dd-item danger" onclick="itemAct('del',this)">${ic('trash')} Удалить товар</button>
+  `;
   dd.classList.add('open');
 }
 function itemAct(action, el) {
@@ -297,14 +303,15 @@ function trackMenu(btn) {
   closeAllMenus();
   if (wasOpen) return;
   dd.innerHTML = `
-    <button class="dd-item" onclick="trackAct('copy',this)">📋 Копировать трек</button>
-    <button class="dd-item" onclick="trackAct('movebox',this)">📦 Перенести в другую коробку</button>
-    <button class="dd-item" onclick="trackAct('info',this)">⬍ Свернуть/развернуть инфо трека</button>
-    <button class="dd-item" onclick="trackAct('min',this)">🗍 Свернуть/развернуть трек полностью</button>
-    <button class="dd-item" onclick="trackAct('additem',this)">➕ Добавить товар</button>
-    <button class="dd-item" onclick="trackAct('fav',this)">⭐ Избранное</button>
+    <button class="dd-item" onclick="trackAct('copy',this)">${ic('copy')} Копировать трек</button>
+    <button class="dd-item" onclick="trackAct('movebox',this)">${ic('box')} Перенести в другую коробку</button>
+    <button class="dd-item" onclick="trackAct('info',this)">${ic('chev-d')} Свернуть/развернуть инфо трека</button>
+    <button class="dd-item" onclick="trackAct('min',this)">${ic('chev-u')} Свернуть/развернуть трек полностью</button>
+    <button class="dd-item" onclick="trackAct('additem',this)">${ic('plus')} Добавить товар</button>
+    <button class="dd-item" onclick="trackAct('fav',this)">${ic('star')} Избранное</button>
     <div class="dd-sep"></div>
-    <button class="dd-item danger" onclick="trackAct('del',this)">🗑 Удалить трек</button>`;
+    <button class="dd-item danger" onclick="trackAct('del',this)">${ic('trash')} Удалить трек</button>
+  `;
   dd.classList.add('open');
 }
 function trackAct(action, el) {
@@ -322,12 +329,12 @@ function trackAct(action, el) {
 function showBoxMoveModal(card) {
   window._moveTrackCard = card;
   const boxes = load(K.boxes, []);
-  let html = `<div class="modal-head"><h2>📦 Перенести трек</h2><button class="modal-close" onclick="closeBoxMoveModal()">✕</button></div><p style="font-size:13px; color:var(--text2); margin-bottom:10px;">В какую коробку перенести трек «${card.querySelector('.trackCode').value || 'без номера'}»?</p>`;
+  let html = `<div class="modal-head"><h2>${ic('box')} Перенести трек</h2><button class="modal-close" onclick="closeBoxMoveModal()">${ic('x')}</button></div><p style="font-size:13px; color:var(--text2); margin-bottom:10px;">В какую коробку перенести трек «${card.querySelector('.trackCode').value || 'без номера'}»?</p>`;
   let has = false;
   boxes.forEach(b => {
     if (b.id === currentBoxId) return;
     has = true;
-    html += `<button class="btn-secondary" style="margin-bottom:8px;" onclick="doBoxMove(${b.id})">📦 ${b.name || 'Без названия'}</button>`;
+    html += `<button class="btn-secondary" style="margin-bottom:8px;" onclick="doBoxMove(${b.id})">${ic('box')} ${b.name || 'Без названия'}</button>`;
   });
   if (!has) html += `<p style="color:var(--text3); text-align:center; padding:12px 0;">Нет других коробок.</p>`;
   document.getElementById('boxMoveContent').innerHTML = html;
@@ -360,8 +367,8 @@ function addToFavorites(card) {
 function showFavorites(trackEl) {
   window._favTargetTrack = trackEl;
   const fav = load(K.favorites, []);
-  let html = `<div class="modal-head"><h2>⭐ Избранные товары</h2><button class="modal-close" onclick="closeFavoritesModal()">✕</button></div>`;
-  html += fav.length ? fav.map(f => `<div class="fav-item">${f.photos&&f.photos[0]?`<img src="${f.photos[0]}">`:''}<div class="fav-item-info"><div class="fav-item-name">${f.name}</div><div class="fav-item-meta">${f.priceCNY?f.priceCNY+' ¥ (общая)':''} ${f.qty?'· '+f.qty+' шт':''} ${f.weightTotal?'· '+f.weightTotal+' кг общ':''}</div></div><div class="fav-item-actions"><button class="btn-secondary btn-tiny" onclick="addFromFavorites(${f.id})" title="Добавить в трек">➕</button><button class="btn-danger btn-tiny" onclick="removeFromFavorites(${f.id})" title="Удалить">✖</button></div></div>`).join('') : `<p style="color:var(--text3); text-align:center; padding:12px 0;">Избранное пусто. Открой меню товара (⋮) → «В избранное».</p>`;
+  let html = `<div class="modal-head"><h2>${ic('star')} Избранные товары</h2><button class="modal-close" onclick="closeFavoritesModal()">${ic('x')}</button></div>`;
+  html += fav.length ? fav.map(f => `<div class="fav-item">${f.photos&&f.photos[0]?`<img src="${f.photos[0]}">`:''}<div class="fav-item-info"><div class="fav-item-name">${f.name}</div><div class="fav-item-meta">${f.priceCNY?f.priceCNY+' ¥ (общая)':''} ${f.qty?'· '+f.qty+' шт':''} ${f.weightTotal?'· '+f.weightTotal+' кг общ':''}</div></div><div class="fav-item-actions"><button class="btn-secondary btn-tiny" onclick="addFromFavorites(${f.id})" title="Добавить в трек">${ic('plus')}</button><button class="btn-danger btn-tiny" onclick="removeFromFavorites(${f.id})" title="Удалить">${ic('x')}</button></div></div>`).join('') : `<p style="color:var(--text3); text-align:center; padding:12px 0;">Избранное пусто. Открой меню товара (⋮) → «В избранное».</p>`;
   document.getElementById('favoritesModalContent').innerHTML = html;
   document.getElementById('favoritesModal').classList.add('active');
 }
@@ -372,12 +379,12 @@ function closeFavoritesModal() { document.getElementById('favoritesModal').class
 function moveItem(card) {
   window._moveItemCard = card;
   const cur = card.closest('.track-card').dataset.trackId;
-  let html = `<div class="modal-head"><h2>↔ Переместить товар</h2><button class="modal-close" onclick="closeMoveModal()">✕</button></div>`;
+  let html = `<div class="modal-head"><h2>${ic('move')} Переместить товар</h2><button class="modal-close" onclick="closeMoveModal()">${ic('x')}</button></div>`;
   let has = false;
   document.querySelectorAll('.track-card').forEach((t, idx) => {
     if (t.dataset.trackId == cur) return;
     has = true;
-    html += `<button class="btn-secondary" style="margin-bottom:8px;" onclick="doMoveItem('${t.dataset.trackId}')">📦 ${t.querySelector('.trackCode').value || 'Трек '+(idx+1)}</button>`;
+    html += `<button class="btn-secondary" style="margin-bottom:8px;" onclick="doMoveItem('${t.dataset.trackId}')">${ic('box')} ${t.querySelector('.trackCode').value || 'Трек '+(idx+1)}</button>`;
   });
   if (!has) html += `<p style="color:var(--text3); text-align:center; padding:12px 0;">Нет других треков.</p>`;
   document.getElementById('moveModalContent').innerHTML = html;
@@ -469,18 +476,18 @@ function onCustomRateChange(inp) { const row=inp.closest('.item-card'); const cn
 function renderCargoList() {
   const list = load(K.cargo, []);
   const c = document.getElementById('cargoList');
-  if (!list.length) { c.innerHTML = '<div class="empty-state"><div class="icon">🚚</div><p>Нет карго-компаний</p></div>'; return; }
-  c.innerHTML = list.map(cargo => `<div class="cargo-item"><div class="cargo-header"><div class="cargo-name">${cargo.name}</div><button class="btn-tiny btn-danger" onclick="deleteCargo(${cargo.id})">🗑</button></div><div class="cargo-details"><strong>📍</strong> ${cargo.address||'—'}</div><div class="cargo-details"><strong>📞</strong> ${cargo.contacts||'—'}</div>${cargo.tariffs&&cargo.tariffs.length?`<div class="tariff-list">${cargo.tariffs.map((t,i)=>`<div class="tariff-item"><div class="tariff-info"><div class="tariff-name">${t.name}</div><div class="tariff-price">${formatNum(t.amount)} ${tariffSym(t.currency)}/кг</div></div><button class="btn-tiny btn-danger" onclick="deleteTariff(${cargo.id},${i})">✖</button></div>`).join('')}</div>`:''}<button class="btn-secondary btn-small" onclick="editCargo(${cargo.id})">✏️ Редактировать</button></div>`).join('');
+  if (!list.length) { c.innerHTML = `<div class="empty-state">${ic('truck').replace('class="ic"','class="ic big"')}<p>Нет карго-компаний</p></div>`; return; }
+  c.innerHTML = list.map(cargo => `<div class="cargo-item"><div class="cargo-header"><div class="cargo-name">${ic('truck')} ${cargo.name}</div><button class="btn-tiny btn-danger" onclick="deleteCargo(${cargo.id})">${ic('trash')}</button></div><div class="cargo-details">${ic('pin')} ${cargo.address||'адрес не указан'}</div><div class="cargo-details">${ic('phone')} ${cargo.contacts||'контакты не указаны'}</div>${cargo.tariffs&&cargo.tariffs.length?`<div class="tariff-list">${cargo.tariffs.map((t,i)=>`<div class="tariff-item"><div class="tariff-info"><div class="tariff-name">${ic('tag')} ${t.name}</div><div class="tariff-price">${formatNum(t.amount)} ${tariffSym(t.currency)}/кг</div></div><button class="btn-tiny btn-danger" onclick="deleteTariff(${cargo.id},${i})">${ic('x')}</button></div>`).join('')}</div>`:''}<button class="btn-secondary btn-small" onclick="editCargo(${cargo.id})">${ic('pencil')} Редактировать</button></div>`).join('');
 }
 function showCargoForm(id) {
   const c = document.getElementById('cargoFormContainer');
   const cargo = id ? load(K.cargo, []).find(x => x.id === id) : null;
-  c.innerHTML = `<div class="cargo-form"><h3>${cargo?'✏️':'➕'} карго</h3><label>Название</label><input type="text" id="cargoName" value="${cargo?cargo.name:''}"><label>Адрес</label><textarea id="cargoAddress">${cargo?cargo.address:''}</textarea><label>Контакты</label><textarea id="cargoContacts">${cargo?cargo.contacts:''}</textarea><label>💰 Тарифы (за 1 кг)</label><div id="tariffsList">${cargo&&cargo.tariffs?cargo.tariffs.map(t=>`<div class="tariff-form-row"><input type="text" class="tariff-name-input" value="${t.name}" placeholder="Название"><div style="display:flex; gap:5px;"><input type="number" class="tariff-amount-input" value="${t.amount}" placeholder="Цена/кг" step="0.01" style="flex:1"><select class="tariff-currency-input" style="flex:0 0 72px;"><option value="CNY" ${t.currency==='CNY'?'selected':''}>¥</option><option value="RUB" ${t.currency==='RUB'?'selected':''}>₽</option><option value="USD" ${t.currency==='USD'?'selected':''}>$</option><option value="USDT" ${t.currency==='USDT'?'selected':''}>₮</option></select></div><button class="btn-tiny btn-danger" onclick="this.parentElement.remove()">✖</button></div>`).join(''):''}</div><button class="btn-secondary btn-small" onclick="addTariffInput()">+ Тариф</button><button onclick="saveCargo(${id||'null'})">💾 Сохранить</button><button class="btn-secondary" onclick="document.getElementById('cargoFormContainer').innerHTML=''">Отмена</button></div>`;
+  c.innerHTML = `<div class="cargo-form"><h3>${ic(cargo?'pencil':'plus')} ${cargo?'Редактировать':'Новая'} карго</h3><label>${ic('pencil')} Название</label><input type="text" id="cargoName" value="${cargo?cargo.name:''}"><label>${ic('pin')} Адрес</label><textarea id="cargoAddress">${cargo?cargo.address:''}</textarea><label>${ic('phone')} Контакты</label><textarea id="cargoContacts">${cargo?cargo.contacts:''}</textarea><label>${ic('tag')} Тарифы (за 1 кг)</label><div id="tariffsList">${cargo&&cargo.tariffs?cargo.tariffs.map(t=>`<div class="tariff-form-row"><input type="text" class="tariff-name-input" value="${t.name}" placeholder="Название"><div style="display:flex; gap:5px;"><input type="number" class="tariff-amount-input" value="${t.amount}" placeholder="Цена/кг" step="0.01" style="flex:1"><select class="tariff-currency-input" style="flex:0 0 72px;"><option value="CNY" ${t.currency==='CNY'?'selected':''}>¥</option><option value="RUB" ${t.currency==='RUB'?'selected':''}>₽</option><option value="USD" ${t.currency==='USD'?'selected':''}>$</option><option value="USDT" ${t.currency==='USDT'?'selected':''}>₮</option></select></div><button class="btn-tiny btn-danger" onclick="this.parentElement.remove()">${ic('x')}</button></div>`).join(''):''}</div><button class="btn-secondary btn-small" onclick="addTariffInput()">${ic('plus')} Тариф</button><button onclick="saveCargo(${id||'null'})">${ic('save')} Сохранить</button><button class="btn-secondary" onclick="document.getElementById('cargoFormContainer').innerHTML=''">Отмена</button></div>`;
 }
 function addTariffInput() {
   const l = document.getElementById('tariffsList');
   const d = document.createElement('div'); d.className = 'tariff-form-row';
-  d.innerHTML = `<input type="text" class="tariff-name-input" placeholder="Название"><div style="display:flex; gap:5px;"><input type="number" class="tariff-amount-input" placeholder="Цена/кг" step="0.01" style="flex:1"><select class="tariff-currency-input" style="flex:0 0 72px;"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div><button class="btn-tiny btn-danger" onclick="this.parentElement.remove()">✖</button>`;
+  d.innerHTML = `<input type="text" class="tariff-name-input" placeholder="Название"><div style="display:flex; gap:5px;"><input type="number" class="tariff-amount-input" placeholder="Цена/кг" step="0.01" style="flex:1"><select class="tariff-currency-input" style="flex:0 0 72px;"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div><button class="btn-tiny btn-danger" onclick="this.parentElement.remove()">${ic('x')}</button>`;
   l.appendChild(d);
 }
 function saveCargo(id) {
