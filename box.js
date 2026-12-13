@@ -675,4 +675,35 @@ function importAllData(e) {
 function clearAllData() { if (!confirm('Удалить ВСЁ?')) return; Object.values(K).forEach(k => localStorage.removeItem(k)); alert('✅ Удалено'); setTimeout(() => location.reload(), 1000); }
 function formatNum(n) { if (isNaN(n) || n === 0) return '0.00'; return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 
+// В конец box.js, перед document.addEventListener
+window.createNewBox = createNewBox;
+window.addTrack = addTrack;
+window.addItem = addItem;
+window.calcA = calcA;
+window.deleteCurrentBox = deleteCurrentBox;
+window.backToBoxes = backToBoxes;
+window.onBoxCargoChange = onBoxCargoChange;
+window.showCargoForm = showCargoForm;
+window.editCargo = editCargo;
+window.deleteCargo = deleteCargo;
+window.deleteTariff = deleteTariff;
+window.addTariffInput = addTariffInput;
+window.saveCargo = saveCargo;
+window.exportAllData = exportAllData;
+window.importAllData = importAllData;
+window.clearAllData = clearAllData;
+window.toggleDark = toggleDark;
+window.showMassRateModal = showMassRateModal;
+window.closeMassRateModal = closeMassRateModal;
+window.applyMassRate = applyMassRate;
+window.filterItems = filterItems;
+window.globalSearch = globalSearch;
+window.switchMode = switchMode;
+window.saveSettings = saveSettings;
+window.renderBoxesList = renderBoxesList;
+window.renderCargoList = renderCargoList;
+window.renderHistory = renderHistory;
+window.viewHistory = viewHistory;
+window.closeHistoryView = closeHistoryView;
+window.deleteHistory = deleteHistory;
 document.addEventListener('click', e => { if (!e.target.closest('.dd-wrap') && !e.target.closest('.dropdown')) closeAllMenus(); });
