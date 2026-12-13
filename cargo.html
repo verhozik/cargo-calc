@@ -6,7 +6,7 @@
 <title>Карго Калькулятор</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#4A7C59">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -150,8 +150,11 @@
   <div class="card">
     <label>💾 Данные</label>
     <button class="btn-secondary" onclick="exportAllData()">📤 Экспорт (резерв)</button>
-    <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📥 Импорт</button>
+    <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📥 Импорт из файла</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllData(event)">
+    <button class="btn-secondary" onclick="toggleImportText()">📋 Импорт текстом (если файл не работает)</button>
+    <textarea id="importText" placeholder="Вставь сюда содержимое файла бэкапа (.json) полностью" style="display:none; margin-top:8px; min-height:120px;"></textarea>
+    <button class="btn-secondary" id="applyTextBtn" style="display:none; margin-top:6px;" onclick="importFromText()">✅ Применить вставленный текст</button>
     <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="clearAllData()">🗑️ Удалить всё</button>
   </div>
 </div>
@@ -190,11 +193,11 @@
 <div id="pdfLoader" class="pdf-loader"><div class="spinner"></div><div>Генерирую...</div></div>
 <div id="pdfRenderArea"></div>
 
-<script src="app.js?v=6"></script>
-<script src="box.js?v=6"></script>
-<script src="calc.js?v=6"></script>
-<script src="modal.js?v=6"></script>
-<script src="export.js?v=6"></script>
+<script src="app.js?v=7"></script>
+<script src="box.js?v=7"></script>
+<script src="calc.js?v=7"></script>
+<script src="modal.js?v=7"></script>
+<script src="export.js?v=7"></script>
 <script>initApp();</script>
 
 </body>
