@@ -313,3 +313,80 @@ input:checked + .slider:before { transform: translateX(21px); }
   .two-col { grid-template-columns: 1fr 1fr; }
   .track-fields-grid { grid-template-columns: 1fr 1fr 1fr; }
 }
+
+/* ===== КОМПАКТНЫЙ РЕЖИМ ДЛЯ ПК ===== */
+
+/* Ограничиваем ширину, чтобы текст не растягивался на весь монитор */
+@media (min-width: 1024px) {
+  body { max-width: 1180px; margin: 0 auto; padding: 16px 24px 60px; font-size: 14px; }
+  h1 { font-size: 19px; margin-bottom: 12px; }
+  .card { padding: 13px; margin-bottom: 10px; border-radius: 11px; }
+  label { font-size: 12px; margin-bottom: 3px; }
+  input[type="number"], input[type="text"], input[type="url"], input[type="date"], textarea, select {
+    padding: 8px 10px; font-size: 14px; margin-bottom: 6px; border-radius: 7px;
+  }
+  button { padding: 10px; font-size: 14px; border-radius: 7px; }
+  .tabs { padding: 3px; margin-bottom: 5px; }
+  .tab { padding: 7px 4px; font-size: 11px; }
+
+  /* Список коробок — в сетку 2 колонки */
+  #boxesList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #boxesList .card { margin-bottom: 0; }
+
+  /* Поля трека — в 3 колонки (вес, длина, ширина, высота) */
+  .track-fields-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .track-fields { padding: 9px; margin-bottom: 8px; }
+
+  /* Товары внутри трека — в 2 колонки */
+  .track-items-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .item-card { padding: 9px; margin-bottom: 0; border-radius: 9px; }
+
+  /* Общие расходы — поля в ряд плотнее */
+  .box-delivery-row { margin-bottom: 6px; }
+  .box-delivery-row input { padding: 7px !important; font-size: 13px; }
+  .box-delivery-row select { padding: 6px !important; font-size: 11px; }
+
+  /* Живые блоки расчёта компактнее */
+  .item-live { padding: 5px 7px; font-size: 11.5px; }
+  .item-live .live-total { font-size: 13px; }
+  .track-live { padding: 7px; font-size: 10.5px; }
+  .track-live .tl-subtotal { font-size: 12px; }
+  .sum-row { padding: 5px 7px; font-size: 11.5px; margin-top: 5px; }
+  .sum-row .sum-val { font-size: 13px; }
+  .summary-block { padding: 7px 5px; }
+  .summary-block .num { font-size: 15px; }
+
+  /* Карго-компании в 2 колонки */
+  #cargoList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cargo-item { margin-bottom: 0; }
+}
+
+/* Очень широкий экран — 3 колонки карточек и товаров */
+@media (min-width: 1440px) {
+  body { max-width: 1320px; }
+  #boxesList { grid-template-columns: repeat(3, 1fr); }
+  .track-items-list { grid-template-columns: repeat(3, 1fr); }
+  #cargoList { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ===== РУЧНОЙ КОМПАКТНЫЙ РЕЖИМ (переключатель в настройках) ===== */
+body.compact { font-size: 13px; }
+body.compact .card { padding: 10px; margin-bottom: 8px; }
+body.compact h1 { font-size: 17px; margin-bottom: 8px; }
+body.compact label { font-size: 11px; margin-bottom: 2px; }
+body.compact input, body.compact select, body.compact textarea { padding: 6px 8px; font-size: 13px; margin-bottom: 5px; }
+body.compact button { padding: 8px; font-size: 13px; }
+body.compact .track-fields { padding: 7px; }
+body.compact .item-card { padding: 7px; }
+body.compact .item-live { padding: 4px 6px; font-size: 11px; }
+body.compact .track-live { padding: 6px; }
+body.compact .photos-gallery { gap: 4px; margin-bottom: 6px; }
+body.compact .photo-thumb { width: 48px; height: 48px; }
+body.compact .add-photo-btn, body.compact .add-camera-btn { width: 48px; height: 48px; }
+body.compact .derived-row { padding: 5px; }
+body.compact .field-hint { font-size: 9.5px; }
+body.compact .dot-btn { width: 30px; height: 26px; font-size: 14px; }
+body.compact .btn-tiny { padding: 3px 7px; font-size: 10.5px; }
+body.compact .track-minimize { margin-top: 6px; padding: 7px; }
+body.compact .track-items-actions { margin-top: 6px; }
+body.compact .track-items-actions button { padding: 6px; font-size: 11px; }
