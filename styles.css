@@ -251,3 +251,65 @@ input:checked + .slider:before { transform: translateX(21px); }
 .pdf-loader .spinner { width: 50px; height: 50px; border: 4px solid rgba(255,255,255,0.3); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 15px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 #pdfRenderArea { position: absolute; left: -9999px; top: 0; width: 800px; background: #fff; color: #000; padding: 30px; }
+
+/* ===== АДАПТИВНОСТЬ ===== */
+
+/* Планшеты и маленькие экраны */
+@media (max-width: 768px) {
+  body { padding: 10px; }
+  h1 { font-size: 18px; }
+  .card { padding: 12px; }
+  .two-col { grid-template-columns: 1fr; }
+  .rate-row { flex-direction: column; }
+  .box-delivery-row { flex-direction: column; align-items: stretch; }
+  .box-delivery-row input { flex: none; }
+  .box-delivery-row select { flex: none; width: 100%; margin-top: 4px; }
+  .track-fields-grid { grid-template-columns: 1fr; }
+  .summary-row { flex-direction: column; }
+  .summary-block { width: 100%; }
+  .tabs { flex-wrap: wrap; }
+  .tab { min-width: 45%; font-size: 10px; padding: 6px 4px; }
+  .item-actions { flex-wrap: wrap; }
+  .item-actions button { min-width: 45%; margin-bottom: 4px; }
+  .scroll-btns { right: 6px; bottom: 12px; }
+  .scroll-btns button { width: 38px; height: 38px; font-size: 15px; }
+}
+
+/* Мобильные телефоны */
+@media (max-width: 480px) {
+  body { padding: 8px; font-size: 14px; }
+  h1 { font-size: 16px; margin-bottom: 12px; }
+  .card { padding: 10px; margin-bottom: 10px; }
+  .tab { min-width: 100%; font-size: 11px; }
+  .tabs { gap: 2px; }
+  button { padding: 10px; font-size: 14px; }
+  .btn-small { padding: 5px 8px; font-size: 11px; }
+  .btn-tiny { padding: 3px 6px; font-size: 10px; }
+  input, select, textarea { font-size: 14px; padding: 8px; }
+  .currency-field input { padding-right: 28px; }
+  .photo-thumb { width: 50px; height: 50px; }
+  .add-photo-btn, .add-camera-btn { width: 50px; height: 50px; }
+  .track-card.minimized .photo-thumb { width: 36px; height: 36px; }
+  .item-live .live-total { font-size: 13px; }
+  .result-total { font-size: 14px; }
+  .sum-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .sum-row select { width: 100%; }
+  .modal-content { padding: 15px; max-width: 95%; }
+}
+
+/* Очень маленькие экраны */
+@media (max-width: 360px) {
+  body { padding: 6px; font-size: 13px; }
+  .card { padding: 8px; }
+  h1 { font-size: 15px; }
+  .track-head-actions { flex-direction: column; gap: 3px; }
+  .track-head-actions button { width: 100%; }
+}
+
+/* Большие экраны (ПК) */
+@media (min-width: 1200px) {
+  body { max-width: 1200px; margin: 0 auto; padding: 20px; }
+  .card { max-width: 100%; }
+  .two-col { grid-template-columns: 1fr 1fr; }
+  .track-fields-grid { grid-template-columns: 1fr 1fr 1fr; }
+}
