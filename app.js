@@ -118,12 +118,12 @@ const ST = { paid:['st-paid','Оплачен'], warehouse:['st-warehouse','Ск�
 function renderBoxesList() {
   const boxes = load(K.boxes, []);
   const list = document.getElementById('boxesList');
-  if (!boxes.length) { list.innerHTML = '<div class="empty-state"><div class="icon">📦</div><p>Нет коробок</p></div>'; return; }
+  if (!boxes.length) { list.innerHTML = `<div class="empty-state">${ic('box').replace('class="ic"','class="ic big"')}<p>Нет коробок</p></div>`; return; }
   const cargoList = load(K.cargo, []);
   list.innerHTML = boxes.map(b => {
     const cargo = cargoList.find(c => c.id === b.cargoId);
     const st = ST[b.status] || ST.paid;
-    return `<div class="card" onclick="openBox(${b.id})" style="cursor:pointer;"><div style="display:flex; justify-content:space-between; align-items:center;"><div><div style="font-weight:700; font-size:15px;"><span class="st-dot ${st[0]}"></span>${b.name||'Без названия'}</div><div style="font-size:11px; color:var(--text2);">${cargo?cargo.name:'Карго не выбрано'}${b.cellCode?' • 🔑 '+b.cellCode:''} • ${(b.tracks||[]).length} трек(ов)</div></div><div style="font-size:15px; font-weight:700; color:var(--accent);">${formatNum(calcBoxTotal(b))} ₽</div></div></div>`;
+    return `<div class="card" onclick="openBox(${b.id})" style="cursor:pointer;"><div style="display:flex; justify-content:space-between; align-items:center;"><div><div style="font-weight:700; font-size:15px;"><span class="st-dot ${st[0]}"></span>${b.name||'Без названия'}</div><div style="font-size:11px; color:var(--text2);">${cargo?cargo.name:'Карго не выбрано'}${b.cellCode?' · ячейка '+b.cellCode:''} · ${(b.tracks||[]).length} трек(ов)</div></div><div style="font-size:15px; font-weight:700; color:var(--accent); white-space:nowrap;">${formatNum(calcBoxTotal(b))} ₽</div></div></div>`;
   }).join('');
 }
 
@@ -141,12 +141,12 @@ function switchMode(mode) {
 function globalSearch() {
   const q = document.getElementById('globalSearchInput').value.toLowerCase().trim();
   const res = document.getElementById('globalSearchResults');
-  if (!q) { res.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><p>Введи запрос для поиска</p></div>'; return; }
+  if (!q) { res.innerHTML = `<div class="empty-state">${ic('search').replace('class="ic"','class="ic big"')}<p>Введи запрос для поиска</p></div>`; return; }
   const matches = [];
   load(K.boxes, []).forEach(box => (box.tracks||[]).forEach(track => (track.items||[]).forEach(item => {
     if ((item.name||'').toLowerCase().includes(q) || (item.note||'').toLowerCase().includes(q) || (track.trackCode||'').toLowerCase().includes(q)) matches.push({box, track, item});
   })));
-  res.innerHTML = matches.length ? matches.map(m => `<div class="search-result-item" onclick="openBox(${m.box.id})"><div class="search-result-head">${m.item.photos&&m.item.photos[0]?`<img src="${m.item.photos[0]}" class="search-result-photo">`:''}<div class="search-result-info"><div class="search-result-name">${m.item.name||'Без названия'}</div><div class="search-result-meta"><span class="search-badge box">📦 ${m.box.name}</span><span class="search-badge track">🔖 ${m.track.trackCode||'Трек'}</span></div></div><div class="search-result-price">${m.item.priceCNY?formatNum(m.item.priceCNY)+' ¥':''}</div></div></div>`).join('') : '<div class="empty-state"><div class="icon">🔍</div><p>Ничего не найдено</p></div>';
+  res.innerHTML = matches.length ? matches.map(m => `<div class="search-result-item" onclick="openBox(${m.box.id})"><div class="search-result-head">${m.item.photos&&m.item.photos[0]?`<img src="${m.item.photos[0]}" class="search-result-photo">`:''}<div class="search-result-info"><div class="search-result-name">${m.item.name||'Без названия'}</div><div class="search-result-meta"><span class="search-badge box">${ic('box')} ${m.box.name}</span><span class="search-badge track">${ic('tag')} ${m.track.trackCode||'Трек'}</span></div></div><div class="search-result-price">${m.item.priceCNY?formatNum(m.item.priceCNY)+' ¥':''}</div></div></div>`).join('') : `<div class="empty-state">${ic('search').replace('class="ic"','class="ic big"')}<p>Ничего не найдено</p></div>`;
 }
 
 function saveSettings() { save(K.settings, { dark: document.body.classList.contains('dark'), compact: document.body.classList.contains('compact'), commission: document.getElementById('commissionRate').value }); }
@@ -176,7 +176,6 @@ function importAllData(e) {
       if (!confirm('Заменить все текущие данные данными из бэкапа?')) return;
       let imported = 0;
       Object.keys(K).forEach(k => { if (data[k]) { save(K[k], data[k]); imported++; } });
-      // Поддержка старых ключей
       const oldMap = { cargo_boxes: K.boxes, cargo_rates: K.rates, cargo_settings: K.settings, cargo_companies: K.cargo, cargo_favorites: K.favorites, cargo_history: K.history, cargo_current_box: K.currentBox };
       Object.keys(oldMap).forEach(oldKey => {
         if (data[oldKey] && !data[oldMap[oldKey]]) { save(oldMap[oldKey], data[oldKey]); imported++; }
