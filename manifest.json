@@ -1,0 +1,11 @@
+{
+  "name": "Карго Калькулятор",
+  "short_name": "Карго",
+  "description": "Калькулятор себестоимости товаров из Китая",
+  "start_url": "./cargo.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#ff6b00",
+  "icons": []
+}
