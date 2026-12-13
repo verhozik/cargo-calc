@@ -161,7 +161,31 @@ function exportAllData() {
 function importAllData(e) {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = ev => { try { const data = JSON.parse(ev.target.result); if (!confirm('Заменить все данные?')) return; Object.keys(K).forEach(k => { if (data[k]) save(K[k], data[k]); }); alert('✅ Импортировано'); setTimeout(() => location.reload(), 1000); } catch(err) { alert('❌ Ошибка файла'); } };
+  r.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!confirm('Заменить все текущие данные данными из бэкапа?')) return;
+      let imported = 0;
+      Object.keys(K).forEach(k => {
+        if (data[k]) {
+          save(K[k], data[k]);
+          imported++;
+        }
+      });
+      // Если в бэкапе нет ключа K, но есть старые названия — попробуем их
+      if (data.cargo_boxes && !data[K.boxes]) save(K.boxes, data.cargo_boxes);
+      if (data.cargo_rates && !data[K.rates]) save(K.rates, data.cargo_rates);
+      if (data.cargo_settings && !data[K.settings]) save(K.settings, data.cargo_settings);
+      if (data.cargo_companies && !data[K.cargo]) save(K.cargo, data.cargo_companies);
+      if (data.cargo_favorites && !data[K.favorites]) save(K.favorites, data.cargo_favorites);
+      if (data.cargo_history && !data[K.history]) save(K.history, data.cargo_history);
+      if (data.cargo_current_box && !data[K.currentBox]) save(K.currentBox, data.cargo_current_box);
+      alert(`✅ Импортировано разделов: ${imported}. Страница перезагрузится.`);
+      setTimeout(() => location.reload(), 1000);
+    } catch(err) {
+      alert('❌ Ошибка файла: ' + err.message);
+    }
+  };
   r.readAsText(f);
 }
 function clearAllData() { if (!confirm('Удалить ВСЁ?')) return; Object.values(K).forEach(k => localStorage.removeItem(k)); alert('✅ Удалено'); setTimeout(() => location.reload(), 1000); }
