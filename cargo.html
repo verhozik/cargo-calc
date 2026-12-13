@@ -6,7 +6,7 @@
 <title>Карго Калькулятор</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ff6b00">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -141,6 +141,7 @@
   <div class="card">
     <label>⚙️ Настройки</label>
     <div class="toggle-row"><span>🌙 Тёмная тема</span><label class="switch"><input type="checkbox" id="darkToggle" onchange="toggleDark()"><span class="slider"></span></label></div>
+    <div class="toggle-row"><span>🔍 Компактный режим (ПК)</span><label class="switch"><input type="checkbox" id="compactToggle" onchange="toggleCompact()"><span class="slider"></span></label></div>
     <div class="toggle-row"><span>💼 Комиссия по умолчанию (%)</span><input type="number" id="commissionRate" placeholder="0" step="0.1" style="width:80px; margin:0;"></div>
     <div class="toggle-row"><span>💱 Курс по умолчанию ¥ → ₽</span><input type="number" id="defaultRateCNY" placeholder="12.5" step="0.01" style="width:90px; margin:0;"></div>
     <div class="toggle-row"><span>💵 Курс по умолчанию ₮ → ₽</span><input type="number" id="defaultRateUSDT" placeholder="92.0" step="0.01" style="width:90px; margin:0;"></div>
@@ -189,11 +190,11 @@
 <div id="pdfLoader" class="pdf-loader"><div class="spinner"></div><div>Генерирую...</div></div>
 <div id="pdfRenderArea"></div>
 
-<script src="app.js?v=5"></script>
-<script src="box.js?v=5"></script>
-<script src="calc.js?v=5"></script>
-<script src="modal.js?v=5"></script>
-<script src="export.js?v=5"></script>
+<script src="app.js?v=6"></script>
+<script src="box.js?v=6"></script>
+<script src="calc.js?v=6"></script>
+<script src="modal.js?v=6"></script>
+<script src="export.js?v=6"></script>
 <script>initApp();</script>
 
 </body>
