@@ -265,15 +265,15 @@ function renderSummaryHTML(d, isHistory) {
   html += `<div class="result-item total-box"><div class="result-info">
     <h3>💰 ${d.isPreliminary?'Предварительная':'Общая'} стоимость</h3>
     <p class="result-total" style="font-size:20px;">${formatNum(d.totals.rub)} ₽</p>`;
-  html += sumRow('🛍 Стоимость товаров', d.goodsRub||0);
-  html += sumRow('🚚 Доставка карго' + (d.isPreliminary ? ' (по тарифу)' : ''), d.cargoLine||0);
-  if ((d.chinaRub||0) > 0) html += sumRow('🚚 Доставка по Китаю', d.chinaRub);
-  if ((d.boxDelivery.tk||0) > 0) html += sumRow('🚛 Доставка ТК', d.boxDelivery.tk);
-  if ((d.boxDelivery.pack||0) > 0) html += sumRow('📦 Упаковка', d.boxDelivery.pack);
-  if ((d.boxDelivery.frame||0) > 0) html += sumRow('🧱 Обрешётка', d.boxDelivery.frame);
-  if ((d.boxDelivery.ins||0) > 0) html += sumRow('🛡️ Страховка', d.boxDelivery.ins);
-  if ((d.boxDelivery.extra||0) > 0) html += sumRow('📋 Прочее', d.boxDelivery.extra);
-  html += sumRow('💰 Общая сумма затрат', d.totals.rub);
+ html += sumRow('🛍 Стоимость товаров', d.goodsRub||0);
+html += sumRow('🚚 Доставка карго' + (d.isPreliminary ? ' (по тарифу)' : ''), d.cargoLine||0);
+html += sumRow('🚚 Доставка по Китаю', d.chinaRub);
+html += sumRow('🚛 Доставка ТК', d.boxDelivery.tk||0);
+html += sumRow('📦 Упаковка', d.boxDelivery.pack||0);
+html += sumRow('🧱 Обрешётка', d.boxDelivery.frame||0);
+html += sumRow('🛡️ Страховка', d.boxDelivery.ins||0);
+html += sumRow('📋 Прочее', d.boxDelivery.extra||0);
+html += sumRow('💰 Общая сумма затрат', d.totals.rub);
   html += `<div class="summary-row">
       <div class="summary-block ok"><div class="num">${formatNum(d.boxWeight||0)} кг</div><div class="lbl">⚖️ Вес учтённого товара</div></div>
       <div class="summary-block ok"><div class="num">${formatNum(d.boxVolume||0)} м³</div><div class="lbl">📦 Объём учтённого товара</div></div>
