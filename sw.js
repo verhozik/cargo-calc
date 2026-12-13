@@ -1,5 +1,5 @@
 /* ===== sw.js: оффлайн-кэш ВСЕХ файлов приложения ===== */
-const CACHE = 'cargo-v4';
+const CACHE = 'cargo-v5';
 const FILES = ['cargo.html','styles.css','app.js','box.js','calc.js','modal.js','export.js','manifest.json','sw.js'];
 
 self.addEventListener('install', e => {
@@ -17,12 +17,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-      try {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(()=>{});
-      } catch(err) {}
+    fetch(e.request).then(res => {
+      try { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } catch(err) {}
       return res;
-    }).catch(() => caches.match('cargo.html')))
+    }).catch(() => caches.match(e.request))
   );
 });
