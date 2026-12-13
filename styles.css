@@ -367,3 +367,75 @@ body.compact .btn-tiny { padding: 3px 7px; font-size: 10.5px; }
 body.compact .track-minimize { margin-top: 6px; padding: 7px; }
 body.compact .track-items-actions { margin-top: 6px; }
 body.compact .track-items-actions button { padding: 6px; font-size: 11px; }
+
+/* ===== КОМПАКТНОЕ РЕДАКТИРОВАНИЕ КОРОБКИ НА ПК ===== */
+@media (min-width: 1024px) {
+  /* Карточки в режиме редактирования — уже и по центру */
+  #modeBoxEdit .card {
+    max-width: 780px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* 6 строк расходов — в 2 колонки по 3 */
+  #modeBoxEdit .card:has(#boxDeliveryCargo) .box-delivery-row {
+    width: 48%;
+    display: inline-block;
+    vertical-align: top;
+    margin-right: 2%;
+  }
+  #modeBoxEdit .card:has(#boxDeliveryCargo) .box-delivery-row:nth-child(even) {
+    margin-right: 0;
+  }
+  /* Обёртка для расходов в 2 колонки */
+  #modeBoxEdit .card:has(#boxDeliveryCargo) {
+    column-count: 2;
+    column-gap: 20px;
+  }
+  #modeBoxEdit .card:has(#boxDeliveryCargo) .box-delivery-row {
+    break-inside: avoid;
+    width: 100%;
+    display: flex;
+    margin-bottom: 8px;
+  }
+
+  /* Поля ввода не растягиваются на всю ширину */
+  #modeBoxEdit input[type="text"],
+  #modeBoxEdit input[type="number"],
+  #modeBoxEdit input[type="date"],
+  #modeBoxEdit select,
+  #modeBoxEdit textarea {
+    max-width: 100%;
+  }
+
+  /* Курсы — в 3 колонки уже работают через .rate-row, но сделаем плотнее */
+  #modeBoxEdit .rate-row .rate-block input {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+
+  /* Двухколоночные блоки (комиссия, параметры) — плотнее */
+  #modeBoxEdit .two-col {
+    gap: 12px;
+  }
+  #modeBoxEdit .two-col input {
+    font-size: 14px;
+  }
+
+  /* Заголовки внутри карточек — чуть мельче */
+  #modeBoxEdit label {
+    font-size: 11.5px;
+  }
+
+  /* Поле поиска треков — не на всю ширину */
+  #searchBox {
+    max-width: 400px;
+  }
+}
+
+/* На очень широких экранах — ещё уже */
+@media (min-width: 1440px) {
+  #modeBoxEdit .card {
+    max-width: 860px;
+  }
+}
