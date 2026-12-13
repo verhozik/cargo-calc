@@ -30,7 +30,6 @@ function rubToCny(r) { const c = getBoxRates().cny; return c ? r/c : 0; }
 function rubToUsdt(r) { const u = getBoxRates().usdt; return u ? r/u : 0; }
 function rubToUsd(r) { const u = getBoxRates().usd; return u ? r/u : 0; }
 
-/* ===== миграция старых данных ===== */
 function migrateBox(box) {
   if (box.schema === SCHEMA) return;
   const prev = box.schema || 0;
@@ -60,7 +59,6 @@ function migrateBox(box) {
   if (idx !== -1) { boxes[idx] = box; save(K.boxes, boxes); }
 }
 
-/* ===== математика распределения доставки ===== */
 function distMode(W, Mqty, Nqty) { if (Nqty===0 && W>0) return 'weight'; if (Mqty===0) return 'qty'; return 'mixed'; }
 function mixedBase(W, Mqty, Nqty, enteredBase) { if (Mqty===0) return 0; const avg=W/Mqty; const Beff=W+Nqty*avg; let B=enteredBase>0?enteredBase:Beff; if (B<W) B=W; return B; }
 function shareFor(mode, pool, wTotal, qty, W, Nqty, B) {
@@ -75,7 +73,6 @@ function modeLabel(mode, Nqty) { if (mode==='weight') return 'по весу'; if
 function modeLabelShort(mode) { if (mode==='weight') return 'по весу'; if (mode==='qty') return 'поровну по количеству (вес не указан)'; return 'смешанно: с весом — по весу, без веса — остаток поровну'; }
 function tariffSym(cur) { return cur==='CNY'?'¥':cur==='RUB'?'₽':cur==='USD'?'$':'₮'; }
 
-/* ===== маркетплейсы ===== */
 function detectMarketplace(url) {
   if (!url) return null;
   const u = url.toLowerCase();
@@ -109,17 +106,14 @@ function updateLinkButton(input) {
   }
 }
 
-/* ===== сжатие фото ===== */
 function compressImage(file, cb) {
   const r = new FileReader();
   r.onload = e => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); const M = 500; let w = img.width, h = img.height; if (w>h){if(w>M){h*=M/w;w=M;}}else{if(h>M){w*=M/h;h=M;}} c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg',0.7)); }; img.src = e.target.result; };
   r.readAsDataURL(file);
 }
 
-/* ===== меню ===== */
 function closeAllMenus() { document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open')); }
 
-/* ===== список коробок ===== */
 const ST = { paid:['st-paid','Оплачен'], warehouse:['st-warehouse','Склад'], transit:['st-transit','В пути'], received:['st-received','Получен'], problem:['st-problem','Проблема'] };
 function renderBoxesList() {
   const boxes = load(K.boxes, []);
@@ -133,7 +127,6 @@ function renderBoxesList() {
   }).join('');
 }
 
-/* ===== навигация ===== */
 function switchMode(mode) {
   document.querySelectorAll('.mode').forEach(m => m.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -145,7 +138,6 @@ function switchMode(mode) {
   if (mode === 'search') document.getElementById('globalSearchInput').focus();
 }
 
-/* ===== глобальный поиск ===== */
 function globalSearch() {
   const q = document.getElementById('globalSearchInput').value.toLowerCase().trim();
   const res = document.getElementById('globalSearchResults');
@@ -157,9 +149,9 @@ function globalSearch() {
   res.innerHTML = matches.length ? matches.map(m => `<div class="search-result-item" onclick="openBox(${m.box.id})"><div class="search-result-head">${m.item.photos&&m.item.photos[0]?`<img src="${m.item.photos[0]}" class="search-result-photo">`:''}<div class="search-result-info"><div class="search-result-name">${m.item.name||'Без названия'}</div><div class="search-result-meta"><span class="search-badge box">📦 ${m.box.name}</span><span class="search-badge track">🔖 ${m.track.trackCode||'Трек'}</span></div></div><div class="search-result-price">${m.item.priceCNY?formatNum(m.item.priceCNY)+' ¥':''}</div></div></div>`).join('') : '<div class="empty-state"><div class="icon">🔍</div><p>Ничего не найдено</p></div>';
 }
 
-/* ===== настройки и данные ===== */
-function saveSettings() { save(K.settings, { dark: document.body.classList.contains('dark'), commission: document.getElementById('commissionRate').value }); }
+function saveSettings() { save(K.settings, { dark: document.body.classList.contains('dark'), compact: document.body.classList.contains('compact'), commission: document.getElementById('commissionRate').value }); }
 function toggleDark() { document.body.classList.toggle('dark'); saveSettings(); }
+function toggleCompact() { document.body.classList.toggle('compact'); saveSettings(); }
 function exportAllData() {
   const data = {}; Object.keys(K).forEach(k => data[k] = load(K[k], {}));
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -174,10 +166,10 @@ function importAllData(e) {
 }
 function clearAllData() { if (!confirm('Удалить ВСЁ?')) return; Object.values(K).forEach(k => localStorage.removeItem(k)); alert('✅ Удалено'); setTimeout(() => location.reload(), 1000); }
 
-/* ===== инициализация ===== */
 function initApp() {
   const settings = load(K.settings, {});
   if (settings.dark) { document.body.classList.add('dark'); document.getElementById('darkToggle').checked = true; }
+  if (settings.compact) { document.body.classList.add('compact'); document.getElementById('compactToggle').checked = true; }
   if (settings.commission) document.getElementById('commissionRate').value = settings.commission;
   const def = load(K.rates, {});
   document.getElementById('defaultRateCNY').value = def.cny || '12.5';
