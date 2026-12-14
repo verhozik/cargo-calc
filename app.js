@@ -1,7 +1,9 @@
-/* ===== app.js: база, хранилище, курсы, миграции, навигация ===== */
+/* ===== app.js: база, хранилище, безопасные миграции, навигация ===== */
 const K = { rates:'cargo_rates', history:'cargo_history', settings:'cargo_settings', cargo:'cargo_companies', boxes:'cargo_boxes', currentBox:'cargo_current_box', favorites:'cargo_favorites' };
 const SCHEMA = 4;
-const save = (k,d) => { try { localStorage.setItem(k, JSON.stringify(d)); } catch(e) { alert('Нет места!'); } };
+const RESCUE_PREFIX = 'cargo_rescue_';
+
+const save = (k,d) => { try { localStorage.setItem(k, JSON.stringify(d)); return true; } catch(e) { alert('Не удалось сохранить: '+e.message); return false; } };
 const load = (k,def) => { try { const d = localStorage.getItem(k); return d ? JSON.parse(d) : def; } catch(e) { return def; } };
 const round2 = n => Math.round(n*100)/100;
 const round4 = n => Math.round(n*10000)/10000;
@@ -9,74 +11,76 @@ const money2 = x => String(round2(x));
 const smart = x => String(round4(x));
 let currentBoxId = null;
 
-function formatNum(n) { if (isNaN(n) || n === 0) return '0.00'; return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+function formatNum(n){ if (isNaN(n) || n === 0) return '0.00'; return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 
-function getBoxRates() {
-  return {
-    cny: parseFloat(document.getElementById('boxRateCNY').value) || 0,
-    usdt: parseFloat(document.getElementById('boxRateUSDT').value) || 0,
-    usd: parseFloat(document.getElementById('boxRateUSD').value) || 0
-  };
+/* ---- резервные копии ---- */
+function rescueSnapshot(label){
+  try {
+    const dump = {}; Object.values(K).forEach(k => { const r = localStorage.getItem(k); if(r!==null) dump[k]=r; });
+    if (!Object.keys(dump).length) return null;
+    const id = RESCUE_PREFIX + Date.now();
+    localStorage.setItem(id, JSON.stringify({ label: label||'авто', at:new Date().toISOString(), dump }));
+    const keys = []; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith(RESCUE_PREFIX)) keys.push(k); }
+    keys.sort().reverse().slice(12).forEach(k => localStorage.removeItem(k));
+    return id;
+  } catch(e){ return null; }
 }
-function toRubWithRates(amount, currency, rates) {
+
+/* ---- курсы ---- */
+function getBoxRates(){
+  const g = id => { const e=document.getElementById(id); return e ? (parseFloat(e.value)||0) : 0; };
+  return { cny:g('boxRateCNY'), usdt:g('boxRateUSDT'), usd:g('boxRateUSD') };
+}
+function toRubWithRates(amount, currency, rates){
   if (currency === 'RUB') return amount;
   if (currency === 'CNY') return amount * (rates.cny || 0);
   if (currency === 'USDT') return amount * (rates.usdt || 0);
   if (currency === 'USD') return amount * (rates.usd || 0);
   return 0;
 }
-function toRub(a,c) { return toRubWithRates(a,c,getBoxRates()); }
-function rubToCny(r) { const c = getBoxRates().cny; return c ? r/c : 0; }
-function rubToUsdt(r) { const u = getBoxRates().usdt; return u ? r/u : 0; }
-function rubToUsd(r) { const u = getBoxRates().usd; return u ? r/u : 0; }
+function toRub(a,c){ return toRubWithRates(a,c,getBoxRates()); }
+function rubToCny(r){ const c=getBoxRates().cny; return c?r/c:0; }
+function rubToUsdt(r){ const u=getBoxRates().usdt; return u?r/u:0; }
+function rubToUsd(r){ const u=getBoxRates().usd; return u?r/u:0; }
 
-/* ===== миграция данных ===== */
-function migrateBox(box) {
-  if (box.schema === SCHEMA) return;
-  const prev = box.schema || 0;
-  if (prev < 2) {
-    const hasMulti = (box.tracks||[]).some(t => (t.items||[]).some(i => (parseInt(i.qty)||1) > 1));
-    if (hasMulti && confirm(`Коробка «${box.name || 'Без названия'}» сохранена в старой версии, где цена вводилась за 1 шт.\n\nКонвертировать цены в общую сумму (× количество)?\n\nОК — конвертировать\nОтмена — оставить как есть`)) {
-      (box.tracks||[]).forEach(t => (t.items||[]).forEach(i => {
-        const q = parseInt(i.qty)||1;
-        if (q > 1) {
-          if (i.priceCNY) i.priceCNY = money2((parseFloat(i.priceCNY)||0)*q);
-          if (i.priceRUB) i.priceRUB = money2((parseFloat(i.priceRUB)||0)*q);
-          if (i.targetPrice) i.targetPrice = money2((parseFloat(i.targetPrice)||0)/q);
-        }
-      }));
-    }
-  }
-  if (prev < 3) {
+/* ---- НЕразрушающая миграция: только добавляет поля, ничего не удаляет ---- */
+function migrateBox(box){
+  if (!box || typeof box !== 'object') return;
+  const prev = parseInt(box.schema) || 0;
+  if (prev >= SCHEMA) return;
+
+  if (prev < 3){
     (box.tracks||[]).forEach(t => (t.items||[]).forEach(i => {
-      const q = parseInt(i.qty)||1;
-      if (i.weightTotal === undefined || i.weightTotal === '') i.weightTotal = smart((parseFloat(i.weight)||0) * q);
-      delete i.weight;
+      if ((i.weightTotal === undefined || i.weightTotal === '') && i.weight !== undefined){
+        i.weightTotal = smart((parseFloat(i.weight)||0) * (parseInt(i.qty)||1));
+      }
     }));
   }
-  if (prev < 4) {
-    // старые отдельные строки Упаковка/Обрешётка/Страховка -> подпункты карго
-    const oldPack = parseFloat(box.deliveryPack)||0;
-    const oldFrame = parseFloat(box.deliveryFrame)||0;
-    const oldIns = parseFloat(box.deliveryIns)||0;
-    const oldCur = box.currencyPack || box.currencyCargo || 'CNY';
-    if (oldPack || oldFrame) { box.cargoPack = String(round2(oldPack + oldFrame)); box.cargoPackCur = oldCur; }
-    if (oldIns) { box.cargoIns = String(round2(oldIns)); box.cargoInsCur = box.currencyIns || oldCur; }
-    if (box.deliveryCargo !== undefined && box.cargoTotal === undefined) { box.cargoTotal = box.deliveryCargo; box.cargoTotalCur = box.currencyCargo || 'CNY'; }
-    delete box.deliveryPack; delete box.currencyPack;
-    delete box.deliveryFrame; delete box.currencyFrame;
-    delete box.deliveryIns; delete box.currencyIns;
-    delete box.deliveryCargo; delete box.currencyCargo;
+  if (prev < 4){
+    const cur = box.currencyPack || box.currencyCargo || 'CNY';
+    const pack = (parseFloat(box.deliveryPack)||0) + (parseFloat(box.deliveryFrame)||0);
+    if (pack && box.cargoPack === undefined){ box.cargoPack = String(round2(pack)); box.cargoPackCur = cur; }
+    const ins = parseFloat(box.deliveryIns)||0;
+    if (ins && box.cargoIns === undefined){ box.cargoIns = String(round2(ins)); box.cargoInsCur = box.currencyIns || cur; }
+    if (box.cargoTotal === undefined && box.deliveryCargo !== undefined){ box.cargoTotal = box.deliveryCargo; box.cargoTotalCur = box.currencyCargo || 'CNY'; }
+    if (box.cargoTotal === undefined) box.cargoTotal = '';
+    if (box.cargoTotalCur === undefined) box.cargoTotalCur = 'CNY';
+    ['cargoDel','cargoPack','cargoIns','cargoTrans','cargoOther'].forEach(k => { if (box[k] === undefined) box[k]=''; if (box[k+'Cur'] === undefined) box[k+'Cur']='CNY'; });
+    if (box.showDims === undefined) box.showDims = (box.tracks||[]).some(t => (parseFloat(t.length)||0)||(parseFloat(t.width)||0)||(parseFloat(t.height)||0));
+    if (box.showCommission === undefined) box.showCommission = !!(parseFloat(box.commission)||parseFloat(box.tariffM3));
+    if (box.infoCollapsed === undefined) box.infoCollapsed = false;
+    if (box.arrival === undefined) box.arrival = '';
   }
   box.schema = SCHEMA;
   const boxes = load(K.boxes, []);
-  const idx = boxes.findIndex(b => b.id === box.id);
-  if (idx !== -1) { boxes[idx] = box; save(K.boxes, boxes); }
+  const idx = boxes.findIndex(b => b && b.id === box.id);
+  if (idx !== -1){ boxes[idx] = box; save(K.boxes, boxes); }
 }
 
-function distMode(W, Mqty, Nqty) { if (Nqty===0 && W>0) return 'weight'; if (Mqty===0) return 'qty'; return 'mixed'; }
-function mixedBase(W, Mqty, Nqty, enteredBase) { if (Mqty===0) return 0; const avg=W/Mqty; const Beff=W+Nqty*avg; let B=enteredBase>0?enteredBase:Beff; if (B<W) B=W; return B; }
-function shareFor(mode, pool, wTotal, qty, W, Nqty, B) {
+/* ---- распределение доставки ---- */
+function distMode(W, Mqty, Nqty){ if (Nqty===0 && W>0) return 'weight'; if (Mqty===0) return 'qty'; return 'mixed'; }
+function mixedBase(W, Mqty, Nqty, enteredBase){ if (Mqty===0) return 0; const avg=W/Mqty; const Beff=W+Nqty*avg; let B=enteredBase>0?enteredBase:Beff; if (B<W) B=W; return B; }
+function shareFor(mode, pool, wTotal, qty, W, Nqty, B){
   if (pool<=0) return 0;
   if (mode==='weight') return W>0 ? (wTotal/W)*pool : 0;
   if (mode==='qty') return Nqty>0 ? (qty/Nqty)*pool : 0;
@@ -84,35 +88,35 @@ function shareFor(mode, pool, wTotal, qty, W, Nqty, B) {
   const rem = pool*(1-W/B);
   return Nqty>0 ? (qty/Nqty)*rem : 0;
 }
-function modeLabel(mode, Nqty) { if (mode==='weight') return 'по весу'; if (mode==='qty') return 'по количеству (вес не указан)'; return `смешанно: с весом — по весу, без веса (${Nqty} шт) — остаток поровну`; }
-function modeLabelShort(mode) { if (mode==='weight') return 'по весу'; if (mode==='qty') return 'поровну по количеству (вес не указан)'; return 'смешанно: с весом — по весу, без веса — остаток поровну'; }
-function tariffSym(cur) { return cur==='CNY'?'¥':cur==='RUB'?'₽':cur==='USD'?'$':'₮'; }
+function modeLabel(mode, Nqty){ if (mode==='weight') return 'по весу'; if (mode==='qty') return 'по количеству (вес не указан)'; return `смешанно: с весом — по весу, без веса (${Nqty} шт) — остаток поровну`; }
+function modeLabelShort(mode){ if (mode==='weight') return 'по весу'; if (mode==='qty') return 'поровну по количеству (вес не указан)'; return 'смешанно: с весом — по весу, без веса — остаток поровну'; }
+function tariffSym(cur){ return cur==='CNY'?'¥':cur==='RUB'?'₽':cur==='USD'?'$':'₮'; }
 
-function detectMarketplace(url) {
+/* ---- маркетплейсы ---- */
+function detectMarketplace(url){
   if (!url) return null;
-  const u = url.toLowerCase();
-  if (u.includes('taobao.com')||u.includes('tb.cn')||u.includes('tmall.com')) return { name:'Taobao/Tmall', color:'#ff4400', letter:'T' };
-  if (u.includes('1688.com')) return { name:'1688', color:'#ff6a00', letter:'1' };
-  if (u.includes('poizon.com')||u.includes('dewu.com')) return { name:'Poizon', color:'#00c853', letter:'P' };
-  if (u.includes('pinduoduo.com')||u.includes('yangkeduo.com')) return { name:'Pinduoduo', color:'#ff5722', letter:'P' };
-  if (u.includes('jd.com')) return { name:'JD', color:'#e4002b', letter:'J' };
-  if (u.includes('aliexpress.com')) return { name:'AliExpress', color:'#ff4747', letter:'A' };
-  return { name:'Ссылка', color:'#1976d2', letter:'L' };
+  const u = String(url).toLowerCase();
+  if (u.includes('taobao.com')||u.includes('tb.cn')||u.includes('tmall.com')) return { name:'Taobao/Tmall', color:'#C4553B', letter:'T' };
+  if (u.includes('1688.com')) return { name:'1688', color:'#B9762F', letter:'1' };
+  if (u.includes('poizon.com')||u.includes('dewu.com')) return { name:'Poizon', color:'#3E7C4F', letter:'P' };
+  if (u.includes('pinduoduo.com')||u.includes('yangkeduo.com')) return { name:'Pinduoduo', color:'#A8503C', letter:'P' };
+  if (u.includes('jd.com')) return { name:'JD', color:'#8A3033', letter:'J' };
+  if (u.includes('aliexpress.com')) return { name:'AliExpress', color:'#B4503C', letter:'A' };
+  return { name:'Ссылка', color:'#3E6B8A', letter:'L' };
 }
-function updateMpIcon(input) {
-  const row = input.closest('.mp-row');
-  const icon = row.querySelector('.mp-icon');
+function updateMpIcon(input){
+  const row = input.closest('.mp-row'); if(!row) return;
+  const icon = row.querySelector('.mp-icon'); if(!icon) return;
   const mp = detectMarketplace(input.value);
-  if (mp) { icon.style.background = mp.color; icon.textContent = mp.letter; icon.style.display = 'flex'; }
-  else icon.style.display = 'none';
+  if (mp){ icon.style.background=mp.color; icon.textContent=mp.letter; icon.style.display='flex'; }
+  else icon.style.display='none';
 }
-function updateLinkButton(input) {
-  const row = input.closest('.mp-row');
-  const actions = row.querySelector('.mp-link-actions');
+function updateLinkButton(input){
+  const row = input.closest('.mp-row'); if(!row) return;
+  const actions = row.querySelector('.mp-link-actions'); if(!actions) return;
   const url = input.value.trim();
-  const old = actions.querySelector('.link-open-btn');
-  if (old) old.remove();
-  if (url) {
+  const old = actions.querySelector('.link-open-btn'); if (old) old.remove();
+  if (url){
     const btn = document.createElement('button');
     btn.className = 'btn-info btn-tiny link-open-btn';
     btn.innerHTML = ic('ext');
@@ -121,138 +125,205 @@ function updateLinkButton(input) {
   }
 }
 
-function compressImage(file, cb) {
+function compressImage(file, cb){
   const r = new FileReader();
-  r.onload = e => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); const M = 500; let w = img.width, h = img.height; if (w>h){if(w>M){h*=M/w;w=M;}}else{if(h>M){w*=M/h;h=M;}} c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg',0.7)); }; img.src = e.target.result; };
+  r.onload = e => { const img = new Image(); img.onload = () => {
+    const c = document.createElement('canvas'); const M = 500; let w=img.width, h=img.height;
+    if (w>h){ if(w>M){ h*=M/w; w=M; } } else { if(h>M){ w*=M/h; h=M; } }
+    c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg',0.7));
+  }; img.src = e.target.result; };
   r.readAsDataURL(file);
 }
 
-function closeAllMenus() { document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open')); }
+function closeAllMenus(){ document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open')); }
 
+/* ---- список коробок: одна битая запись не ломает весь список ---- */
 const ST = { paid:['st-paid','Оплачен'], warehouse:['st-warehouse','Склад'], transit:['st-transit','В пути'], received:['st-received','Получен'], problem:['st-problem','Проблема'] };
-function renderBoxesList() {
-  const boxes = load(K.boxes, []);
-  const list = document.getElementById('boxesList');
-  if (!boxes.length) { list.innerHTML = `<div class="empty-state">${ic('box').replace('class="ic"','class="ic big"')}<p>Нет коробок</p></div>`; return; }
+function renderBoxesList(){
+  const list = document.getElementById('boxesList'); if (!list) return;
+  const raw = load(K.boxes, []);
+  const boxes = Array.isArray(raw) ? raw.filter(b => b && typeof b === 'object') : [];
+  if (!boxes.length){
+    list.innerHTML = `<div class="empty-state">${ic('box').replace('class="ic"','class="ic big"')}<p>Нет коробок</p><p style="font-size:11px;margin-top:6px;">Если данные пропали — открой <a href="recovery.html">восстановление данных</a>.</p></div>`;
+    return;
+  }
   const cargoList = load(K.cargo, []);
   list.innerHTML = boxes.map(b => {
-    const cargo = cargoList.find(c => c.id === b.cargoId);
+    let sum = 0, broken = false;
+    try { sum = calcBoxTotal(b); } catch(e){ broken = true; }
+    const cargo = Array.isArray(cargoList) ? cargoList.find(c => c && c.id === b.cargoId) : null;
     const st = ST[b.status] || ST.paid;
-    return `<div class="card" onclick="openBox(${b.id})" style="cursor:pointer;"><div style="display:flex; justify-content:space-between; align-items:center;"><div><div style="font-weight:700; font-size:15px;"><span class="st-dot ${st[0]}"></span>${b.name||'Без названия'}</div><div style="font-size:11px; color:var(--text2);">${cargo?cargo.name:'Карго не выбрано'}${b.cellCode?' · ячейка '+b.cellCode:''} · ${(b.tracks||[]).length} трек(ов)</div></div><div style="font-size:15px; font-weight:700; color:var(--accent); white-space:nowrap;">${formatNum(calcBoxTotal(b))} ₽</div></div></div>`;
+    const trackCount = Array.isArray(b.tracks) ? b.tracks.length : (Array.isArray(b.items) ? 1 : 0);
+    return `<div class="card" onclick="openBox(${b.id})" style="cursor:pointer;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="min-width:0;">
+          <div style="font-weight:700;font-size:15px;"><span class="st-dot ${st[0]}"></span>${b.name||'Без названия'}</div>
+          <div style="font-size:11px;color:var(--text2);">${cargo?cargo.name:'Карго не выбрано'}${b.cellCode?' · ячейка '+b.cellCode:''} · ${trackCount} трек(ов)</div>
+        </div>
+        <div style="font-size:15px;font-weight:700;color:${broken?'var(--danger)':'var(--accent)'};white-space:nowrap;">${broken?'ошибка расчёта':formatNum(sum)+' ₽'}</div>
+      </div></div>`;
   }).join('');
 }
 
-function switchMode(mode) {
+function switchMode(mode){
   document.querySelectorAll('.mode').forEach(m => m.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  const el = document.getElementById('mode' + mode);
-  if (el) el.classList.add('active');
+  const el = document.getElementById('mode' + mode); if (el) el.classList.add('active');
   document.querySelectorAll(`.tab[data-mode="${mode}"]`).forEach(t => t.classList.add('active'));
-  if (mode === 'H') renderHistory();
-  if (mode === 'G') renderCargoList();
-  if (mode === 'F') renderFavoritesList();
-  if (mode === 'boxes') renderBoxesList();
+  try {
+    if (mode === 'H') renderHistory();
+    if (mode === 'G') renderCargoList();
+    if (mode === 'F') renderFavoritesList();
+    if (mode === 'boxes') renderBoxesList();
+  } catch(e){ console.error(e); }
 }
 
-/* ===== ИЗБРАННОЕ: отдельная вкладка ===== */
-function renderFavoritesList() {
+/* ---- избранное ---- */
+function renderFavoritesList(){
   const fav = load(K.favorites, []);
-  const list = document.getElementById('favList');
-  if (!fav.length) { list.innerHTML = `<div class="empty-state">${ic('star').replace('class="ic"','class="ic big"')}<p>Избранное пусто.</p><p style="font-size:11px;">Добавляй товары через меню «⋮» товара → «В избранное».</p></div>`; return; }
-  list.innerHTML = fav.map(f => `<div class="fav-item">${f.photos&&f.photos[0]?`<img src="${f.photos[0]}">`:''}<div class="fav-item-info"><div class="fav-item-name">${f.name}</div><div class="fav-item-meta">${f.priceCNY?f.priceCNY+' ¥ (общая)':''} ${f.qty?'· '+f.qty+' шт':''} ${f.weightTotal?'· '+f.weightTotal+' кг общ':''}</div></div><div class="fav-item-actions"><button class="btn-secondary btn-tiny" onclick="addFavToCurrentBox(${f.id})" title="Добавить в открытую коробку">${ic('plus')}</button><button class="btn-danger btn-tiny" onclick="removeFavFromList(${f.id})" title="Удалить">${ic('trash')}</button></div></div>`).join('');
+  const list = document.getElementById('favList'); if (!list) return;
+  const arr = Array.isArray(fav) ? fav : [];
+  if (!arr.length){ list.innerHTML = `<div class="empty-state">${ic('star').replace('class="ic"','class="ic big"')}<p>Избранное пусто</p><p style="font-size:11px;">Меню товара «⋮» → «В избранное».</p></div>`; return; }
+  list.innerHTML = arr.map(f => `<div class="fav-item">${f.photos&&f.photos[0]?`<img src="${f.photos[0]}">`:''}<div class="fav-item-info"><div class="fav-item-name">${f.name||'Без названия'}</div><div class="fav-item-meta">${f.priceCNY?f.priceCNY+' ¥ (общая)':''} ${f.qty?'· '+f.qty+' шт':''} ${f.weightTotal?'· '+f.weightTotal+' кг':''}</div></div><div class="fav-item-actions"><button class="btn-secondary btn-tiny" onclick="addFavToCurrentBox(${f.id})" title="В открытую коробку">${ic('plus')}</button><button class="btn-danger btn-tiny" onclick="removeFavFromList(${f.id})" title="Удалить">${ic('trash')}</button></div></div>`).join('');
 }
-function addFavToCurrentBox(id) {
-  const f = load(K.favorites, []).find(x => x.id === id);
-  if (!f) return;
-  if (!currentBoxId) { alert('Сначала открой коробку, куда добавить товар.'); return; }
+function addFavToCurrentBox(id){
+  const f = load(K.favorites, []).find(x => x.id === id); if (!f) return;
+  if (!currentBoxId){ alert('Сначала открой коробку, куда добавить товар.'); return; }
   const tracks = document.querySelectorAll('.track-card');
-  if (!tracks.length) { alert('В открытой коробке нет треков — добавь трек.'); return; }
-  addItem(tracks[tracks.length-1], f);
-  saveCurrentBox();
+  if (!tracks.length){ alert('В открытой коробке нет треков — добавь трек.'); return; }
+  addItem(tracks[tracks.length-1], f); saveCurrentBox();
   alert('✅ Товар добавлен в последний трек открытой коробки.');
 }
-function removeFavFromList(id) { if (!confirm('Удалить из избранного?')) return; save(K.favorites, load(K.favorites, []).filter(f => f.id !== id)); renderFavoritesList(); }
+function removeFavFromList(id){ if (!confirm('Удалить из избранного?')) return; rescueSnapshot('удаление из избранного'); save(K.favorites, load(K.favorites, []).filter(f => f.id !== id)); renderFavoritesList(); }
 
-/* ===== ГЛОБАЛЬНЫЙ ПОИСК (строка под вкладками) ===== */
-function globalSearch() {
-  const q = document.getElementById('globalSearchInput').value.toLowerCase().trim();
-  const res = document.getElementById('globalSearchResults');
-  if (!q) { res.innerHTML = ''; return; }
+/* ---- глобальный поиск ---- */
+function globalSearch(){
+  const inp = document.getElementById('globalSearchInput'); const res = document.getElementById('globalSearchResults');
+  if (!inp || !res) return;
+  const q = inp.value.toLowerCase().trim();
+  if (!q){ res.innerHTML = ''; return; }
   const matches = [];
-  load(K.boxes, []).forEach(box => (box.tracks||[]).forEach(track => (track.items||[]).forEach(item => {
+  load(K.boxes, []).forEach(box => { if(!box) return; (box.tracks||[]).forEach(track => (track.items||[]).forEach(item => {
     if ((item.name||'').toLowerCase().includes(q) || (item.note||'').toLowerCase().includes(q) || (track.trackCode||'').toLowerCase().includes(q)) matches.push({box, track, item});
-  })));
+  })); });
   res.innerHTML = matches.length ? matches.slice(0,20).map(m => `<div class="search-result-item" onclick="openBox(${m.box.id})"><div class="search-result-head">${m.item.photos&&m.item.photos[0]?`<img src="${m.item.photos[0]}" class="search-result-photo">`:''}<div class="search-result-info"><div class="search-result-name">${m.item.name||'Без названия'}</div><div class="search-result-meta"><span class="search-badge box">${ic('box')} ${m.box.name}</span><span class="search-badge track">${ic('tag')} ${m.track.trackCode||'Трек'}</span></div></div><div class="search-result-price">${m.item.priceCNY?formatNum(m.item.priceCNY)+' ¥':''}</div></div></div>`).join('') : `<p class="field-hint" style="margin:6px 0 0;">Ничего не найдено.</p>`;
 }
 
-function saveSettings() { save(K.settings, { dark: document.body.classList.contains('dark'), compact: document.body.classList.contains('compact'), commission: document.getElementById('commissionRate').value }); }
-function toggleDark() { document.body.classList.toggle('dark'); saveSettings(); }
-function toggleCompact() { document.body.classList.toggle('compact'); saveSettings(); }
-function toggleImportText() {
-  const t = document.getElementById('importText');
-  const b = document.getElementById('applyTextBtn');
-  const show = t.style.display === 'none';
+/* ---- настройки ---- */
+function saveSettings(){ save(K.settings, { dark: document.body.classList.contains('dark'), compact: document.body.classList.contains('compact'), commission: document.getElementById('commissionRate').value }); }
+function toggleDark(){ document.body.classList.toggle('dark'); saveSettings(); }
+function toggleCompact(){ document.body.classList.toggle('compact'); saveSettings(); }
+function toggleImportText(){
+  const t = document.getElementById('importText'); const b = document.getElementById('applyTextBtn');
+  if (!t || !b) return;
+  const show = t.style.display === 'none' || !t.style.display;
   t.style.display = show ? 'block' : 'none';
-  b.style.display = show ? 'block' : 'none';
+  b.style.display = show ? 'flex' : 'none';
+  if (show) t.focus();
 }
 
-function exportAllData() {
-  const data = {}; Object.keys(K).forEach(k => data[k] = load(K[k], {}));
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+/* ---- экспорт / импорт ---- */
+function exportAllData(){
+  const data = {}; Object.keys(K).forEach(k => data[K[k]] = load(K[k], null));
+  Object.keys(data).forEach(k => { if (data[k] === null) delete data[k]; });
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = 'cargo-backup.json'; a.click(); URL.revokeObjectURL(url);
+  const a = document.createElement('a'); a.href = url; a.download = 'cargo-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
-
-function applyImported(data) {
-  let imported = 0;
-  Object.keys(K).forEach(k => { if (data[k]) { save(K[k], data[k]); imported++; } });
-  const oldMap = { cargo_boxes: K.boxes, cargo_rates: K.rates, cargo_settings: K.settings, cargo_companies: K.cargo, cargo_favorites: K.favorites, cargo_history: K.history, cargo_current_box: K.currentBox };
-  Object.keys(oldMap).forEach(oldKey => {
-    if (data[oldKey] && !data[oldMap[oldKey]]) { save(oldMap[oldKey], data[oldKey]); imported++; }
+function normalizeImport(data){
+  if (!data || typeof data !== 'object') throw new Error('это не JSON-объект');
+  if (Array.isArray(data)) return { [K.boxes]: data };
+  const alias = { boxes:K.boxes, favorites:K.favorites, history:K.history, cargo:K.cargo, companies:K.cargo, rates:K.rates, settings:K.settings, currentBox:K.currentBox };
+  const out = {};
+  Object.keys(data).forEach(k => {
+    const target = Object.values(K).includes(k) ? k : alias[k];
+    if (target) out[target] = data[k];
   });
-  return imported;
+  if (!Object.keys(out).length) throw new Error('в файле нет ни одного знакомого раздела');
+  if (out[K.boxes] && !Array.isArray(out[K.boxes])) throw new Error('раздел коробок должен быть массивом');
+  return out;
 }
-function importAllData(e) {
-  const f = e.target.files[0]; if (!f) return;
+function applyImported(data){
+  const norm = normalizeImport(data);
+  rescueSnapshot('перед импортом');
+  let n = 0;
+  Object.keys(norm).forEach(k => { if (save(k, norm[k])) n++; });
+  return { count:n, boxes: Array.isArray(norm[K.boxes]) ? norm[K.boxes].length : 0 };
+}
+function importAllData(e){
+  const f = e.target.files && e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = ev => {
     try {
-      const data = JSON.parse(ev.target.result);
-      if (!confirm('Заменить все текущие данные данными из бэкапа?')) return;
-      const n = applyImported(data);
-      alert(`✅ Импортировано разделов: ${n}. Страница перезагрузится.`);
-      setTimeout(() => location.reload(), 1000);
-    } catch(err) { alert('❌ Ошибка файла: ' + err.message); }
+      const data = JSON.parse(String(ev.target.result).replace(/^\uFEFF/,''));
+      const probe = normalizeImport(data);
+      const cnt = Array.isArray(probe[K.boxes]) ? probe[K.boxes].length : 0;
+      if (!confirm(`В файле ${cnt} коробок. Заменить текущие данные? Текущее состояние уйдёт в резервную копию.`)) { e.target.value=''; return; }
+      const r2 = applyImported(data);
+      alert(`✅ Восстановлено разделов: ${r2.count}, коробок: ${r2.boxes}.`);
+      location.reload();
+    } catch(err){ alert('❌ ' + err.message + '\n\nПопробуй «Импорт текстом» или открой recovery.html'); }
+    e.target.value = '';
   };
+  r.onerror = () => alert('❌ Не удалось прочитать файл');
   r.readAsText(f);
 }
-function importFromText() {
-  const raw = document.getElementById('importText').value.trim();
-  if (!raw) { alert('Вставь текст бэкапа в поле выше'); return; }
+function importFromText(){
+  const t = document.getElementById('importText');
+  const raw = t ? t.value.trim() : '';
+  if (!raw){ alert('Вставь текст бэкапа в поле выше'); return; }
   try {
-    const data = JSON.parse(raw);
-    if (!confirm('Заменить текущие данные вставленными?')) return;
-    const n = applyImported(data);
-    alert(`✅ Импортировано разделов: ${n}. Страница перезагрузится.`);
-    setTimeout(() => location.reload(), 1000);
-  } catch(err) { alert('❌ Не похоже на JSON: ' + err.message); }
+    const data = JSON.parse(raw.replace(/^\uFEFF/,''));
+    const probe = normalizeImport(data);
+    const cnt = Array.isArray(probe[K.boxes]) ? probe[K.boxes].length : 0;
+    if (!confirm(`В тексте ${cnt} коробок. Заменить текущие данные? Текущее состояние уйдёт в резервную копию.`)) return;
+    const r = applyImported(data);
+    alert(`✅ Восстановлено разделов: ${r.count}, коробок: ${r.boxes}.`);
+    location.reload();
+  } catch(err){ alert('❌ ' + err.message + '\n\nСкопируй файл целиком, от первой { до последней }.'); }
 }
-function clearAllData() { if (!confirm('Удалить ВСЁ?')) return; Object.values(K).forEach(k => localStorage.removeItem(k)); alert('✅ Удалено'); setTimeout(() => location.reload(), 1000); }
+function clearAllData(){
+  if (!confirm('Удалить ВСЁ? Сначала сделай экспорт.')) return;
+  rescueSnapshot('перед полной очисткой');
+  Object.values(K).forEach(k => localStorage.removeItem(k));
+  alert('✅ Удалено. Резервная копия сохранена — её можно вернуть через recovery.html');
+  location.reload();
+}
 
-function initApp() {
-  const settings = load(K.settings, {});
-  if (settings.dark) { document.body.classList.add('dark'); document.getElementById('darkToggle').checked = true; }
-  if (settings.compact) { document.body.classList.add('compact'); document.getElementById('compactToggle').checked = true; }
-  if (settings.commission) document.getElementById('commissionRate').value = settings.commission;
-  const def = load(K.rates, {});
-  document.getElementById('defaultRateCNY').value = def.cny || '12.5';
-  document.getElementById('defaultRateUSDT').value = def.usdt || '92.0';
-  document.getElementById('defaultRateUSD').value = def.usd || '90.0';
-  document.getElementById('rateA_cny').value = def.cny || '12.5';
-  document.getElementById('commissionRate').addEventListener('input', () => { saveSettings(); scheduleRecalc(); });
-  ['defaultRateCNY','defaultRateUSDT','defaultRateUSD'].forEach(id => {
-    document.getElementById(id).addEventListener('input', () => save(K.rates, { cny: document.getElementById('defaultRateCNY').value, usdt: document.getElementById('defaultRateUSDT').value, usd: document.getElementById('defaultRateUSD').value }));
-  });
-  document.addEventListener('click', e => { if (!e.target.closest('.dd-wrap')) closeAllMenus(); });
-  renderBoxesList(); renderCargoList();
+/* ---- баннер ошибки вместо «пустого экрана» ---- */
+function showFatal(msg){
+  if (document.getElementById('fatalBar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'fatalBar';
+  bar.style.cssText = 'position:sticky;top:0;z-index:300;background:#F7E7E3;color:#B4503C;border:1px solid #B4503C;border-radius:3px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.45';
+  bar.innerHTML = `<b>Часть интерфейса не загрузилась.</b> ${String(msg).slice(0,180)}<br><a href="recovery.html" style="color:#B4503C;font-weight:600;">Открыть восстановление данных</a> — там видно, что реально сохранено, и можно скачать дамп.`;
+  document.body.insertBefore(bar, document.body.firstChild);
+}
+window.addEventListener('error', e => { if (e && e.message) showFatal(e.message); });
+
+function initApp(){
+  try {
+    if (!localStorage.getItem('cargo_rescue_boot')){ rescueSnapshot('первый запуск версии'); try{ localStorage.setItem('cargo_rescue_boot','1'); }catch(e){} }
+    const settings = load(K.settings, {}) || {};
+    if (settings.dark){ document.body.classList.add('dark'); const t=document.getElementById('darkToggle'); if(t) t.checked=true; }
+    if (settings.compact){ document.body.classList.add('compact'); const t=document.getElementById('compactToggle'); if(t) t.checked=true; }
+    const cr = document.getElementById('commissionRate');
+    if (cr && settings.commission) cr.value = settings.commission;
+    const def = load(K.rates, {}) || {};
+    const set = (id,v) => { const e=document.getElementById(id); if(e) e.value=v; };
+    set('defaultRateCNY', def.cny || '12.5'); set('defaultRateUSDT', def.usdt || '92.0'); set('defaultRateUSD', def.usd || '90.0'); set('rateA_cny', def.cny || '12.5');
+    if (cr) cr.addEventListener('input', () => { saveSettings(); if (typeof scheduleRecalc==='function') scheduleRecalc(); });
+    ['defaultRateCNY','defaultRateUSDT','defaultRateUSD'].forEach(id => {
+      const el = document.getElementById(id); if (!el) return;
+      el.addEventListener('input', () => save(K.rates, {
+        cny: document.getElementById('defaultRateCNY').value,
+        usdt: document.getElementById('defaultRateUSDT').value,
+        usd: document.getElementById('defaultRateUSD').value }));
+    });
+    document.addEventListener('click', e => { if (!e.target.closest('.dd-wrap')) closeAllMenus(); });
+    renderBoxesList();
+    if (typeof renderCargoList === 'function') renderCargoList();
+  } catch(e){ showFatal(e.message); console.error(e); }
 }
