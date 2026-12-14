@@ -69,9 +69,10 @@ body.dark .btn-track { color: #17211A; }
 .dd-item.danger { color: var(--danger); }
 .dd-sep { height: 1px; background: var(--border); margin: 4px 6px; }
 
-.item-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-.item-top .dot-btn { width: 28px; height: 26px; font-size: 14px; }
-.defect-badge { display: none; background: var(--danger-bg); color: var(--danger); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--danger); margin-left: auto; white-space: nowrap; }
+.item-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; justify-content: space-between; }
+.item-top .dot-btn { width: 30px; height: 26px; font-size: 14px; order: 2; }
+.item-top .item-name-wrap { flex: 1; order: 1; }
+.defect-badge { display: none; background: var(--danger-bg); color: var(--danger); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--danger); margin-left: auto; white-space: nowrap; order: 3; }
 .item-card.defect .defect-badge { display: inline-block; }
 
 .scroll-btns { position: fixed; right: 10px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 90; }
