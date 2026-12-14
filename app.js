@@ -1,6 +1,6 @@
 /* ===== app.js: база, хранилище, курсы, миграции, навигация ===== */
 const K = { rates:'cargo_rates', history:'cargo_history', settings:'cargo_settings', cargo:'cargo_companies', boxes:'cargo_boxes', currentBox:'cargo_current_box', favorites:'cargo_favorites' };
-const SCHEMA = 3;
+const SCHEMA = 4;
 const save = (k,d) => { try { localStorage.setItem(k, JSON.stringify(d)); } catch(e) { alert('Нет места!'); } };
 const load = (k,def) => { try { const d = localStorage.getItem(k); return d ? JSON.parse(d) : def; } catch(e) { return def; } };
 const round2 = n => Math.round(n*100)/100;
@@ -30,6 +30,7 @@ function rubToCny(r) { const c = getBoxRates().cny; return c ? r/c : 0; }
 function rubToUsdt(r) { const u = getBoxRates().usdt; return u ? r/u : 0; }
 function rubToUsd(r) { const u = getBoxRates().usd; return u ? r/u : 0; }
 
+/* ===== миграция данных ===== */
 function migrateBox(box) {
   if (box.schema === SCHEMA) return;
   const prev = box.schema || 0;
@@ -52,6 +53,20 @@ function migrateBox(box) {
       if (i.weightTotal === undefined || i.weightTotal === '') i.weightTotal = smart((parseFloat(i.weight)||0) * q);
       delete i.weight;
     }));
+  }
+  if (prev < 4) {
+    // старые отдельные строки Упаковка/Обрешётка/Страховка -> подпункты карго
+    const oldPack = parseFloat(box.deliveryPack)||0;
+    const oldFrame = parseFloat(box.deliveryFrame)||0;
+    const oldIns = parseFloat(box.deliveryIns)||0;
+    const oldCur = box.currencyPack || box.currencyCargo || 'CNY';
+    if (oldPack || oldFrame) { box.cargoPack = String(round2(oldPack + oldFrame)); box.cargoPackCur = oldCur; }
+    if (oldIns) { box.cargoIns = String(round2(oldIns)); box.cargoInsCur = box.currencyIns || oldCur; }
+    if (box.deliveryCargo !== undefined && box.cargoTotal === undefined) { box.cargoTotal = box.deliveryCargo; box.cargoTotalCur = box.currencyCargo || 'CNY'; }
+    delete box.deliveryPack; delete box.currencyPack;
+    delete box.deliveryFrame; delete box.currencyFrame;
+    delete box.deliveryIns; delete box.currencyIns;
+    delete box.deliveryCargo; delete box.currencyCargo;
   }
   box.schema = SCHEMA;
   const boxes = load(K.boxes, []);
@@ -100,7 +115,7 @@ function updateLinkButton(input) {
   if (url) {
     const btn = document.createElement('button');
     btn.className = 'btn-info btn-tiny link-open-btn';
-    btn.textContent = '↗';
+    btn.innerHTML = ic('ext');
     btn.onclick = () => window.open(url, '_blank');
     actions.insertBefore(btn, actions.firstChild);
   }
@@ -130,23 +145,44 @@ function renderBoxesList() {
 function switchMode(mode) {
   document.querySelectorAll('.mode').forEach(m => m.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('mode' + mode).classList.add('active');
+  const el = document.getElementById('mode' + mode);
+  if (el) el.classList.add('active');
   document.querySelectorAll(`.tab[data-mode="${mode}"]`).forEach(t => t.classList.add('active'));
   if (mode === 'H') renderHistory();
   if (mode === 'G') renderCargoList();
+  if (mode === 'F') renderFavoritesList();
   if (mode === 'boxes') renderBoxesList();
-  if (mode === 'search') document.getElementById('globalSearchInput').focus();
 }
 
+/* ===== ИЗБРАННОЕ: отдельная вкладка ===== */
+function renderFavoritesList() {
+  const fav = load(K.favorites, []);
+  const list = document.getElementById('favList');
+  if (!fav.length) { list.innerHTML = `<div class="empty-state">${ic('star').replace('class="ic"','class="ic big"')}<p>Избранное пусто.</p><p style="font-size:11px;">Добавляй товары через меню «⋮» товара → «В избранное».</p></div>`; return; }
+  list.innerHTML = fav.map(f => `<div class="fav-item">${f.photos&&f.photos[0]?`<img src="${f.photos[0]}">`:''}<div class="fav-item-info"><div class="fav-item-name">${f.name}</div><div class="fav-item-meta">${f.priceCNY?f.priceCNY+' ¥ (общая)':''} ${f.qty?'· '+f.qty+' шт':''} ${f.weightTotal?'· '+f.weightTotal+' кг общ':''}</div></div><div class="fav-item-actions"><button class="btn-secondary btn-tiny" onclick="addFavToCurrentBox(${f.id})" title="Добавить в открытую коробку">${ic('plus')}</button><button class="btn-danger btn-tiny" onclick="removeFavFromList(${f.id})" title="Удалить">${ic('trash')}</button></div></div>`).join('');
+}
+function addFavToCurrentBox(id) {
+  const f = load(K.favorites, []).find(x => x.id === id);
+  if (!f) return;
+  if (!currentBoxId) { alert('Сначала открой коробку, куда добавить товар.'); return; }
+  const tracks = document.querySelectorAll('.track-card');
+  if (!tracks.length) { alert('В открытой коробке нет треков — добавь трек.'); return; }
+  addItem(tracks[tracks.length-1], f);
+  saveCurrentBox();
+  alert('✅ Товар добавлен в последний трек открытой коробки.');
+}
+function removeFavFromList(id) { if (!confirm('Удалить из избранного?')) return; save(K.favorites, load(K.favorites, []).filter(f => f.id !== id)); renderFavoritesList(); }
+
+/* ===== ГЛОБАЛЬНЫЙ ПОИСК (строка под вкладками) ===== */
 function globalSearch() {
   const q = document.getElementById('globalSearchInput').value.toLowerCase().trim();
   const res = document.getElementById('globalSearchResults');
-  if (!q) { res.innerHTML = `<div class="empty-state">${ic('search').replace('class="ic"','class="ic big"')}<p>Введи запрос для поиска</p></div>`; return; }
+  if (!q) { res.innerHTML = ''; return; }
   const matches = [];
   load(K.boxes, []).forEach(box => (box.tracks||[]).forEach(track => (track.items||[]).forEach(item => {
     if ((item.name||'').toLowerCase().includes(q) || (item.note||'').toLowerCase().includes(q) || (track.trackCode||'').toLowerCase().includes(q)) matches.push({box, track, item});
   })));
-  res.innerHTML = matches.length ? matches.map(m => `<div class="search-result-item" onclick="openBox(${m.box.id})"><div class="search-result-head">${m.item.photos&&m.item.photos[0]?`<img src="${m.item.photos[0]}" class="search-result-photo">`:''}<div class="search-result-info"><div class="search-result-name">${m.item.name||'Без названия'}</div><div class="search-result-meta"><span class="search-badge box">${ic('box')} ${m.box.name}</span><span class="search-badge track">${ic('tag')} ${m.track.trackCode||'Трек'}</span></div></div><div class="search-result-price">${m.item.priceCNY?formatNum(m.item.priceCNY)+' ¥':''}</div></div></div>`).join('') : `<div class="empty-state">${ic('search').replace('class="ic"','class="ic big"')}<p>Ничего не найдено</p></div>`;
+  res.innerHTML = matches.length ? matches.slice(0,20).map(m => `<div class="search-result-item" onclick="openBox(${m.box.id})"><div class="search-result-head">${m.item.photos&&m.item.photos[0]?`<img src="${m.item.photos[0]}" class="search-result-photo">`:''}<div class="search-result-info"><div class="search-result-name">${m.item.name||'Без названия'}</div><div class="search-result-meta"><span class="search-badge box">${ic('box')} ${m.box.name}</span><span class="search-badge track">${ic('tag')} ${m.track.trackCode||'Трек'}</span></div></div><div class="search-result-price">${m.item.priceCNY?formatNum(m.item.priceCNY)+' ¥':''}</div></div></div>`).join('') : `<p class="field-hint" style="margin:6px 0 0;">Ничего не найдено.</p>`;
 }
 
 function saveSettings() { save(K.settings, { dark: document.body.classList.contains('dark'), compact: document.body.classList.contains('compact'), commission: document.getElementById('commissionRate').value }); }
@@ -167,6 +203,15 @@ function exportAllData() {
   const a = document.createElement('a'); a.href = url; a.download = 'cargo-backup.json'; a.click(); URL.revokeObjectURL(url);
 }
 
+function applyImported(data) {
+  let imported = 0;
+  Object.keys(K).forEach(k => { if (data[k]) { save(K[k], data[k]); imported++; } });
+  const oldMap = { cargo_boxes: K.boxes, cargo_rates: K.rates, cargo_settings: K.settings, cargo_companies: K.cargo, cargo_favorites: K.favorites, cargo_history: K.history, cargo_current_box: K.currentBox };
+  Object.keys(oldMap).forEach(oldKey => {
+    if (data[oldKey] && !data[oldMap[oldKey]]) { save(oldMap[oldKey], data[oldKey]); imported++; }
+  });
+  return imported;
+}
 function importAllData(e) {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
@@ -174,36 +219,24 @@ function importAllData(e) {
     try {
       const data = JSON.parse(ev.target.result);
       if (!confirm('Заменить все текущие данные данными из бэкапа?')) return;
-      let imported = 0;
-      Object.keys(K).forEach(k => { if (data[k]) { save(K[k], data[k]); imported++; } });
-      const oldMap = { cargo_boxes: K.boxes, cargo_rates: K.rates, cargo_settings: K.settings, cargo_companies: K.cargo, cargo_favorites: K.favorites, cargo_history: K.history, cargo_current_box: K.currentBox };
-      Object.keys(oldMap).forEach(oldKey => {
-        if (data[oldKey] && !data[oldMap[oldKey]]) { save(oldMap[oldKey], data[oldKey]); imported++; }
-      });
-      alert(`✅ Импортировано разделов: ${imported}. Страница перезагрузится.`);
+      const n = applyImported(data);
+      alert(`✅ Импортировано разделов: ${n}. Страница перезагрузится.`);
       setTimeout(() => location.reload(), 1000);
     } catch(err) { alert('❌ Ошибка файла: ' + err.message); }
   };
   r.readAsText(f);
 }
-
 function importFromText() {
   const raw = document.getElementById('importText').value.trim();
   if (!raw) { alert('Вставь текст бэкапа в поле выше'); return; }
   try {
     const data = JSON.parse(raw);
     if (!confirm('Заменить текущие данные вставленными?')) return;
-    let imported = 0;
-    Object.keys(K).forEach(k => { if (data[k]) { save(K[k], data[k]); imported++; } });
-    const oldMap = { cargo_boxes: K.boxes, cargo_rates: K.rates, cargo_settings: K.settings, cargo_companies: K.cargo, cargo_favorites: K.favorites, cargo_history: K.history, cargo_current_box: K.currentBox };
-    Object.keys(oldMap).forEach(oldKey => {
-      if (data[oldKey] && !data[oldMap[oldKey]]) { save(oldMap[oldKey], data[oldKey]); imported++; }
-    });
-    alert(`✅ Импортировано разделов: ${imported}. Страница перезагрузится.`);
+    const n = applyImported(data);
+    alert(`✅ Импортировано разделов: ${n}. Страница перезагрузится.`);
     setTimeout(() => location.reload(), 1000);
   } catch(err) { alert('❌ Не похоже на JSON: ' + err.message); }
 }
-
 function clearAllData() { if (!confirm('Удалить ВСЁ?')) return; Object.values(K).forEach(k => localStorage.removeItem(k)); alert('✅ Удалено'); setTimeout(() => location.reload(), 1000); }
 
 function initApp() {
