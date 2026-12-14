@@ -583,3 +583,32 @@ function deleteHistory(id){ if (!confirm("Удалить запись?")) return
   if (document.readyState !== "loading") go(); else document.addEventListener("DOMContentLoaded", go);
   window.addEventListener("resize", measureBar);
 })();
+/* ===== универсальный рендер записи (история и совместимость проверок) ===== */
+function renderSummaryHTML(d, isHistory){
+  if (!d || !d.totals) return "";
+  var rub = Math.round((d.totals.rub || 0) * 100);
+  var bd = d.boxDelivery || {};
+  var rows = [];
+  if ((d.goodsRub || 0) > 0) rows.push(sumRow(ic("bag") + " Стоимость товаров", Math.round(d.goodsRub * 100)));
+  if ((d.cargoLine || 0) > 0) rows.push(sumRow(ic("truck") + " Доставка карго", Math.round(d.cargoLine * 100)));
+  if ((d.chinaRub || 0) > 0) rows.push(sumRow(ic("truck2") + " Доставка по Китаю", Math.round(d.chinaRub * 100)));
+  if ((bd.tk || 0) > 0) rows.push(sumRow(ic("truck2") + " Доставка ТК", Math.round(bd.tk * 100)));
+  if ((bd.extra || 0) > 0) rows.push(sumRow(ic("clip") + " Прочее", Math.round(bd.extra * 100)));
+  rows.push(sumRow(ic("wallet") + " Общая сумма затрат", rub));
+  return "<div class='result-box'><div class='result-item total-box'><div class='result-info'>"
+    + "<h3>" + ic("coins") + " " + (isHistory ? "Запись истории" : "Общая стоимость") + (d.boxName ? ": " + d.boxName : "") + "</h3>"
+    + "<p class='result-total' style='font-size:22px'>" + F(rub) + " ₽</p>" + rows.join("")
+    + "<div class='summary-row'><div class='summary-block ok'><div class='num'>" + Number(d.boxWeight || 0).toFixed(2) + " кг</div><div class='lbl'>" + ic("scale") + " Вес</div></div>"
+    + ((d.boxVolume || 0) > 0 ? "<div class='summary-block ok'><div class='num'>" + Number(d.boxVolume).toFixed(3) + " м³</div><div class='lbl'>" + ic("box") + " Объём</div></div>" : "")
+    + "<div class='summary-block ok'><div class='num'>" + (d.countedItems || 0) + "</div><div class='lbl'>" + ic("bag") + " Штук</div></div></div>"
+    + "<p class='summary-hint'>Дата: " + (d.boxDate || "—") + " · ячейка " + (d.cellCode || "—") + " · комиссия " + (d.commissionEff || 0) + "%.</p>"
+    + "</div></div></div>";
+}
+function viewHistory(id){
+  var x = load(K.history, []).find(function(y){ return y.id === id; }); if (!x) return;
+  window._lastCalcData = x.data;
+  document.getElementById("historyViewContent").innerHTML =
+    "<div class='modal-head'><h2>" + ic("clock") + " " + x.name + "</h2><button class='modal-close' onclick='closeHistoryView()'>" + ic("x") + "</button></div>"
+    + renderSummaryHTML(x.data, true);
+  document.getElementById("historyViewModal").classList.add("active");
+}
