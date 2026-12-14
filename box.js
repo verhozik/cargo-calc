@@ -5,7 +5,7 @@ function itemWeightTotal(i) { return parseFloat(i.weightTotal)||0; }
 function createNewBox() {
   const def = load(K.rates, {});
   const boxes = load(K.boxes, []);
-  boxes.push({ id: Date.now(), name: 'Коробка ' + new Date().toLocaleDateString('ru-RU'), schema: SCHEMA, cargoId: null, cellCode: '', tariff: null, status: 'paid', date: new Date().toISOString().slice(0,10), rateCNY: def.cny||'12.5', rateUSDT: def.usdt||'92.0', rateUSD: def.usd||'90.0', totalWeight:'', tracksCount:'', deliveryCargo:'', deliveryTK:'', deliveryPack:'', deliveryFrame:'', deliveryIns:'', deliveryExtra:'', currencyCargo:'CNY', currencyTK:'CNY', currencyPack:'CNY', currencyFrame:'CNY', currencyIns:'CNY', currencyExtra:'CNY', commission:'', densityThreshold:'', tariffM3:'', tariffM3Cur:'USD', tracks: [] });
+  boxes.push({ id: Date.now(), name: 'Коробка ' + new Date().toLocaleDateString('ru-RU'), schema: SCHEMA, cargoId: null, cellCode: '', tariff: null, status: 'paid', date: new Date().toISOString().slice(0,10), arrival: '', rateCNY: def.cny||'12.5', rateUSDT: def.usdt||'92.0', rateUSD: def.usd||'90.0', totalWeight:'', tracksCount:'', deliveryCargo:'', deliveryTK:'', deliveryPack:'', deliveryFrame:'', deliveryIns:'', deliveryExtra:'', currencyCargo:'CNY', currencyTK:'CNY', currencyPack:'CNY', currencyFrame:'CNY', currencyIns:'CNY', currencyExtra:'CNY', commission:'', densityThreshold:'', tariffM3:'', tariffM3Cur:'USD', tracks: [] });
   save(K.boxes, boxes);
   openBox(boxes[boxes.length-1].id);
 }
@@ -19,6 +19,7 @@ function openBox(id) {
   document.getElementById('boxName').value = box.name || '';
   document.getElementById('boxStatus').value = box.status || 'paid';
   document.getElementById('boxDate').value = box.date || '';
+  document.getElementById('boxArrival').value = box.arrival || '';
   document.getElementById('boxCellCode').value = box.cellCode || '';
   document.getElementById('boxRateCNY').value = box.rateCNY || '';
   document.getElementById('boxRateUSDT').value = box.rateUSDT || '';
@@ -49,7 +50,7 @@ function openBox(id) {
   if ((!box.tracks || !box.tracks.length) && box.items && box.items.length) { box.tracks = [{ id: Date.now(), trackCode: 'Старый трек', weight:'', chinaDelivery:'', length:'', width:'', height:'', items: box.items }]; delete box.items; }
   (box.tracks||[]).forEach(t => addTrack(t));
   if (!box.tracks || !box.tracks.length) addTrack();
-  ['boxName','boxStatus','boxDate','boxCargo','boxCellCode','boxTariff','boxRateCNY','boxRateUSDT','boxRateUSD','boxTotalWeight','boxTracksCount','boxDeliveryCargo','boxDeliveryTK','boxDeliveryPack','boxDeliveryFrame','boxDeliveryIns','boxDeliveryExtra','boxCurrencyCargo','boxCurrencyTK','boxCurrencyPack','boxCurrencyFrame','boxCurrencyIns','boxCurrencyExtra','boxCommission','boxDensityThreshold','boxTariffM3','boxTariffM3Cur'].forEach(fid => {
+  ['boxName','boxStatus','boxDate','boxArrival','boxCargo','boxCellCode','boxTariff','boxRateCNY','boxRateUSDT','boxRateUSD','boxTotalWeight','boxTracksCount','boxDeliveryCargo','boxDeliveryTK','boxDeliveryPack','boxDeliveryFrame','boxDeliveryIns','boxDeliveryExtra','boxCurrencyCargo','boxCurrencyTK','boxCurrencyPack','boxCurrencyFrame','boxCurrencyIns','boxCurrencyExtra','boxCommission','boxDensityThreshold','boxTariffM3','boxTariffM3Cur'].forEach(fid => {
     const el = document.getElementById(fid);
     if (!el) return;
     el.onchange = () => { saveCurrentBox(); scheduleRecalc(); };
@@ -71,7 +72,7 @@ function saveCurrentBox() {
     tracks.push({ id: trackEl.dataset.trackId, trackCode: trackEl.querySelector('.trackCode').value, weight: trackEl.querySelector('.trackWeight').value, chinaDelivery: trackEl.querySelector('.trackChinaDelivery').value, length: trackEl.querySelector('.trackLength').value, width: trackEl.querySelector('.trackWidth').value, height: trackEl.querySelector('.trackHeight').value, minimized: trackEl.classList.contains('minimized'), items });
   });
   const g = id => { const e = document.getElementById(id); return e ? e.value : ''; };
-  boxes[idx] = { ...boxes[idx], schema: SCHEMA, name: g('boxName'), cargoId: parseInt(g('boxCargo')) || null, cellCode: g('boxCellCode'), tariff: getSelectedTariff(), status: g('boxStatus'), date: g('boxDate'), rateCNY: g('boxRateCNY'), rateUSDT: g('boxRateUSDT'), rateUSD: g('boxRateUSD'), totalWeight: g('boxTotalWeight'), tracksCount: g('boxTracksCount'), deliveryCargo: g('boxDeliveryCargo'), deliveryTK: g('boxDeliveryTK'), deliveryPack: g('boxDeliveryPack'), deliveryFrame: g('boxDeliveryFrame'), deliveryIns: g('boxDeliveryIns'), deliveryExtra: g('boxDeliveryExtra'), currencyCargo: g('boxCurrencyCargo'), currencyTK: g('boxCurrencyTK'), currencyPack: g('boxCurrencyPack'), currencyFrame: g('boxCurrencyFrame'), currencyIns: g('boxCurrencyIns'), currencyExtra: g('boxCurrencyExtra'), commission: g('boxCommission'), densityThreshold: g('boxDensityThreshold'), tariffM3: g('boxTariffM3'), tariffM3Cur: g('boxTariffM3Cur'), tracks };
+  boxes[idx] = { ...boxes[idx], schema: SCHEMA, name: g('boxName'), cargoId: parseInt(g('boxCargo')) || null, cellCode: g('boxCellCode'), tariff: getSelectedTariff(), status: g('boxStatus'), date: g('boxDate'), arrival: g('boxArrival'), rateCNY: g('boxRateCNY'), rateUSDT: g('boxRateUSDT'), rateUSD: g('boxRateUSD'), totalWeight: g('boxTotalWeight'), tracksCount: g('boxTracksCount'), deliveryCargo: g('boxDeliveryCargo'), deliveryTK: g('boxDeliveryTK'), deliveryPack: g('boxDeliveryPack'), deliveryFrame: g('boxDeliveryFrame'), deliveryIns: g('boxDeliveryIns'), deliveryExtra: g('boxDeliveryExtra'), currencyCargo: g('boxCurrencyCargo'), currencyTK: g('boxCurrencyTK'), currencyPack: g('boxCurrencyPack'), currencyFrame: g('boxCurrencyFrame'), currencyIns: g('boxCurrencyIns'), currencyExtra: g('boxCurrencyExtra'), commission: g('boxCommission'), densityThreshold: g('boxDensityThreshold'), tariffM3: g('boxTariffM3'), tariffM3Cur: g('boxTariffM3Cur'), tracks };
   save(K.boxes, boxes);
 }
 function backToBoxes() { saveCurrentBox(); currentBoxId = null; switchMode('boxes'); }
@@ -201,10 +202,11 @@ function addItem(trackEl, savedData) {
   let wTotal = d.weightTotal;
   if ((wTotal === undefined || wTotal === '') && d.weight !== undefined) wTotal = smart((parseFloat(d.weight)||0) * (parseInt(d.qty)||1));
   if (d.defect) row.classList.add('defect');
+  const qtyVal = parseInt(d.qty || 1);
   row.innerHTML = `
     <div class="item-top">
-      <div class="dd-wrap"><button class="dot-btn" onclick="itemMenu(this)">⋮</button><div class="dropdown left"></div></div>
       <span class="defect-badge">${ic('alert')} Брак / не пришло</span>
+      <div class="dd-wrap"><button class="dot-btn" onclick="itemMenu(this)">⋮</button><div class="dropdown left"></div></div>
     </div>
     <div class="photos-gallery">
       ${photos.map(photoThumbHTML).join('')}
@@ -226,7 +228,7 @@ function addItem(trackEl, savedData) {
       </div>
       <p class="field-hint">Цена и вес — общие за всё количество товара.</p>
       <div class="qty-row"><label>${ic('hash')} Общее кол-во, шт</label><input type="number" class="itemQty" step="1" value="${d.qty || 1}" min="1" oninput="onQtyChange(this)"></div>
-      <div class="derived-row">
+      <div class="derived-row ${qtyVal > 1 ? '' : 'opt-hidden'}">
         <label>${ic('info')} За 1 штуку (считается само, можно править)</label>
         <div class="price-row">
           <div class="currency-field" style="flex:1;"><input type="number" class="itemPricePerCNY" step="0.01" oninput="onPerCNY(this)" placeholder="0.00"><span class="cur-sym small">¥/шт</span></div>
@@ -470,7 +472,18 @@ function onPerCNY(inp) { const row=inp.closest('.item-card'); const per=parseFlo
 function onPerRUB(inp) { const row=inp.closest('.item-card'); const per=parseFloat(inp.value)||0; const qty=parseInt(row.querySelector('.itemQty').value)||1; const rate=itemRate(row); const tR=per*qty; row.querySelector('.itemPriceRUB').value=money2(tR); row.querySelector('.itemPriceCNY').value=rate?money2(tR/rate):''; row.querySelector('.itemPricePerCNY').value=rate?money2(per/rate):''; saveCurrentBox(); scheduleRecalc(); }
 function onWeightTotal(inp) { const row=inp.closest('.item-card'); const qty=parseInt(row.querySelector('.itemQty').value)||1; const wT=parseFloat(inp.value)||0; row.querySelector('.itemWeightPer').value=qty?smart(wT/qty):''; saveCurrentBox(); scheduleRecalc(); }
 function onWeightPer(inp) { const row=inp.closest('.item-card'); const qty=parseInt(row.querySelector('.itemQty').value)||1; const per=parseFloat(inp.value)||0; row.querySelector('.itemWeightTotal').value=smart(per*qty); saveCurrentBox(); scheduleRecalc(); }
-function onQtyChange(inp) { const row=inp.closest('.item-card'); syncPerFromTotal(row); saveCurrentBox(); scheduleRecalc(); }
+function onQtyChange(inp) {
+  const row = inp.closest('.item-card');
+  const qty = parseInt(inp.value) || 1;
+  const derived = row.querySelector('.derived-row');
+  if (derived) {
+    if (qty > 1) derived.classList.remove('opt-hidden');
+    else derived.classList.add('opt-hidden');
+  }
+  syncPerFromTotal(row);
+  saveCurrentBox();
+  scheduleRecalc();
+}
 function onCustomRateChange(inp) { const row=inp.closest('.item-card'); const cny=parseFloat(row.querySelector('.itemPriceCNY').value)||0; const rate=itemRate(row); row.querySelector('.itemPriceRUB').value=rate?money2(cny*rate):''; syncPerFromTotal(row); saveCurrentBox(); scheduleRecalc(); }
 
 function renderCargoList() {
