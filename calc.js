@@ -303,22 +303,39 @@ function recalc(){
   window._lastCalcData = exportData(c, box);
 }
 function exportData(c, box){
-  return { totals: { rub: c.totalK / 100, cny: c.r.cny ? c.totalK / 100 / c.r.cny : 0, usd: c.r.usd ? c.totalK / 100 / c.r.usd : 0, usdt: c.r.usdt ? c.totalK / 100 / c.r.usdt : 0 },
+  var tracks = [];
+  c.tracks.forEach(function(t){
+    var items = [];
+    t.items.forEach(function(x){
+      items.push({ name: x.it.name, qty: x.q, priceCNY: x.it.priceCNY, priceRub: x.priceK / 100,
+        weight: x.w, volume: 0, totalRub: x.totalK / 100, costPer: x.perK / 100,
+        marketplaceUrl: x.it.marketplaceUrl, note: x.it.note, rate: NN(x.it.customRate),
+        defect: x.defect, targetPrice: x.it.targetPrice, trackCode: t.t.trackCode,
+        deliveryShareTrack: x.chinaK / 100, deliveryShareBox: x.dK / 100, commissionRub: x.cmK / 100,
+        subtotalRub: x.priceK / 100, revenue: x.revK / 100 });
+    });
+    tracks.push({ trackCode: t.t.trackCode, totalRub: t.subK / 100, deliveryRub: t.chinaK / 100,
+      deliveryCNY: NN(t.t.chinaDelivery), prelim: 0, prelimBy: "", weight: t.pack, volume: t.vol, items: items });
+  });
+  var defects = 0;
+  c.tracks.forEach(function(t){ t.items.forEach(function(x){ if (x.defect) defects += x.q; }); });
+  var cargoK = c.rows.length ? c.rows[0].k : 0;
+  return {
+    totals: { rub: c.totalK / 100, cny: c.r.cny ? c.totalK / 100 / c.r.cny : 0,
+      usd: c.r.usd ? c.totalK / 100 / c.r.usd : 0, usdt: c.r.usdt ? c.totalK / 100 / c.r.usdt : 0 },
     boxName: box.name, boxDate: box.date, boxArrival: box.arrival, cellCode: box.cellCode, tariff: box.tariff,
     cnyRate: c.r.cny, commissionEff: NN(box.commission), goodsRub: c.goodsK / 100, chinaRub: c.chinaK / 100,
-    cargoLine: (c.rows[0] || {}).k / 100 || 0, cargoSub: { del: 0, pack: 0, ins: 0, frame: 0, extra: 0 },
+    cargoLine: cargoK / 100, cargoSub: { del: 0, pack: 0, ins: 0, frame: 0, extra: 0 },
     boxDelivery: { tk: 0, extra: 0, pack: 0, frame: 0, ins: 0, total: c.poolK / 100 },
-    boxWeight: c.effSum, boxVolume: c.volSum + c.boxVol, prelimTotal: c.prelim ? c.cargoLine : 0,
-    isPreliminary: c.prelim, tariffNoWeight: !!box.tariff && c.cargoLine === 0,
-    tracksActual: c.tracks.length, tracksExpected: NN(box.tracksCount), missingTracks: NN(box.tracksCount) > c.tracks.length ? NN(box.tracksCount) - c.tracks.length : 0,
-    countedItems: c.pieces, uncounedItems: c.tracks.reduce(function(a, t){ return a + t.items.filter(function(x){ return x.defect; }).reduce(function(s, x){ return s + x.q; }, 0); }, 0),
-    missingWeight: c.problems.filter(function(p){ return /без веса/i.test(p.text); }).map(function(p){ return { name: p.text, trackCode: "" }; }),
-    tracks: c.tracks.map(function(t){ return { trackCode: t.t.trackCode, totalRub: t.subK / 100, deliveryRub: t.chinaK / 100, deliveryCNY: NN(t.t.chinaDelivery),
-      prelim: 0, prelimBy: "", weight: t.pack, volume: t.vol,
-      items: t.items.map(function(x){ return { name: x.it.name, qty: x.q, priceCNY: x.it.priceCNY, priceRub: x.priceK / 100, weight: x.w, volume: 0,
-        totalRub: x.totalK / 100, costPer: x.perK / 100, marketplaceUrl: x.it.marketplaceUrl, note: x.it.note, rate: NN(x.it.customRate),
-        defect: x.defect, targetPrice: x.it.targetPrice, trackCode: t.t.trackCode, deliveryShareTrack: x.chinaK / 100,
-        deliveryShareBox: x.dK / 100, commissionRub: x.cmK / 100, subtotalRub: x.priceK / 100, revenue: x.revK / 100 }; }); }); }) };
+    boxWeight: c.effSum, boxVolume: c.volSum + c.boxVol, prelimTotal: c.prelim ? cargoK / 100 : 0,
+    isPreliminary: c.prelim, tariffNoWeight: !!box.tariff && cargoK === 0,
+    tracksActual: c.tracks.length, tracksExpected: NN(box.tracksCount),
+    missingTracks: NN(box.tracksCount) > c.tracks.length ? NN(box.tracksCount) - c.tracks.length : 0,
+    countedItems: c.pieces, uncounedItems: defects,
+    missingWeight: c.problems.filter(function(p){ return /без веса/i.test(p.text); })
+      .map(function(p){ return { name: p.text, trackCode: "" }; }),
+    tracks: tracks
+  };
 }
 function bar(){
   var edit = document.getElementById("modeBoxEdit"); if (!edit || !LAST) return;
