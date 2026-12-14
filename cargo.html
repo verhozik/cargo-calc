@@ -7,7 +7,6 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#4A7C59">
 <link rel="stylesheet" href="styles.css?v=10">
-<link rel="stylesheet" href="stage2.css?v=10">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -61,7 +60,6 @@
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.5"/><path d="M5.5 4h12l-2.2 4 2.2 4h-12"/></symbol>
 <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v3"/><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="16.5" cy="13" r="1.2"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
-<symbol id="i-ruler" viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="1"/><path d="M6 9v3M10 9v3M14 9v3M18 9v3"/></symbol>
 </svg>
 
 <h1><svg class="ic"><use href="#i-box"/></svg> Карго Калькулятор</h1>
@@ -73,15 +71,18 @@
 <div class="tabs">
   <div class="tab" data-mode="G" onclick="switchMode('G')"><svg class="ic"><use href="#i-truck"/></svg> Карго</div>
   <div class="tab" data-mode="H" onclick="switchMode('H')"><svg class="ic"><use href="#i-clock"/></svg> История</div>
-  <div class="tab" data-mode="fav" onclick="switchMode('fav')"><svg class="ic"><use href="#i-star"/></svg> Избранное</div>
+  <div class="tab" data-mode="F" onclick="switchMode('F')"><svg class="ic"><use href="#i-star"/></svg> Избранное</div>
   <div class="tab" data-mode="C" onclick="switchMode('C')"><svg class="ic"><use href="#i-sliders"/></svg> Ещё</div>
 </div>
 
-<div class="search-row">
-  <svg class="ic"><use href="#i-search"/></svg>
-  <input type="text" id="globalSearchInput" placeholder="Поиск по всем товарам: название, заметка, трек…" oninput="globalSearch()">
+<!-- СТРОКА ГЛОБАЛЬНОГО ПОИСКА ПОД ВКЛАДКАМИ -->
+<div class="card" style="padding:10px;">
+  <div style="display:flex; gap:8px; align-items:center;">
+    <svg class="ic" style="color:var(--text3); flex:none;"><use href="#i-search"/></svg>
+    <input type="text" id="globalSearchInput" placeholder="Поиск по всем товарам, заметкам, трекам…" oninput="globalSearch()" style="margin:0;">
+  </div>
+  <div id="globalSearchResults"></div>
 </div>
-<div id="globalSearchResults"></div>
 
 <div id="modeboxes" class="mode active">
   <div id="boxesList"></div>
@@ -89,28 +90,30 @@
 </div>
 
 <div id="modeBoxEdit" class="mode">
-  <div class="card box-head-card">
-    <div class="box-head-row">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <div class="dd-wrap">
-        <button class="dot-btn" onclick="boxMenu(this)" title="Меню коробки">⋮</button>
+        <button class="dot-btn" onclick="boxMenu(this)">⋮</button>
         <div class="dropdown left"></div>
       </div>
       <button class="btn-secondary btn-small" onclick="backToBoxes()"><svg class="ic" style="transform:rotate(180deg)"><use href="#i-chev-r"/></svg> Назад</button>
     </div>
-  </div>
 
-  <div id="boxInfoWrap">
-    <div class="card">
+    <div id="boxInfoWrap">
       <label><svg class="ic"><use href="#i-pencil"/></svg> Название коробки</label>
       <input type="text" id="boxName" placeholder="Заказ №15">
       <label><svg class="ic"><use href="#i-truck"/></svg> Карго-компания</label>
       <select id="boxCargo" onchange="onBoxCargoChange()"></select>
       <label><svg class="ic"><use href="#i-key"/></svg> Номер ячейки</label>
-      <select id="boxCellCode"></select>
+      <input type="text" id="boxCellCode" placeholder="Например: A-123">
       <label><svg class="ic"><use href="#i-tag"/></svg> Тариф карго (за 1 кг)</label>
-      <select id="boxTariff" onchange="onTariffOrWeightChange()"><option value="">— Не выбран —</option></select>
+      <select id="boxTariff" onchange="onBoxTariffChange()"><option value="">— Не выбран —</option></select>
       <p class="field-hint">Тариф за кг заменяет строку «Карго», если она не заполнена. ТК и прочие расходы учитываются всегда.</p>
-      <label><svg class="ic"><use href="#i-flag"/></svg> Статус</label>
+      <div class="two-col">
+        <div><label><svg class="ic"><use href="#i-cal"/></svg> Дата заказа</label><input type="date" id="boxDate"></div>
+        <div><label><svg class="ic"><use href="#i-check"/></svg> Дата прибытия</label><input type="date" id="boxArrival"></div>
+      </div>
+      <label style="margin-top:8px;"><svg class="ic"><use href="#i-flag"/></svg> Статус</label>
       <select id="boxStatus">
         <option value="paid">Оплачен</option>
         <option value="warehouse">На складе в Китае</option>
@@ -118,66 +121,56 @@
         <option value="received">Получен</option>
         <option value="problem">Проблема</option>
       </select>
-      <div class="two-col">
-        <div><label><svg class="ic"><use href="#i-cal"/></svg> Дата заказа</label><input type="date" id="boxDate"></div>
-        <div><label><svg class="ic"><use href="#i-check"/></svg> Дата прибытия</label><input type="date" id="boxArrival"></div>
-      </div>
-    </div>
 
-    <div class="card">
-      <label><svg class="ic"><use href="#i-coins"/></svg> Курсы для этой коробки</label>
+      <label style="margin-top:10px;"><svg class="ic"><use href="#i-coins"/></svg> Курсы для этой коробки</label>
       <div class="rate-row">
         <div class="rate-block"><label>¥ → ₽</label><input type="number" id="boxRateCNY" placeholder="12.5" step="0.01"></div>
         <div class="rate-block"><label>₮ → ₽</label><input type="number" id="boxRateUSDT" placeholder="92.0" step="0.01"></div>
         <div class="rate-block"><label>$ → ₽</label><input type="number" id="boxRateUSD" placeholder="90.0" step="0.01"></div>
       </div>
-    </div>
 
-    <div class="card opt-hidden" id="commissionCard">
-      <label><svg class="ic"><use href="#i-percent"/></svg> Комиссия и объёмный тариф</label>
+      <label style="margin-top:10px;"><svg class="ic"><use href="#i-box"/></svg> Общие параметры коробки</label>
       <div class="two-col">
-        <div><label>Комиссия посредника (%)</label><input type="number" id="boxCommission" placeholder="из настроек" step="0.1"></div>
-        <div><label>Порог плотности (кг/м³)</label><input type="number" id="boxDensityThreshold" placeholder="100" step="1"></div>
-      </div>
-      <div class="two-col" style="margin-top:8px;">
-        <div><label>Тариф за 1 м³</label><input type="number" id="boxTariffM3" placeholder="0.00" step="0.01"></div>
-        <div><label>Валюта тарифа м³</label><select id="boxTariffM3Cur"><option value="USD">$</option><option value="CNY">¥</option><option value="RUB">₽</option><option value="USDT">₮</option></select></div>
-      </div>
-      <p class="field-hint">Комиссия пустая = берётся из настроек. Тариф за м³ нужен для расчёта по объёму или плотности.</p>
-    </div>
-
-    <div class="card">
-      <label><svg class="ic"><use href="#i-box"/></svg> Общие параметры коробки</label>
-      <div class="two-col">
-        <div><label><svg class="ic"><use href="#i-scale"/></svg> Полный вес (кг)</label><input type="number" id="boxTotalWeight" placeholder="0.00" step="0.01" oninput="onTariffOrWeightChange()"></div>
+        <div><label><svg class="ic"><use href="#i-scale"/></svg> Полный вес (кг)</label><input type="number" id="boxTotalWeight" placeholder="0.00" step="0.01" oninput="onBoxWeightChange(this)"></div>
         <div><label><svg class="ic"><use href="#i-hash"/></svg> Треков ожидаем</label><input type="number" id="boxTracksCount" placeholder="0" step="1" min="0"></div>
       </div>
-      <div class="two-col dims-field" style="margin-top:8px;">
-        <div><label><svg class="ic"><use href="#i-ruler"/></svg> Длина (см)</label><input type="number" id="boxL" placeholder="0" step="0.1"></div>
-        <div><label><svg class="ic"><use href="#i-ruler"/></svg> Ширина (см)</label><input type="number" id="boxW" placeholder="0" step="0.1"></div>
-      </div>
-      <div class="two-col dims-field" style="margin-top:8px;">
-        <div><label><svg class="ic"><use href="#i-ruler"/></svg> Высота (см)</label><input type="number" id="boxH" placeholder="0" step="0.1"></div>
-      </div>
-
-      <label style="margin-top:10px;"><svg class="ic"><use href="#i-wallet"/></svg> Общие расходы на перевозку</label>
-      <div class="box-delivery-row">
-        <label><svg class="ic"><use href="#i-truck"/></svg> Карго</label>
-        <input type="number" id="boxDeliveryCargo" placeholder="0" step="0.01">
-        <select id="boxCurrencyCargo"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select>
-        <button class="btn-tiny btn-secondary cargo-expand" onclick="toggleCargoSub()" title="Раскрыть расходы карго"><svg class="ic"><use href="#i-chev-d"/></svg></button>
-      </div>
-      <div id="cargoSubWrap" class="cargo-sub opt-hidden">
-        <div class="box-delivery-row"><label>Доставка</label><input type="number" id="cargoSubDelivery" placeholder="0" step="0.01"><span class="cur-tag" id="cargoSubCur">¥</span></div>
-        <div class="box-delivery-row"><label>Упаковка</label><input type="number" id="cargoSubPack" placeholder="0" step="0.01"><span class="cur-tag">¥</span></div>
-        <div class="box-delivery-row"><label>Страховка</label><input type="number" id="cargoSubIns" placeholder="0" step="0.01"><span class="cur-tag">¥</span></div>
-        <div class="box-delivery-row"><label>Перевалка</label><input type="number" id="cargoSubTrans" placeholder="0" step="0.01"><span class="cur-tag">¥</span></div>
-        <div class="box-delivery-row"><label>Другое</label><input type="number" id="cargoSubOther" placeholder="0" step="0.01"><span class="cur-tag">¥</span></div>
-        <p class="field-hint">В расчёт берётся большее: сумма строки «Карго» или сумма подпунктов.</p>
-      </div>
-      <div class="box-delivery-row"><label><svg class="ic"><use href="#i-truck2"/></svg> ТК</label><input type="number" id="boxDeliveryTK" placeholder="0" step="0.01"><select id="boxCurrencyTK"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-      <div class="box-delivery-row"><label><svg class="ic"><use href="#i-clip"/></svg> Прочее</label><input type="number" id="boxDeliveryExtra" placeholder="0" step="0.01"><select id="boxCurrencyExtra"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
     </div>
+  </div>
+
+  <!-- Карточка комиссии: скрыта, включается через меню ⋮ коробки -->
+  <div class="card opt-hidden" id="boxCommissionCard">
+    <label><svg class="ic"><use href="#i-percent"/></svg> Комиссия и объёмный тариф</label>
+    <div class="two-col">
+      <div><label>Комиссия посредника (%)</label><input type="number" id="boxCommission" placeholder="из настроек" step="0.1"></div>
+      <div><label>Порог плотности (кг/м³)</label><input type="number" id="boxDensityThreshold" placeholder="100" step="1"></div>
+    </div>
+    <div class="two-col" style="margin-top:8px;">
+      <div><label>Тариф за 1 м³</label><input type="number" id="boxTariffM3" placeholder="0.00" step="0.01"></div>
+      <div><label>Валюта тарифа м³</label><select id="boxTariffM3Cur"><option value="USD">$</option><option value="CNY">¥</option><option value="RUB">₽</option><option value="USDT">₮</option></select></div>
+    </div>
+    <p class="field-hint">Комиссия пустая = берётся из настроек. Тариф за м³ нужен для расчёта доставки по объёму или по плотности.</p>
+  </div>
+
+  <div class="card">
+    <label><svg class="ic"><use href="#i-wallet"/></svg> Общие расходы на перевозку</label>
+
+    <div class="box-delivery-row">
+      <label><svg class="ic"><use href="#i-truck"/></svg> Карго</label>
+      <input type="number" id="boxCargoTotal" placeholder="0" step="0.01">
+      <select id="boxCargoTotalCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select>
+      <button class="btn-secondary btn-tiny" onclick="toggleCargoSub()" title="Развернуть расходы карго"><svg class="ic"><use href="#i-chev-d"/></svg></button>
+    </div>
+    <div id="cargoSubWrap" class="opt-hidden" style="padding:6px 0 6px 14px; border-left:2px solid var(--border); margin:0 0 8px 6px;">
+      <div class="box-delivery-row"><label>Доставка</label><input type="number" id="boxCargoDel" placeholder="0" step="0.01"><select id="boxCargoDelCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+      <div class="box-delivery-row"><label>Упаковка</label><input type="number" id="boxCargoPack" placeholder="0" step="0.01"><select id="boxCargoPackCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+      <div class="box-delivery-row"><label>Страховка</label><input type="number" id="boxCargoIns" placeholder="0" step="0.01"><select id="boxCargoInsCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+      <div class="box-delivery-row"><label>Перевалка</label><input type="number" id="boxCargoTrans" placeholder="0" step="0.01"><select id="boxCargoTransCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+      <div class="box-delivery-row"><label>Другое</label><input type="number" id="boxCargoOther" placeholder="0" step="0.01"><select id="boxCargoOtherCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+      <p class="field-hint">В расчёт берётся большее: сумма в строке «Карго» или сумма подпунктов. Поле «Доставка» подставляется само, если есть вес коробки и тариф.</p>
+    </div>
+
+    <div class="box-delivery-row"><label><svg class="ic"><use href="#i-truck2"/></svg> ТК</label><input type="number" id="boxDeliveryTK" placeholder="0" step="0.01"><select id="boxCurrencyTK"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+    <div class="box-delivery-row"><label><svg class="ic"><use href="#i-clip"/></svg> Прочее</label><input type="number" id="boxDeliveryExtra" placeholder="0" step="0.01"><select id="boxCurrencyExtra"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
   </div>
 
   <div class="card">
@@ -214,8 +207,12 @@
   <div class="card"><label><svg class="ic"><use href="#i-clock"/></svg> История расчётов</label><div id="historyList"></div></div>
 </div>
 
-<div id="modefav" class="mode">
-  <div class="card"><label><svg class="ic"><use href="#i-star"/></svg> Избранные товары</label><div id="favoritesPage"></div></div>
+<div id="modeF" class="mode">
+  <div class="card"><label><svg class="ic"><use href="#i-star"/></svg> Избранные товары</label><div id="favList"></div></div>
+</div>
+
+<div id="modesearch" class="mode">
+  <div class="card"><p class="field-hint">Поиск переехал в строку под вкладками.</p></div>
 </div>
 
 <div id="modeC" class="mode">
@@ -233,9 +230,9 @@
     <button class="btn-secondary" onclick="exportAllData()"><svg class="ic"><use href="#i-down"/></svg> Экспорт (резерв)</button>
     <button class="btn-secondary" onclick="document.getElementById('importFile').click()"><svg class="ic"><use href="#i-up"/></svg> Импорт из файла</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllData(event)">
-    <button class="btn-secondary" onclick="toggleImportText()"><svg class="ic"><use href="#i-clip"/></svg> Импорт текстом</button>
-    <textarea id="importText" placeholder="Вставь содержимое файла бэкапа (.json)" style="display:none; margin-top:8px; min-height:120px;"></textarea>
-    <button class="btn-secondary" id="applyTextBtn" style="display:none; margin-top:6px;" onclick="importFromText()"><svg class="ic"><use href="#i-check"/></svg> Применить текст</button>
+    <button class="btn-secondary" onclick="toggleImportText()"><svg class="ic"><use href="#i-clip"/></svg> Импорт текстом (если файл не работает)</button>
+    <textarea id="importText" placeholder="Вставь сюда содержимое файла бэкапа (.json) полностью" style="display:none; margin-top:8px; min-height:120px;"></textarea>
+    <button class="btn-secondary" id="applyTextBtn" style="display:none; margin-top:6px;" onclick="importFromText()"><svg class="ic"><use href="#i-check"/></svg> Применить вставленный текст</button>
     <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="clearAllData()"><svg class="ic"><use href="#i-trash"/></svg> Удалить всё</button>
   </div>
 </div>
