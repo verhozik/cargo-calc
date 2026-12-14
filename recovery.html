@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Восстановление данных · Карго</title>
+<style>
+:root{
+  --bg:#F3F1EA; --card:#FBFAF6; --text:#2B2A26; --text2:#6E6A5E; --text3:#9B9689;
+  --border:#E2DDCF; --accent:#4A7C59; --accent-dark:#3B6347; --accent-soft:#E7F0E9;
+  --brown:#8A6F52; --brown-soft:#F0E9DF; --item:#F6F4EC;
+  --warn:#B98A2F; --warn-bg:#F5EEDF; --danger:#B4503C; --danger-bg:#F7E7E3;
+  --info:#3E6B8A; --info-bg:#E6EEF4; --shadow:rgba(60,55,40,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 16px 80px;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto}
+h1{display:flex;align-items:center;gap:10px;font-size:21px;color:var(--accent);margin:0 0 4px}
+.sub{color:var(--text2);font-size:13px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:3px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px var(--shadow)}
+h2{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 10px;color:var(--text)}
+.ic{width:1.05em;height:1.05em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.18em;flex:none}
+.ic.big{width:38px;height:38px;stroke-width:1.3}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border:none;border-radius:3px;
+  background:var(--accent);color:#fff;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;margin:4px 6px 0 0}
+button:active{filter:brightness(.93)}
+button.sec{background:#EDEAE0;color:#3A382F}
+button.warn{background:var(--warn)}
+button.dgr{background:var(--danger)}
+button.sm{padding:6px 10px;font-size:12px}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:3px;background:var(--card);
+  color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.note{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:3px;font-size:13px;margin-bottom:12px;border-left:3px solid}
+.note.ok{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-dark)}
+.note.warn{background:var(--warn-bg);border-color:var(--warn);color:#7A5A18}
+.note.err{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
+.note.info{background:var(--info-bg);border-color:var(--info);color:var(--info)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:6px}
+.stat{background:var(--item);border:1px solid var(--border);border-radius:3px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--text2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--text3);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.bad td{background:var(--danger-bg)}
+.tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;background:var(--brown-soft);color:var(--brown);margin-right:4px}
+.tag.g{background:var(--accent-soft);color:var(--accent-dark)}
+.empty{text-align:center;padding:26px 12px;color:var(--text3)}
+.scroll{max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:3px}
+.scroll::-webkit-scrollbar{width:10px;height:10px}
+.scroll::-webkit-scrollbar-track{background:var(--item)}
+.scroll::-webkit-scrollbar-thumb{background:var(--brown);border-radius:3px;border:2px solid var(--item)}
+.scroll::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.scroll{scrollbar-width:thin;scrollbar-color:var(--brown) var(--item)}
+pre{margin:0;padding:10px;font-size:11.5px;font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;color:var(--text2)}
+.hint{font-size:11.5px;color:var(--text3);margin:6px 0 0}
+a{color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+@media(max-width:600px){body{padding:12px 10px 60px}.card{padding:12px}button{width:100%;margin:6px 0 0}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-life" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M5.6 5.6l3.8 3.8M14.6 14.6l3.8 3.8M18.4 5.6l-3.8 3.8M9.4 14.6l-3.8 3.8"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 14V3"/><path d="M7 8l5-5 5 5"/><path d="M4 20h16"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L22 20H2z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.5" r=".4"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+</svg>
+
+<div class="wrap">
+  <h1><svg class="ic"><use href="#i-life"/></svg> Восстановление данных</h1>
+  <p class="sub">Автономный инструмент. Работает без остальных файлов калькулятора и ничего не меняет, пока ты не нажмёшь кнопку.</p>
+
+  <div id="status"></div>
+
+  <div class="card">
+    <h2><svg class="ic"><use href="#i-db"/></svg> Что сейчас лежит в памяти этого браузера</h2>
+    <div class="grid" id="stats"></div>
+    <div class="row">
+      <button onclick="downloadDump()"><svg class="ic"><use href="#i-down"/></svg> Скачать всё, что есть сейчас</button>
+      <button class="sec" onclick="renderAll()"><svg class="ic"><use href="#i-back"/></svg> Перечитать</button>
+    </div>
+    <p class="hint">Скачай этот файл первым делом — даже если список ниже пустой. В нём может оказаться то, что калькулятор не смог показать.</p>
+  </div>
+
+  <div class="card">
+    <h2><svg class="ic"><use href="#i-box"/></svg> Коробки, которые удалось прочитать</h2>
+    <div id="boxes"></div>
+  </div>
+
+  <div class="card">
+    <h2><svg class="ic"><use href="#i-back"/></svg> Автоматические резервные копии</h2>
+    <div id="backups"></div>
+  </div>
+
+  <div class="card">
+    <h2><svg class="ic"><use href="#i-up"/></svg> Восстановить из бэкапа</h2>
+    <div class="note info"><svg class="ic"><use href="#i-alert"/></svg><div>Открой файл <b>cargo-backup.json</b> в блокноте, скопируй всё содержимое и вставь сюда. Перед применением инструмент сам сохранит текущее состояние в резервную копию — откат будет возможен.</div></div>
+    <textarea id="paste" placeholder='Вставь сюда JSON целиком — он начинается с { и заканчивается }'></textarea>
+    <div class="row">
+      <button onclick="previewPaste()"><svg class="ic"><use href="#i-eye"/></svg> Проверить, что внутри</button>
+      <button class="warn" onclick="applyPaste()"><svg class="ic"><use href="#i-check"/></svg> Восстановить эти данные</button>
+      <button class="sec" onclick="document.getElementById('paste').value='';document.getElementById('preview').innerHTML=''">Очистить поле</button>
+    </div>
+    <div id="preview" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2><svg class="ic"><use href="#i-search"/></svg> Сырое содержимое памяти</h2>
+    <div class="scroll"><pre id="raw"></pre></div>
+  </div>
+
+  <div class="card">
+    <h2><svg class="ic"><use href="#i-trash"/></svg> Опасная зона</h2>
+    <p class="hint" style="margin-bottom:8px">Полная очистка удаляет коробки, избранное, историю и карго-компании из этого браузера. Сначала скачай дамп.</p>
+    <button class="dgr" onclick="wipe()"><svg class="ic"><use href="#i-trash"/></svg> Удалить всё из памяти браузера</button>
+    <p class="hint" style="margin-top:12px">Готово? <a href="cargo.html">Вернуться в калькулятор</a></p>
+  </div>
+</div>
+
+<script>
+const KEYS = {
+  boxes:'cargo_boxes', favorites:'cargo_favorites', history:'cargo_history',
+  cargo:'cargo_companies', rates:'cargo_rates', settings:'cargo_settings', current:'cargo_current_box'
+};
+const BACKUP_PREFIX = 'cargo_rescue_';
+const ic = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const readRaw = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const readJSON = (k, d) => { const r = readRaw(k); if(r===null) return d; try { return JSON.parse(r); } catch(e){ return d; } };
+const writeJSON = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ alert('Не удалось записать: '+e.message); return false; } };
+const num = n => (isFinite(n)?n:0).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function snapshot(label){
+  const dump = {}; Object.values(KEYS).forEach(k => { const r = readRaw(k); if(r!==null) dump[k]=r; });
+  const id = BACKUP_PREFIX + Date.now();
+  try { localStorage.setItem(id, JSON.stringify({ label:label||'авто', at:new Date().toISOString(), dump })); } catch(e){}
+  return id;
+}
+function listBackups(){
+  const out = [];
+  try { for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.startsWith(BACKUP_PREFIX)){ let v=null; try{ v=JSON.parse(localStorage.getItem(k)); }catch(e){} out.push({key:k, meta:v}); } } } catch(e){}
+  return out.sort((a,b)=>b.key.localeCompare(a.key));
+}
+function dumpObject(){
+  const o = {};
+  Object.values(KEYS).forEach(k => { const r = readRaw(k); if(r===null) return; try { o[k]=JSON.parse(r); } catch(e){ o[k]=r; } });
+  return o;
+}
+function download(name, text){
+  const blob = new Blob([text], {type:'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function downloadDump(){
+  download('cargo-rescue-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.json', JSON.stringify(dumpObject(), null, 2));
+}
+
+function boxInfo(b){
+  const tracks = Array.isArray(b.tracks) ? b.tracks : [];
+  let items = 0, pieces = 0, weight = 0, value = 0;
+  tracks.forEach(t => (Array.isArray(t.items)?t.items:[]).forEach(i => {
+    items++;
+    const q = parseInt(i.qty)||1;
+    if(!i.defect){ pieces += q; weight += parseFloat(i.weightTotal)||0; value += parseFloat(i.priceRUB)|| ((parseFloat(i.priceCNY)||0)*(parseFloat(b.rateCNY)||0)); }
+  }));
+  if(!tracks.length && Array.isArray(b.items)){
+    b.items.forEach(i => { items++; const q=parseInt(i.qty)||1; if(!i.defect){ pieces+=q; weight+=parseFloat(i.weightTotal)||0; value+=parseFloat(i.priceRUB)||((parseFloat(i.priceCNY)||0)*(parseFloat(b.rateCNY)||0)); } });
+  }
+  return { tracks:tracks.length||(Array.isArray(b.items)?1:0), items, pieces, weight, value };
+}
+
+function renderAll(){
+  const boxes = readJSON(KEYS.boxes, []);
+  const fav = readJSON(KEYS.favorites, []);
+  const hist = readJSON(KEYS.history, []);
+  const cargo = readJSON(KEYS.cargo, []);
+  const arr = Array.isArray(boxes) ? boxes : [];
+
+  let items=0, pieces=0;
+  arr.forEach(b => { const i=boxInfo(b); items+=i.items; pieces+=i.pieces; });
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><b>${arr.length}</b><span>коробок</span></div>
+    <div class="stat"><b>${items}</b><span>товаров</span></div>
+    <div class="stat"><b>${pieces}</b><span>штук</span></div>
+    <div class="stat"><b>${Array.isArray(fav)?fav.length:0}</b><span>в избранном</span></div>
+    <div class="stat"><b>${Array.isArray(hist)?hist.length:0}</b><span>в истории</span></div>
+    <div class="stat"><b>${Array.isArray(cargo)?cargo.length:0}</b><span>карго</span></div>`;
+
+  const st = document.getElementById('status');
+  if(arr.length){
+    st.innerHTML = `<div class="note ok">${ic('check')}<div><b>Данные на месте.</b> Найдено коробок: ${arr.length}, товаров: ${items}. Если калькулятор их не показывает — проблема в отображении, а не в данных. Скачай дамп ниже и обнови файлы калькулятора.</div></div>`;
+  } else {
+    const bk = listBackups();
+    st.innerHTML = `<div class="note err">${ic('alert')}<div><b>Коробок в памяти не найдено.</b> ${bk.length?`Есть резервных копий: ${bk.length} — восстанови из блока ниже.`:'Проверь резервные копии ниже или вставь свой файл бэкапа. Важно: память телефона и компьютера раздельная — данные с телефона на компьютере не появятся сами.'}</div></div>`;
+  }
+
+  const bx = document.getElementById('boxes');
+  if(!arr.length){ bx.innerHTML = `<div class="empty">${ic('box').replace('class="ic"','class="ic big"')}<p>Список пуст</p></div>`; }
+  else {
+    bx.innerHTML = `<div class="scroll"><table><thead><tr><th>Коробка</th><th>Состав</th><th class="num">Вес, кг</th><th class="num">Товары, ₽</th></tr></thead><tbody>${
+      arr.map(b => { const i=boxInfo(b); const bad = !b || typeof b!=='object';
+        return `<tr class="${bad?'bad':''}"><td><b>${esc(b&&b.name||'Без названия')}</b><br><span class="tag">${esc(b&&b.status||'—')}</span>${b&&b.cellCode?`<span class="tag g">${esc(b.cellCode)}</span>`:''}<br><span style="font-size:11px;color:var(--text3)">id ${esc(b&&b.id)} · schema ${esc(b&&b.schema)}</span></td><td>${i.tracks} трек · ${i.items} тов · ${i.pieces} шт</td><td class="num">${num(i.weight)}</td><td class="num">${num(i.value)}</td></tr>`;
+      }).join('')
+    }</tbody></table></div>`;
+  }
+
+  const bk = listBackups();
+  document.getElementById('backups').innerHTML = bk.length
+    ? `<div class="scroll"><table><thead><tr><th>Когда</th><th>Что</th><th></th></tr></thead><tbody>${
+        bk.map(x => { const m=x.meta||{}; let cnt='—';
+          try { const raw=m.dump&&m.dump[KEYS.boxes]; const p=raw?JSON.parse(raw):[]; cnt=Array.isArray(p)?p.length+' коробок':'—'; } catch(e){}
+          return `<tr><td>${m.at?new Date(m.at).toLocaleString('ru-RU'):esc(x.key)}<br><span style="font-size:11px;color:var(--text3)">${esc(m.label||'')}</span></td><td>${cnt}</td><td class="num"><button class="sm warn" onclick="restoreBackup('${x.key}')">${ic('back')} Восстановить</button><button class="sm sec" onclick="downloadBackup('${x.key}')">${ic('down')}</button><button class="sm dgr" onclick="dropBackup('${x.key}')">${ic('trash')}</button></td></tr>`;
+        }).join('')
+      }</tbody></table></div>`
+    : `<p class="hint">Резервных копий пока нет. Они создаются автоматически при каждом восстановлении и при первом запуске обновлённого калькулятора.</p>`;
+
+  document.getElementById('raw').textContent = JSON.stringify(dumpObject(), null, 2).slice(0, 200000) || '{}';
+}
+
+function restoreBackup(key){
+  let v=null; try { v=JSON.parse(localStorage.getItem(key)); } catch(e){ alert('Копия повреждена'); return; }
+  if(!v||!v.dump){ alert('В копии нет данных'); return; }
+  if(!confirm('Заменить текущие данные этой копией? Текущее состояние будет сохранено в отдельную копию.')) return;
+  snapshot('перед восстановлением из копии');
+  let n=0;
+  Object.keys(v.dump).forEach(k => { try { localStorage.setItem(k, v.dump[k]); n++; } catch(e){} });
+  alert('✅ Восстановлено разделов: '+n);
+  renderAll();
+}
+function downloadBackup(key){
+  let v=null; try { v=JSON.parse(localStorage.getItem(key)); } catch(e){}
+  const out={}; if(v&&v.dump) Object.keys(v.dump).forEach(k=>{ try{ out[k]=JSON.parse(v.dump[k]); }catch(e){ out[k]=v.dump[k]; } });
+  download('cargo-'+key+'.json', JSON.stringify(out,null,2));
+}
+function dropBackup(key){ if(!confirm('Удалить эту резервную копию?')) return; localStorage.removeItem(key); renderAll(); }
+
+function normalize(data){
+  if(!data || typeof data!=='object') throw new Error('Это не JSON-объект');
+  if(Array.isArray(data)) return { [KEYS.boxes]: data };
+  const out = {};
+  const alias = { boxes:KEYS.boxes, favorites:KEYS.favorites, history:KEYS.history, cargo:KEYS.cargo, companies:KEYS.cargo, rates:KEYS.rates, settings:KEYS.settings, currentBox:KEYS.current };
+  Object.keys(data).forEach(k => {
+    const target = Object.values(KEYS).includes(k) ? k : alias[k];
+    if(target) out[target]=data[k];
+  });
+  if(!Object.keys(out).length) throw new Error('Не найдено ни одного раздела с данными (ожидались cargo_boxes и др.)');
+  if(out[KEYS.boxes] && !Array.isArray(out[KEYS.boxes])) throw new Error('Раздел коробок должен быть массивом');
+  return out;
+}
+function previewPaste(){
+  const box = document.getElementById('preview');
+  const raw = document.getElementById('paste').value.trim();
+  if(!raw){ box.innerHTML = `<div class="note warn">${ic('alert')}<div>Поле пустое — вставь содержимое файла бэкапа.</div></div>`; return; }
+  try {
+    const data = normalize(JSON.parse(raw.replace(/^\uFEFF/,'')));
+    const bs = data[KEYS.boxes]||[];
+    let items=0; bs.forEach(b=>items+=boxInfo(b).items);
+    box.innerHTML = `<div class="note ok">${ic('check')}<div><b>Файл читается.</b> Коробок: ${bs.length}, товаров: ${items}. Разделов: ${Object.keys(data).length}.<br>${bs.slice(0,8).map(b=>esc(b.name||'Без названия')).join(' · ')}${bs.length>8?' …':''}</div></div>`;
+  } catch(e){
+    box.innerHTML = `<div class="note err">${ic('alert')}<div><b>Не разобралось:</b> ${esc(e.message)}<br>Убедись, что скопирован весь файл целиком, от первой { до последней }.</div></div>`;
+  }
+}
+function applyPaste(){
+  const raw = document.getElementById('paste').value.trim();
+  if(!raw){ alert('Вставь текст бэкапа'); return; }
+  let data;
+  try { data = normalize(JSON.parse(raw.replace(/^\uFEFF/,''))); }
+  catch(e){ alert('❌ '+e.message); return; }
+  const bs = data[KEYS.boxes]||[];
+  if(!confirm(`Восстановить ${bs.length} коробок и остальные разделы (${Object.keys(data).length})? Текущее состояние уйдёт в резервную копию.`)) return;
+  snapshot('перед восстановлением текстом');
+  let n=0; Object.keys(data).forEach(k => { if(writeJSON(k, data[k])) n++; });
+  alert(`✅ Восстановлено разделов: ${n}. Сейчас откроется калькулятор.`);
+  location.href = 'cargo.html';
+}
+function wipe(){
+  if(!confirm('Удалить ВСЕ данные калькулятора из этого браузера?')) return;
+  if(!confirm('Точно? Отменить будет нельзя (резервные копии останутся).')) return;
+  snapshot('перед полной очисткой');
+  Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+  renderAll();
+}
+
+snapshot('открытие спасателя');
+renderAll();
+</script>
+</body>
+</html>
