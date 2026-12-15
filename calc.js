@@ -612,3 +612,21 @@ function viewHistory(id){
     + renderSummaryHTML(x.data, true);
   document.getElementById("historyViewModal").classList.add("active");
 }
+/* одна кнопка фото: на телефоне открывает выбор «камера или галерея» */
+function fixPhotos(){
+  document.querySelectorAll(".photos-gallery").forEach(function(g){
+    var cam = g.querySelector(".add-camera-btn"), camIn = g.querySelector(".cam-input");
+    if (cam) cam.remove();
+    if (camIn) camIn.remove();
+    var gal = g.querySelector(".add-photo-btn"), galIn = g.querySelector(".photo-input");
+    if (gal && !gal.dataset.fixed){
+      gal.dataset.fixed = "1";
+      gal.title = "Фото: камера или галерея";
+      gal.innerHTML = ic("camera");
+    }
+    if (galIn){ galIn.removeAttribute("capture"); galIn.setAttribute("accept", "image/*"); }
+  });
+}
+wrap("addItem", function(){ setTimeout(fixPhotos, 10); });
+wrap("addTrack", function(){ setTimeout(fixPhotos, 10); });
+wrap("openBox", function(){ setTimeout(fixPhotos, 30); });
