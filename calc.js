@@ -630,3 +630,113 @@ function fixPhotos(){
 wrap("addItem", function(){ setTimeout(fixPhotos, 10); });
 wrap("addTrack", function(){ setTimeout(fixPhotos, 10); });
 wrap("openBox", function(){ setTimeout(fixPhotos, 30); });
+
+/* ===== перетаскивание треков пальцем или мышью + кнопки выше/ниже ===== */
+function moveTrackCard(card, dir){
+  var list = card.parentElement;
+  var sib = dir < 0 ? card.previousElementSibling : card.nextElementSibling;
+  if (!sib || !sib.classList.contains("track-card")) return;
+  if (dir < 0) list.insertBefore(card, sib); else list.insertBefore(sib, card);
+  syncTrackOrder();
+}
+function syncTrackOrder(){
+  var box = getCurrentBox(); if (!box) return;
+  var order = [];
+  document.querySelectorAll("#tracksList .track-card").forEach(function (c) { order.push(c.dataset.trackId); });
+  box.tracks.sort(function (a, b) { return order.indexOf(String(a.id)) - order.indexOf(String(b.id)); });
+  saveCurrentBox(); scheduleRecalc();
+  toast("Порядок треков изменён и сохранён");
+}
+(function () {
+  var dragEl = null;
+  document.addEventListener("pointerdown", function (e) {
+    var h = e.target.closest(".drag-handle");
+    if (!h) return;
+    dragEl = h.closest(".track-card");
+    if (!dragEl) return;
+    e.preventDefault();
+    dragEl.classList.add("dragging");
+  }, { passive: false });
+  window.addEventListener("pointermove", function (e) {
+    if (!dragEl) return;
+    e.preventDefault();
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    var over = under && under.closest ? under.closest(".track-card") : null;
+    if (!over || over === dragEl) return;
+    var r = over.getBoundingClientRect();
+    var before = e.clientY < r.top + r.height / 2;
+    over.parentElement.insertBefore(dragEl, before ? over : over.nextSibling);
+  }, { passive: false });
+  window.addEventListener("pointerup", function () {
+    if (!dragEl) return;
+    dragEl.classList.remove("dragging");
+    dragEl = null;
+    syncTrackOrder();
+  });
+  window.addEventListener("pointercancel", function () {
+    if (dragEl) { dragEl.classList.remove("dragging"); dragEl = null; }
+  });
+})();
+/* ручка и стрелки в каждом треке */
+wrap("addTrack", function () {
+  setTimeout(function () {
+    document.querySelectorAll(".track-card").forEach(function (card) {
+      var hd = card.querySelector(".track-head");
+      if (hd && !hd.querySelector(".drag-handle")) {
+        var h = document.createElement("span");
+        h.className = "drag-handle"; h.title = "Зажми и перетащи";
+        h.innerHTML = ic("grip");
+        hd.insertBefore(h, hd.firstChild);
+      }
+      var acts = card.querySelector(".track-head-actions");
+      if (acts && !acts.querySelector(".mv-up")) {
+        var up = document.createElement("button");
+        up.className = "ghost xs mv-up"; up.title = "Выше"; up.innerHTML = ic("cu");
+        up.onclick = function () { moveTrackCard(card, -1); };
+        var dn = document.createElement("button");
+        dn.className = "ghost xs mv-dn"; dn.title = "Ниже"; dn.innerHTML = ic("cd");
+        dn.onclick = function () { moveTrackCard(card, 1); };
+        acts.insertBefore(up, acts.firstChild);
+        acts.insertBefore(dn, up.nextSibling);
+      }
+    });
+  }, 20);
+});
+wrap("openBox", function () { setTimeout(function () { document.querySelectorAll(".track-card").forEach(function (c) { c.classList.remove("dragging"); }); }, 40); });
+
+/* ===== индикатор «Сохранено ✓» в правом верхнем углу ===== */
+function flashSaved(){
+  var c = document.getElementById("saveChip");
+  if (!c) {
+    c = document.createElement("div"); c.id = "saveChip";
+    c.innerHTML = ic("check") + "<span>Сохранено</span>";
+    document.body.appendChild(c);
+  }
+  c.classList.add("on");
+  clearTimeout(c._t);
+  c._t = setTimeout(function () { c.classList.remove("on"); }, 1500);
+}
+wrap("saveCurrentBox", function () { flashSaved(); });
+
+/* ===== одна кнопка фото: камера ИЛИ галерея на выбор системы ===== */
+wrap("addItem", function () {
+  setTimeout(function () {
+    document.querySelectorAll(".photos-gallery").forEach(function (g) {
+      var cam = g.querySelector(".add-camera-btn"), camIn = g.querySelector(".cam-input");
+      if (cam) cam.remove();
+      if (camIn) camIn.remove();
+      var gal = g.querySelector(".add-photo-btn"), galIn = g.querySelector(".photo-input");
+      if (gal && !gal.dataset.fixed) {
+        gal.dataset.fixed = "1";
+        gal.className = "add-photo-btn";
+        gal.title = "Фото: снять камерой или выбрать из галереи";
+        gal.innerHTML = ic("cam");
+      }
+      if (galIn) {
+        galIn.removeAttribute("capture");
+        galIn.setAttribute("accept", "image/*");
+        galIn.setAttribute("multiple", "");
+      }
+    });
+  }, 10);
+});
