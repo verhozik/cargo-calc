@@ -435,3 +435,22 @@ body.dark #saveChip{color:#14180F}
   color:var(--text);font:600 14px/1 inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .ps-btn:active{background:var(--card)}
 .ps-cancel{background:none;border:none;color:var(--text3);font-weight:500}
+/* кнопка фото: гарантированная зона нажатия, видна и в свёрнутом треке */
+[data-photo-add]{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.add-photo-btn{min-width:48px;min-height:48px}
+.track-card.minimized .add-photo-btn{display:flex;width:36px;height:36px;min-width:36px;min-height:36px;font-size:15px}
+/* шторка выбора источника фото */
+#photoSheet{position:fixed;inset:0;z-index:260;display:flex;align-items:flex-end;justify-content:center}
+#photoSheet .ps-back{position:absolute;inset:0;background:rgba(28,26,20,.5)}
+#photoSheet .ps-panel{position:relative;width:min(420px,100%);background:var(--card);border:1px solid var(--border);
+  border-bottom:none;border-radius:3px 3px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+  display:grid;gap:8px;transform:translateY(14px);opacity:0;transition:.2s}
+#photoSheet.on .ps-panel{transform:none;opacity:1}
+.ps-title{display:flex;align-items:center;gap:7px;font:700 12px/1 inherit;color:var(--text2);padding:2px 4px 4px}
+.ps-btn{width:100%;min-height:48px;margin:0;padding:13px;border:1px solid var(--border);border-radius:3px;
+  background:var(--item-bg);color:var(--text);font:600 14px/1 inherit;display:flex;align-items:center;
+  justify-content:center;gap:9px;cursor:pointer;touch-action:manipulation}
+.ps-btn:active{filter:brightness(.96)}
+.ps-cam{background:var(--accent);color:#fff;border-color:var(--accent)}
+body.dark .ps-cam{color:#14180F}
+.ps-cancel{background:none;border:none;color:var(--text3);font-weight:500;min-height:42px}
