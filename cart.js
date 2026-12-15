@@ -13,17 +13,25 @@
     if (!it.status) it.status = "wishlist";
     if (!Array.isArray(it.photos)) it.photos = [];
     if (!Array.isArray(it.offers)) it.offers = [];
-    it.offers.forEach(function (o) { if (o.days === undefined) o.days = ""; if (o.rating === undefined) o.rating = ""; if (!o.cur) o.cur = "CNY"; if (!Array.isArray(o.history)) o.history = []; });
+    it.offers.forEach(function (o) {
+      if (o.days === undefined) o.days = "";
+      if (o.rating === undefined) o.rating = "";
+      if (!o.cur) o.cur = "CNY";
+      if (!Array.isArray(o.history)) o.history = [];
+    });
   });
   save(CKEY, ITEMS);
 
   function N(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
   function r2(n) { return Math.round(n * 100) / 100; }
   function fmt(n) { return (Math.round(N(n) * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function uid() { return Date.now() + Math.floor(Math.random() * 1e5); }
   function rate(cur) { if (cur === "CNY") return N(UI.rates.cny); if (cur === "USD") return N(UI.rates.usd); if (cur === "USDT") return N(UI.rates.usdt); return 1; }
   function say(m, u) { if (typeof toast === "function") toast(m, u); }
+  function opt(v, l, on) { return "<option value='" + esc(v) + "'" + (on ? " selected" : "") + ">" + esc(l) + "</option>"; }
+  function numIn(id, val, step, style) { return "<input id='" + id + "' type='number' step='" + step + "' value='" + esc(val) + "'" + (style ? " style='" + style + "'" : "") + ">"; }
+  function curSym(c) { if (c === "CNY") return "¥"; if (c === "USD") return "$"; if (c === "USDT") return "₮"; return "₽"; }
   function mp(url) {
     var u = String(url || "").toLowerCase();
     if (u.indexOf("taobao") >= 0 || u.indexOf("tmall") >= 0 || u.indexOf("tb.cn") >= 0) return { n: "Taobao", l: "T", c: "#C4553B" };
@@ -36,7 +44,7 @@
     return { n: "Без ссылки", l: "-", c: "#9C9789" };
   }
   var STAT = [["wishlist", "Хочу купить"], ["compare", "Сравниваю"], ["ready", "Готов к заказу"], ["ordered", "Заказано"], ["transit", "В пути"], ["received", "Получено"]];
-  function statName(k) { var f = null; STAT.forEach(function (s) { if (s[0] === k) f = s[1]; }); return f || k; }
+  function statName(k) { var f = k; STAT.forEach(function (s) { if (s[0] === k) f = s[1]; }); return f; }
   function seed() {
     var t = Date.now();
     return [
@@ -73,9 +81,8 @@
     list.sort(function (a, b) { return key === "pct" ? b[key] - a[key] : a[key] - b[key]; });
     var best = list.length ? list[0] : null;
     var worst = list.length ? list[list.length - 1] : null;
-    var chosenId = null;
+    var chosenId = null, chosen = null;
     (it.offers || []).forEach(function (o) { if (o.chosen) chosenId = o.id; });
-    var chosen = null;
     list.forEach(function (x) { if (chosenId && x.o.id === chosenId) chosen = x; });
     if (!chosen) chosen = best;
     return { q: q, w: w, list: list, best: best, chosen: chosen, savings: (best && worst && list.length > 1) ? Math.abs(worst.landed - best.landed) : 0, over: (chosen && N(it.max) > 0) ? chosen.unit > N(it.max) : false };
@@ -85,12 +92,15 @@
   function metricTxt(x) { return UI.metric === "margin" ? x.pct.toFixed(1) + " %" : money(metricVal(x)); }
   function tagList() { var s = {}; ITEMS.forEach(function (i) { String(i.tags || "").split(",").forEach(function (t) { t = t.trim(); if (t) s[t] = 1; }); }); return Object.keys(s); }
   function filtered() {
-    var q = UI.q.toLowerCase();
-    q = q.replace(/^\s+|\s+$/g, "");
+    var q = UI.q.toLowerCase().replace(/^\s+|\s+$/g, "");
     var arr = ITEMS.filter(function (it) {
       if (UI.status !== "all" && it.status !== UI.status) return false;
-      if (UI.tag !== "all" && String(it.tags || "").split(",").join(",").indexOf(UI.tag) < 0) return false;
-      if (UI.mp !== "all") { var has = false; (it.offers || []).forEach(function (o) { if (mp(o.url).n === UI.mp) has = true; }); if (UI.mp === "none" ? (it.offers || []).length > 0 : !has) return false; }
+      if (UI.tag !== "all" && String(it.tags || "").indexOf(UI.tag) < 0) return false;
+      if (UI.mp !== "all") {
+        var has = false;
+        (it.offers || []).forEach(function (o) { if (mp(o.url).n === UI.mp) has = true; });
+        if (UI.mp === "none" ? (it.offers || []).length > 0 : !has) return false;
+      }
       if (!q) return true;
       var hay = (it.name || "") + " " + (it.note || "") + " " + (it.tags || "");
       (it.offers || []).forEach(function (o) { hay += " " + (o.seller || "") + " " + (o.url || ""); });
@@ -204,7 +214,7 @@
     if (row) {
       var t = document.createElement("div");
       t.className = "tab"; t.setAttribute("data-mode", "Cart");
-      t.innerHTML = ic("bag") + ' Корзина <span class="cnt" id="ctTabCnt">0</span>';
+      t.innerHTML = ic("bag") + " Корзина <span class='cnt' id='ctTabCnt'>0</span>";
       t.addEventListener("click", function () { switchMode("Cart"); });
       row.appendChild(t);
     }
@@ -222,48 +232,49 @@
   function render() {
     var host = document.getElementById("modeCart"); if (!host) return;
     host.classList.toggle("compact", !!UI.compact);
-    var arr = filtered(), total = 0, saveSum = 0, marg = 0, rev = 0, weight = 0;
+    var total = 0, saveSum = 0, marg = 0, rev = 0, weight = 0;
     ITEMS.forEach(function (it) { var c = calcItem(it); if (c.chosen) { total += c.chosen.landed; marg += c.chosen.margin; rev += N(it.target) * c.q; weight += c.w; } saveSum += c.savings; });
     var budget = N(UI.budget), pct = budget > 0 ? Math.min(100, total / budget * 100) : 0;
     var counts = {}; STAT.forEach(function (s) { counts[s[0]] = 0; });
     ITEMS.forEach(function (i) { counts[i.status] = (counts[i.status] || 0) + 1; });
-    var h = '<div class="ct-bar">';
-    h += '<input class="grow" id="ctQ" placeholder="Поиск: товар, заметка, продавец, ссылка" value="' + esc(UI.q) + '">';
-    h += '<select id="ctMp"><option value="all">Все площадки</option><option value="Taobao"' + sel(UI.mp === "Taobao") + '>Taobao</option><option value="1688"' + sel(UI.mp === "1688") + '>1688</option><option value="Poizon"' + sel(UI.mp === "Poizon") + '>Poizon</option><option value="Pinduoduo"' + sel(UI.mp === "Pinduoduo") + '>Pinduoduo</option><option value="JD"' + sel(UI.mp === "JD") + '>JD</option><option value="AliExpress"' + sel(UI.mp === "AliExpress") + '>AliExpress</option><option value="none"' + sel(UI.mp === "none") + '>Без предложений</option></select>';
-    h += '<select id="ctTag"><option value="all">Все теги</option>' + tagList().map(function (t) { return '<option value="' + esc(t) + '"' + sel(UI.tag === t) + ">" + esc(t) + "</option>"; }).join("") + "</select>";
-    h += '<select id="ctSort"><option value="new"' + sel(UI.sort === "new") + ">Сначала новые</option><option value='old'" + sel(UI.sort === "old") + ">Сначала старые</option><option value='cheap'" + sel(UI.sort === "cheap") + ">Дешевле сначала</option><option value='margin'" + sel(UI.sort === "margin") + ">Больше маржа</option><option value='save'" + sel(UI.sort === "save") + ">Больше экономия</option><option value='name'" + sel(UI.sort === "name") + ">По названию</option></select>";
-    h += '<select id="ctMetric"><option value="landed"' + sel(UI.metric === "landed") + ">Сравнивать: себестоимость</option><option value='unit'" + sel(UI.metric === "unit") + ">Сравнивать: за штуку</option><option value='margin'" + sel(UI.metric === "margin") + ">Сравнивать: маржа %</option></select>";
-    h += '<span class="grp"><label>¥</label><input id="ctRc" type="number" step="0.01" value="' + esc(UI.rates.cny) + '"><label>$</label><input id="ctRu" type="number" step="0.01" value="' + esc(UI.rates.usd) + '"><label>₮</label><input id="ctRt" type="number" step="0.01" value="' + esc(UI.rates.usdt) + '"></span>';
-    h += '<span class="grp"><label>комиссия %</label><input id="ctFee" type="number" step="0.1" value="' + esc(UI.commission) + '"><label>карго ₽/кг</label><input id="ctCargo" type="number" step="1" value="' + esc(UI.cargoRate) + '"></span>';
-    h += '<select id="ctCur"><option value="RUB"' + sel(UI.cur === "RUB") + ">₽</option><option value='CNY'" + sel(UI.cur === "CNY") + ">¥</option></select>";
-    h += '<button class="ct-chip' + (UI.savings ? " on" : "") + '" data-ct="savings">' + ic("trend") + " Экономия</button>";
-    h += '<button class="ct-chip' + (UI.compact ? " on" : "") + '" data-ct="compact">' + ic("table") + " Компактно</button>";
-    h += '<button class="ct-chip" data-ct="req">' + ic("clip") + " Заявка выкупщику</button>";
-    h += '<button class="btn-small" data-ct="add">' + ic("plus") + " Товар</button></div>";
-    h += '<div class="ct-pipe">';
-    STAT.forEach(function (s) { h += '<button class="' + (UI.status === s[0] ? "on" : "") + '" data-ct="pipe" data-s="' + s[0] + '">' + s[1] + " <b>" + (counts[s[0]] || 0) + "</b></button>"; });
-    h += '<button class="' + (UI.status === "all" ? "on" : "") + '" data-ct="pipe" data-s="all">Все <b>' + ITEMS.length + "</b></button></div>";
-    h += '<div class="ct-stats">';
-    h += '<div class="ct-stat"><b>' + money(total) + "</b><span>себестоимость корзины</span>";
-    if (budget > 0) h += '<div class="ct-budget"><i style="width:' + pct.toFixed(1) + '%"></i></div><span>бюджет ' + money(budget) + " · " + pct.toFixed(0) + "%</span>";
+    var h = "<div class='ct-bar'>";
+    h += "<input class='grow' id='ctQ' placeholder='Поиск: товар, заметка, продавец, ссылка' value='" + esc(UI.q) + "'>";
+    h += "<select id='ctMp'>" + opt("all", "Все площадки", UI.mp === "all") + opt("Taobao", "Taobao", UI.mp === "Taobao") + opt("1688", "1688", UI.mp === "1688") + opt("Poizon", "Poizon", UI.mp === "Poizon") + opt("Pinduoduo", "Pinduoduo", UI.mp === "Pinduoduo") + opt("JD", "JD", UI.mp === "JD") + opt("AliExpress", "AliExpress", UI.mp === "AliExpress") + opt("none", "Без предложений", UI.mp === "none") + "</select>";
+    h += "<select id='ctTag'>" + opt("all", "Все теги", UI.tag === "all") + tagList().map(function (t) { return opt(t, t, UI.tag === t); }).join("") + "</select>";
+    h += "<select id='ctSort'>" + opt("new", "Сначала новые", UI.sort === "new") + opt("old", "Сначала старые", UI.sort === "old") + opt("cheap", "Дешевле сначала", UI.sort === "cheap") + opt("margin", "Больше маржа", UI.sort === "margin") + opt("save", "Больше экономия", UI.sort === "save") + opt("name", "По названию", UI.sort === "name") + "</select>";
+    h += "<select id='ctMetric'>" + opt("landed", "Сравнивать: себестоимость", UI.metric === "landed") + opt("unit", "Сравнивать: за штуку", UI.metric === "unit") + opt("margin", "Сравнивать: маржа %", UI.metric === "margin") + "</select>";
+    h += "<span class='grp'><label>¥</label>" + numIn("ctRc", UI.rates.cny, "0.01") + "<label>$</label>" + numIn("ctRu", UI.rates.usd, "0.01") + "<label>₮</label>" + numIn("ctRt", UI.rates.usdt, "0.01") + "</span>";
+    h += "<span class='grp'><label>комиссия %</label>" + numIn("ctFee", UI.commission, "0.1") + "<label>карго ₽/кг</label>" + numIn("ctCargo", UI.cargoRate, "1") + "</span>";
+    h += "<select id='ctCur'>" + opt("RUB", "₽", UI.cur === "RUB") + opt("CNY", "¥", UI.cur === "CNY") + "</select>";
+    h += "<button class='ct-chip" + (UI.savings ? " on" : "") + "' data-ct='savings'>" + ic("trend") + " Экономия</button>";
+    h += "<button class='ct-chip" + (UI.compact ? " on" : "") + "' data-ct='compact'>" + ic("table") + " Компактно</button>";
+    h += "<button class='ct-chip' data-ct='req'>" + ic("clip") + " Заявка выкупщику</button>";
+    h += "<button class='btn-small' data-ct='add'>" + ic("plus") + " Товар</button></div>";
+    h += "<div class='ct-pipe'>";
+    STAT.forEach(function (s) { h += "<button class='" + (UI.status === s[0] ? "on" : "") + "' data-ct='pipe' data-s='" + s[0] + "'>" + s[1] + " <b>" + (counts[s[0]] || 0) + "</b></button>"; });
+    h += "<button class='" + (UI.status === "all" ? "on" : "") + "' data-ct='pipe' data-s='all'>Все <b>" + ITEMS.length + "</b></button></div>";
+    h += "<div class='ct-stats'>";
+    h += "<div class='ct-stat'><b>" + money(total) + "</b><span>себестоимость корзины</span>";
+    if (budget > 0) h += "<div class='ct-budget'><i style='width:" + pct.toFixed(1) + "%'></i></div><span>бюджет " + money(budget) + " · " + pct.toFixed(0) + "%</span>";
     h += "</div>";
-    h += '<div class="ct-stat save"><b>' + money(saveSum) + "</b><span>выгода от сравнения</span></div>";
-    h += '<div class="ct-stat"><b>' + (rev > 0 ? (marg / rev * 100).toFixed(1) + " %" : "—") + "</b><span>маржа при планах продаж</span></div>";
-    h += '<div class="ct-stat"><b>' + weight.toFixed(2) + " кг</b><span>вес корзины</span></div>";
-    h += '<div class="ct-stat warn"><b><input id="ctBudget" type="number" step="1" value="' + esc(UI.budget) + '" placeholder="—" style="width:100%;margin:0;padding:4px 6px;font-size:15px;font-weight:800;color:#8A6114"></b><span>бюджет плана, ₽</span></div></div>';
-    h += '<div class="ct-quick"><input id="ctQUrl" placeholder="Ссылка на товар (Taobao, 1688, Poizon)"><input id="ctQName" placeholder="Название" style="max-width:190px"><input id="ctQPrice" type="number" step="0.01" placeholder="Цена ¥" style="max-width:104px"><button class="btn-small" data-ct="quick">' + ic("plus") + " Быстро добавить</button></div>";
+    h += "<div class='ct-stat save'><b>" + money(saveSum) + "</b><span>выгода от сравнения</span></div>";
+    h += "<div class='ct-stat'><b>" + (rev > 0 ? (marg / rev * 100).toFixed(1) + " %" : "—") + "</b><span>маржа при планах продаж</span></div>";
+    h += "<div class='ct-stat'><b>" + weight.toFixed(2) + " кг</b><span>вес корзины</span></div>";
+    h += "<div class='ct-stat warn'><b>" + numIn("ctBudget", UI.budget, "1", "width:100%;margin:0;padding:4px 6px;font-size:15px;font-weight:800;color:#8A6114") + "</b><span>бюджет плана, ₽</span></div></div>";
+    h += "<div class='ct-quick'><input id='ctQUrl' placeholder='Ссылка на товар (Taobao, 1688, Poizon)'><input id='ctQName' placeholder='Название' style='max-width:190px'><input id='ctQPrice' type='number' step='0.01' placeholder='Цена ¥' style='max-width:104px'><button class='btn-small' data-ct='quick'>" + ic("plus") + " Быстро добавить</button></div>";
     if (SEL.length) {
-      h += '<div class="ct-bulk"><b>Выбрано: ' + SEL.length + "</b>";
-      h += '<button data-ct="bulk-transfer">' + ic("box") + " Оформить в коробку</button>";
-      h += '<button class="btn-secondary" data-ct="bulk-status">' + ic("flag") + " Статус</button>";
-      h += '<button class="btn-secondary" data-ct="bulk-copy">' + ic("copy") + " Дублировать</button>";
-      h += '<button class="btn-danger" data-ct="bulk-del">' + ic("trash") + " Удалить</button>";
-      h += '<button class="btn-secondary" data-ct="sel-none">Снять</button></div>';
+      h += "<div class='ct-bulk'><b>Выбрано: " + SEL.length + "</b>";
+      h += "<button data-ct='bulk-transfer'>" + ic("box") + " Оформить в коробку</button>";
+      h += "<button class='btn-secondary' data-ct='bulk-status'>" + ic("flag") + " Статус</button>";
+      h += "<button class='btn-secondary' data-ct='bulk-copy'>" + ic("copy") + " Дублировать</button>";
+      h += "<button class='btn-danger' data-ct='bulk-del'>" + ic("trash") + " Удалить</button>";
+      h += "<button class='btn-secondary' data-ct='sel-none'>Снять</button></div>";
     }
+    var arr = filtered();
     if (!arr.length) {
-      h += '<div class="card"><div class="ct-empty">' + ic("bag").replace('class="ic"', 'class="ic big"') + "<p style='font-weight:600;color:var(--text2)'>Ничего не найдено</p><p style='font-size:12px'>Добавь товар и несколько ссылок с ценами — корзина сравнит их по полной себестоимости и перенесёт лучший вариант в коробку.</p><button data-ct='add'>" + ic("plus") + " Добавить товар</button></div></div>";
+      h += "<div class='card'><div class='ct-empty'>" + ic("bag").replace("class='ic'", "class='ic big'") + "<p style='font-weight:600;color:var(--text2)'>Ничего не найдено</p><p style='font-size:12px'>Добавь товар и несколько ссылок с ценами — корзина сравнит их по полной себестоимости и перенесёт лучший вариант в коробку.</p><button data-ct='add'>" + ic("plus") + " Добавить товар</button></div></div>";
     } else {
-      h += '<div class="ct-list" id="ctList">';
+      h += "<div class='ct-list' id='ctList'>";
       arr.forEach(function (it, i) { h += card(it, i); });
       h += "</div>";
     }
@@ -271,63 +282,58 @@
     tabCount();
     bindBar();
   }
-  function sel(on) { return on ? " selected" : ""; }
   function card(it, idx) {
     var c = calcItem(it), isSel = SEL.indexOf(it.id) >= 0, ch = c.chosen;
     var maxV = 0; c.list.forEach(function (x) { var v = Math.abs(metricVal(x)); if (v > maxV) maxV = v; });
-    var h = '<article class="ct-card' + (isSel ? " sel" : "") + (it.priority ? " pin" : "") + '" data-card="' + it.id + '" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">';
-    h += '<div class="ct-head"><span class="ct-grip" data-grip="' + it.id + '" title="Перетащи">' + ic("grip") + "</span>";
-    h += '<input type="checkbox" data-sel="' + it.id + '"' + (isSel ? " checked" : "") + ' style="width:16px;height:16px;margin:2px 0 0;accent-color:var(--accent)">';
-    if (it.photos && it.photos[0]) h += '<img class="ct-thumb" src="' + it.photos[0] + '" alt="">';
-    h += '<span class="ct-title" data-open="' + it.id + '">' + esc(it.name || "Без названия") + "</span>";
-    h += '<button class="ct-chip" data-pin="' + it.id + '" title="Закрепить сверху" style="padding:3px 6px">' + ic("star") + "</button>";
-    h += '<div class="dd-wrap"><button class="dot-btn" data-menu="' + it.id + '">⋮</button><div class="dropdown" id="ctm-' + it.id + '"></div></div></div>';
-    h += '<div class="ct-meta"><span class="ct-badge ' + (it.status === "ready" || it.status === "received" ? "g" : (it.status === "ordered" || it.status === "transit" ? "b" : "n")) + '">' + statName(it.status) + "</span>";
+    var h = "<article class='ct-card" + (isSel ? " sel" : "") + (it.priority ? " pin" : "") + "' data-card='" + it.id + "' style='animation-delay:" + Math.min(idx * 35, 350) + "ms'>";
+    h += "<div class='ct-head'><span class='ct-grip' data-grip='" + it.id + "' title='Перетащи'>" + ic("grip") + "</span>";
+    h += "<input type='checkbox' data-sel='" + it.id + "'" + (isSel ? " checked" : "") + " style='width:16px;height:16px;margin:2px 0 0;accent-color:var(--accent)'>";
+    if (it.photos && it.photos[0]) h += "<img class='ct-thumb' src='" + it.photos[0] + "' alt=''>";
+    h += "<span class='ct-title' data-open='" + it.id + "'>" + esc(it.name || "Без названия") + "</span>";
+    h += "<button class='ct-chip' data-pin='" + it.id + "' title='Закрепить сверху' style='padding:3px 6px'>" + ic("star") + "</button>";
+    h += "<div class='dd-wrap'><button class='dot-btn' data-menu='" + it.id + "'>⋮</button><div class='dropdown' id='ctm-" + it.id + "'></div></div></div>";
+    h += "<div class='ct-meta'><span class='ct-badge " + (it.status === "ready" || it.status === "received" ? "g" : (it.status === "ordered" || it.status === "transit" ? "b" : "n")) + "'>" + statName(it.status) + "</span>";
     h += "<span>" + c.q + " шт · " + c.w.toFixed(2) + " кг</span>";
-    if (it.tags) h += '<span class="ct-badge n">' + esc(it.tags) + "</span>";
-    if (c.over) h += '<span class="ct-badge d">' + ic("alert") + " дороже плана</span>";
-    if (UI.savings && c.savings > 0) h += '<span class="ct-badge b">' + ic("coins") + " выгода " + money(c.savings) + "</span>";
+    if (it.tags) h += "<span class='ct-badge n'>" + esc(it.tags) + "</span>";
+    if (c.over) h += "<span class='ct-badge d'>" + ic("alert") + " дороже плана</span>";
+    if (UI.savings && c.savings > 0) h += "<span class='ct-badge b'>" + ic("coins") + " выгода " + money(c.savings) + "</span>";
     h += "</div>";
     if (ch) {
       var seg = [["goods", "var(--accent)", "Товар"], ["china", "var(--brown)", "Китай"], ["cargo", "#3C6B8A", "Карго"], ["comm", "var(--warn-border)", "Комиссия"]];
       var sum = ch.landed || 1;
-      h += '<div class="ct-stack">';
-      seg.forEach(function (s) { h += '<i style="width:' + (ch[s[0]] / sum * 100).toFixed(2) + "%;background:" + s[1] + '" title="' + s[2] + " " + fmt(ch[s[0]]) + '"></i>'; });
+      h += "<div class='ct-stack'>";
+      seg.forEach(function (s) { h += "<i style='width:" + (ch[s[0]] / sum * 100).toFixed(2) + "%;background:" + s[1] + "' title='" + s[2] + " " + fmt(ch[s[0]]) + "'></i>"; });
       h += "</div><div class='ct-legend'>";
       seg.forEach(function (s) { if (ch[s[0]] > 0) h += "<span><i style='background:" + s[1] + "'></i>" + s[2] + " " + fmt(ch[s[0]]) + "</span>"; });
       h += "</div>";
     }
-    if (!c.list.length) h += '<div class="ct-meta" style="color:var(--text3)">Нет предложений с ценой — открой товар и добавь ссылки.</div>';
+    if (!c.list.length) h += "<div class='ct-meta' style='color:var(--text3)'>Нет предложений с ценой — открой товар и добавь ссылки.</div>";
     else {
-      h += '<div class="ct-offers">';
+      h += "<div class='ct-offers'>";
       c.list.forEach(function (x) {
         var isBest = c.best && x.o.id === c.best.o.id, isCh = ch && x.o.id === ch.o.id;
         var w = maxV > 0 ? Math.abs(metricVal(x)) / maxV * 100 : 0;
-        h += '<div class="ct-offer' + (isBest ? " best" : "") + (isCh ? " chosen" : "") + '" data-pick="' + it.id + '" data-off="' + x.o.id + '">';
-        h += '<span class="bar" style="width:' + w.toFixed(1) + "%;background:" + x.mp.c + '"></span>';
-        h += '<span class="ct-mp" style="background:' + x.mp.c + '">' + x.mp.l + "</span>";
-        h += '<span class="ct-on"><b>' + esc(x.o.seller || x.mp.n) + "</b><span>" + fmt(N(x.o.price)) + " " + curSym(x.o.cur) + "/шт · дост. " + fmt(N(x.o.ship)) + " ¥" + (x.o.days ? " · " + x.o.days + " дн" : "") + (x.o.rating ? " · ★" + x.o.rating : "") + "</span></span>";
-        h += '<span class="ct-op">' + metricTxt(x) + (isBest ? " ★" : "") + "</span></div>";
+        h += "<div class='ct-offer" + (isBest ? " best" : "") + (isCh ? " chosen" : "") + "' data-pick='" + it.id + "' data-off='" + x.o.id + "'>";
+        h += "<span class='bar' style='width:" + w.toFixed(1) + "%;background:" + x.mp.c + "'></span>";
+        h += "<span class='ct-mp' style='background:" + x.mp.c + "'>" + x.mp.l + "</span>";
+        h += "<span class='ct-on'><b>" + esc(x.o.seller || x.mp.n) + "</b><span>" + fmt(N(x.o.price)) + " " + curSym(x.o.cur) + "/шт · дост. " + fmt(N(x.o.ship)) + " ¥" + (x.o.days ? " · " + x.o.days + " дн" : "") + (x.o.rating ? " · ★" + x.o.rating : "") + "</span></span>";
+        h += "<span class='ct-op'>" + metricTxt(x) + (isBest ? " ★" : "") + "</span></div>";
       });
       h += "</div>";
     }
-    h += '<div class="ct-total"><span>' + (ch ? esc(ch.o.seller || ch.mp.n) + " · " + money(ch.unit) + "/шт" : "—") + "</span><b>" + (ch ? money(ch.landed) : "—") + "</b></div>";
-    if (ch && N(it.target) > 0) h += '<div class="ct-meta" style="margin-top:5px"><span class="ct-badge ' + (ch.margin >= 0 ? "g" : "d") + '">' + ic("trend") + " маржа " + money(ch.margin) + " · " + ch.pct.toFixed(1) + "%</span></div>";
-    h += '<div class="ct-acts"><button class="btn-secondary" data-open="' + it.id + '">' + ic("pencil") + " Править</button>";
-    h += '<button class="btn-secondary" data-transfer="' + it.id + '">' + ic("box") + " В коробку</button>";
-    h += '<button class="btn-secondary" data-next="' + it.id + '">' + ic("cr") + " Дальше по статусу</button></div></article>";
+    h += "<div class='ct-total'><span>" + (ch ? esc(ch.o.seller || ch.mp.n) + " · " + money(ch.unit) + "/шт" : "—") + "</span><b>" + (ch ? money(ch.landed) : "—") + "</b></div>";
+    if (ch && N(it.target) > 0) h += "<div class='ct-meta' style='margin-top:5px'><span class='ct-badge " + (ch.margin >= 0 ? "g" : "d") + "'>" + ic("trend") + " маржа " + money(ch.margin) + " · " + ch.pct.toFixed(1) + "%</span></div>";
+    h += "<div class='ct-acts'><button class='btn-secondary' data-open='" + it.id + "'>" + ic("pencil") + " Править</button>";
+    h += "<button class='btn-secondary' data-transfer='" + it.id + "'>" + ic("box") + " В коробку</button>";
+    h += "<button class='btn-secondary' data-next='" + it.id + "'>" + ic("cr") + " Дальше по статусу</button></div></article>";
     return h;
   }
-  function curSym(c) { if (c === "CNY") return "¥"; if (c === "USD") return "$"; if (c === "USDT") return "₮"; return "₽"; }
   function bindBar() {
     var q = document.getElementById("ctQ");
     if (q) q.oninput = function () { UI.q = this.value; persist(); render(); var n = document.getElementById("ctQ"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
-    var pairs = [["ctMp", "mp"], ["ctTag", "tag"], ["ctSort", "sort"], ["ctCur", "cur"], ["ctMetric", "metric"]];
-    pairs.forEach(function (p) { var e = document.getElementById(p[0]); if (e) e.onchange = function () { UI[p[1]] = this.value; persist(); render(); }; });
-    var rates = [["ctRc", "cny"], ["ctRu", "usd"], ["ctRt", "usdt"]];
-    rates.forEach(function (p) { var e = document.getElementById(p[0]); if (e) e.oninput = function () { UI.rates[p[1]] = this.value; persist(); render(); var n = document.getElementById(p[0]); if (n) n.focus(); }; });
-    var nums = [["ctFee", "commission"], ["ctCargo", "cargoRate"], ["ctBudget", "budget"]];
-    nums.forEach(function (p) { var e = document.getElementById(p[0]); if (e) e.oninput = function () { UI[p[1]] = this.value; persist(); render(); var n = document.getElementById(p[0]); if (n) n.focus(); }; });
+    [["ctMp", "mp"], ["ctTag", "tag"], ["ctSort", "sort"], ["ctCur", "cur"], ["ctMetric", "metric"]].forEach(function (p) { var e = document.getElementById(p[0]); if (e) e.onchange = function () { UI[p[1]] = this.value; persist(); render(); }; });
+    [["ctRc", "cny"], ["ctRu", "usd"], ["ctRt", "usdt"]].forEach(function (p) { var e = document.getElementById(p[0]); if (e) e.oninput = function () { UI.rates[p[1]] = this.value; persist(); render(); var n = document.getElementById(p[0]); if (n) n.focus(); }; });
+    [["ctFee", "commission"], ["ctCargo", "cargoRate"], ["ctBudget", "budget"]].forEach(function (p) { var e = document.getElementById(p[0]); if (e) e.oninput = function () { UI[p[1]] = this.value; persist(); render(); var n = document.getElementById(p[0]); if (n) n.focus(); }; });
   }
 
   function openDrawer(id) {
@@ -335,24 +341,24 @@
     if (!it) { it = { id: uid(), name: "", qty: 1, weight: "", target: "", max: "", note: "", tags: "", status: "wishlist", priority: 0, created: Date.now(), photos: [], offers: [] }; ITEMS.unshift(it); persist(); }
     DRAWER = it.id;
     var dr = document.getElementById("ctDrawer");
-    var h = '<div class="hd">' + ic("bag") + "<h3>" + esc(it.name || "Новый товар") + '</h3><button class="btn-secondary btn-small" data-ct="close">' + ic("x") + "</button></div>";
-    h += '<div class="bd"><label>Название</label><input data-f="name" value="' + esc(it.name) + '">';
-    h += '<div class="g2"><div><label>Количество, шт</label><input type="number" min="1" data-f="qty" value="' + esc(it.qty) + '"></div>';
-    h += '<div><label>Вес за шт, кг</label><input type="number" step="0.001" data-f="weight" value="' + esc(it.weight) + '"></div>';
-    h += '<div><label>Продажа за шт, ₽</label><input type="number" step="0.01" data-f="target" value="' + esc(it.target) + '"></div>';
-    h += '<div><label>План цены за шт, ₽</label><input type="number" step="0.01" data-f="max" value="' + esc(it.max) + '"></div>';
-    h += '<div><label>Статус</label><select data-f="status">';
-    STAT.forEach(function (s) { h += '<option value="' + s[0] + '"' + (it.status === s[0] ? " selected" : "") + ">" + s[1] + "</option>"; });
+    var h = "<div class='hd'>" + ic("bag") + "<h3>" + esc(it.name || "Новый товар") + "</h3><button class='btn-secondary btn-small' data-ct='close'>" + ic("x") + "</button></div>";
+    h += "<div class='bd'><label>Название</label><input data-f='name' value='" + esc(it.name) + "'>";
+    h += "<div class='g2'><div><label>Количество, шт</label><input type='number' min='1' data-f='qty' value='" + esc(it.qty) + "'></div>";
+    h += "<div><label>Вес за шт, кг</label><input type='number' step='0.001' data-f='weight' value='" + esc(it.weight) + "'></div>";
+    h += "<div><label>Продажа за шт, ₽</label><input type='number' step='0.01' data-f='target' value='" + esc(it.target) + "'></div>";
+    h += "<div><label>План цены за шт, ₽</label><input type='number' step='0.01' data-f='max' value='" + esc(it.max) + "'></div>";
+    h += "<div><label>Статус</label><select data-f='status'>";
+    STAT.forEach(function (s) { h += opt(s[0], s[1], it.status === s[0]); });
     h += "</select></div><div><label>Теги через запятую</label><input data-f='tags' value='" + esc(it.tags) + "'></div></div>";
-    h += '<label style="margin-top:8px">Заметка</label><textarea data-f="note">' + esc(it.note) + "</textarea>";
-    h += '<label style="margin-top:8px">Фото</label><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">';
-    (it.photos || []).forEach(function (p, i) { h += '<span style="position:relative;width:52px;height:52px"><img src="' + p + '" style="width:52px;height:52px;object-fit:cover;border-radius:3px;border:1px solid var(--border)"><button class="btn-danger btn-tiny" data-phdel="' + i + '" style="position:absolute;top:1px;right:1px;width:16px;height:16px;padding:0;border-radius:50%">' + ic("x") + "</button></span>"; });
-    h += '<button class="add-photo-btn" data-ct="photo" style="width:52px;height:52px">' + ic("cam") + "</button></div>";
-    h += '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px"><label style="margin:0">' + ic("link") + ' Предложения</label><button class="btn-secondary btn-small" data-ct="off-add">' + ic("plus") + " Ссылка</button></div>";
-    h += '<div id="ctOffs"></div><div id="ctSum"></div>';
-    h += '<div class="ct-acts" style="margin-top:12px"><button data-ct="transfer-one">' + ic("box") + " В коробку</button>";
-    h += '<button class="btn-secondary" data-ct="dup">' + ic("copy") + " Дублировать</button>";
-    h += '<button class="btn-danger" data-ct="del">' + ic("trash") + " Удалить</button></div></div>";
+    h += "<label style='margin-top:8px'>Заметка</label><textarea data-f='note'>" + esc(it.note) + "</textarea>";
+    h += "<label style='margin-top:8px'>Фото</label><div style='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px'>";
+    (it.photos || []).forEach(function (p, i) { h += "<span style='position:relative;width:52px;height:52px'><img src='" + p + "' style='width:52px;height:52px;object-fit:cover;border-radius:3px;border:1px solid var(--border)'><button class='btn-danger btn-tiny' data-phdel='" + i + "' style='position:absolute;top:1px;right:1px;width:16px;height:16px;padding:0;border-radius:50%'>" + ic("x") + "</button></span>"; });
+    h += "<button class='add-photo-btn' data-ct='photo' style='width:52px;height:52px'>" + ic("cam") + "</button></div>";
+    h += "<div style='display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px'><label style='margin:0'>" + ic("link") + " Предложения</label><button class='btn-secondary btn-small' data-ct='off-add'>" + ic("plus") + " Ссылка</button></div>";
+    h += "<div id='ctOffs'></div><div id='ctSum'></div>";
+    h += "<div class='ct-acts' style='margin-top:12px'><button data-ct='transfer-one'>" + ic("box") + " В коробку</button>";
+    h += "<button class='btn-secondary' data-ct='dup'>" + ic("copy") + " Дублировать</button>";
+    h += "<button class='btn-danger' data-ct='del'>" + ic("trash") + " Удалить</button></div></div>";
     dr.innerHTML = h;
     dr.classList.add("on"); document.getElementById("ctScrim").classList.add("on");
     renderOffers(); renderSum();
@@ -373,22 +379,22 @@
     var h = "";
     (it.offers || []).forEach(function (o) {
       var m = mp(o.url), isBest = c.best && c.best.o.id === o.id;
-      h += '<div class="off' + (isBest ? " best" : "") + '" data-off="' + o.id + '">';
-      h += '<div class="row"><span class="ct-mp" style="background:' + m.c + ';width:24px;height:24px;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font:800 11px/1 inherit">' + m.l + "</span>";
-      h += '<input data-of="url" value="' + esc(o.url) + '" placeholder="Ссылка" style="flex:1;min-width:140px">';
-      if (o.url) h += '<button class="btn-info btn-tiny" data-ofopen="' + o.id + '">' + ic("ext") + "</button>";
-      h += '<button class="btn-danger btn-tiny" data-ofdel="' + o.id + '">' + ic("x") + "</button></div>";
-      h += '<div class="row"><input data-of="seller" value="' + esc(o.seller) + '" placeholder="Продавец" style="flex:1;min-width:120px">';
-      h += '<input type="number" step="0.01" data-of="price" value="' + esc(o.price) + '" placeholder="Цена/шт" style="width:92px">';
-      h += '<select data-of="cur" style="width:70px"><option value="CNY"' + (o.cur === "CNY" ? " selected" : "") + ">CNY</option><option value='USD'" + (o.cur === "USD" ? " selected" : "") + ">USD</option><option value='USDT'" + (o.cur === "USDT" ? " selected" : "") + ">USDT</option><option value='RUB'" + (o.cur === "RUB" ? " selected" : "") + ">RUB</option></select></div>";
-      h += '<div class="row"><input type="number" step="0.01" data-of="ship" value="' + esc(o.ship) + '" placeholder="Дост. ¥/шт" style="width:100px">';
-      h += '<input type="number" step="1" data-of="days" value="' + esc(o.days) + '" placeholder="Срок, дн" style="width:92px">';
-      h += '<select data-of="rating" style="width:96px"><option value="">Рейтинг</option><option value="5"' + (N(o.rating) === 5 ? " selected" : "") + ">★ 5</option><option value='4'" + (N(o.rating) === 4 ? " selected" : "") + ">★ 4</option><option value='3'" + (N(o.rating) === 3 ? " selected" : "") + ">★ 3</option><option value='2'" + (N(o.rating) === 2 ? " selected" : "") + ">★ 2</option><option value='1'" + (N(o.rating) === 1 ? " selected" : "") + ">★ 1</option></select>";
-      h += '<label style="margin:0;font-size:11.5px;display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="ctChosen" data-ofchoose="' + o.id + '"' + (o.chosen ? " checked" : "") + ' style="width:15px;height:15px;margin:0;accent-color:var(--accent)"> брать</label>';
-      if (isBest) h += '<span class="ct-badge g">★ лучший</span>';
+      h += "<div class='off" + (isBest ? " best" : "") + "' data-off='" + o.id + "'>";
+      h += "<div class='row'><span class='ct-mp' style='background:" + m.c + ";width:24px;height:24px;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font:800 11px/1 inherit'>" + m.l + "</span>";
+      h += "<input data-of='url' value='" + esc(o.url) + "' placeholder='Ссылка' style='flex:1;min-width:140px'>";
+      if (o.url) h += "<button class='btn-info btn-tiny' data-ofopen='" + o.id + "'>" + ic("ext") + "</button>";
+      h += "<button class='btn-danger btn-tiny' data-ofdel='" + o.id + "'>" + ic("x") + "</button></div>";
+      h += "<div class='row'><input data-of='seller' value='" + esc(o.seller) + "' placeholder='Продавец' style='flex:1;min-width:120px'>";
+      h += "<input type='number' step='0.01' data-of='price' value='" + esc(o.price) + "' placeholder='Цена/шт' style='width:92px'>";
+      h += "<select data-of='cur' style='width:70px'>" + opt("CNY", "CNY", o.cur === "CNY") + opt("USD", "USD", o.cur === "USD") + opt("USDT", "USDT", o.cur === "USDT") + opt("RUB", "RUB", o.cur === "RUB") + "</select></div>";
+      h += "<div class='row'><input type='number' step='0.01' data-of='ship' value='" + esc(o.ship) + "' placeholder='Дост. ¥/шт' style='width:100px'>";
+      h += "<input type='number' step='1' data-of='days' value='" + esc(o.days) + "' placeholder='Срок, дн' style='width:92px'>";
+      h += "<select data-of='rating' style='width:96px'>" + opt("", "Рейтинг", !o.rating) + opt("5", "★ 5", N(o.rating) === 5) + opt("4", "★ 4", N(o.rating) === 4) + opt("3", "★ 3", N(o.rating) === 3) + opt("2", "★ 2", N(o.rating) === 2) + opt("1", "★ 1", N(o.rating) === 1) + "</select>";
+      h += "<label style='margin:0;font-size:11.5px;display:flex;gap:6px;align-items:center;cursor:pointer'><input type='radio' name='ctChosen' data-ofchoose='" + o.id + "'" + (o.chosen ? " checked" : "") + " style='width:15px;height:15px;margin:0;accent-color:var(--accent)'> брать</label>";
+      if (isBest) h += "<span class='ct-badge g'>★ лучший</span>";
       h += "</div></div>";
     });
-    host.innerHTML = h || '<p class="hint">Добавь ссылку с ценой — появится сравнение.</p>';
+    host.innerHTML = h || "<p class='hint'>Добавь ссылку с ценой — появится сравнение.</p>";
     host.querySelectorAll("[data-of]").forEach(function (inp) {
       inp.oninput = inp.onchange = function () {
         var row = this.closest("[data-off]"), oid = row.getAttribute("data-off"), o = null;
@@ -410,12 +416,12 @@
     var c = calcItem(it), host = document.getElementById("ctSum"); if (!host) return;
     var ch = c.chosen;
     if (!ch) { host.innerHTML = ""; return; }
-    var h = '<div class="ct-total" style="border-top:1px dashed var(--border);padding-top:8px;margin-top:6px"><span>Себестоимость партии</span><b>' + money(ch.landed) + "</b></div>";
-    h += '<div class="ct-legend" style="margin-top:6px"><span>товар ' + fmt(ch.goods) + "</span><span>Китай " + fmt(ch.china) + "</span><span>карго " + fmt(ch.cargo) + "</span><span>комиссия " + fmt(ch.comm) + "</span></div>";
-    h += '<div class="ct-meta" style="margin-top:6px"><span class="ct-badge n">' + money(ch.unit) + " /шт</span>";
-    if (N(it.target) > 0) h += '<span class="ct-badge ' + (ch.margin >= 0 ? "g" : "d") + '">маржа ' + money(ch.margin) + " · " + ch.pct.toFixed(1) + "%</span>";
-    if (c.savings > 0) h += '<span class="ct-badge b">выгода ' + money(c.savings) + "</span>";
-    if (c.over) h += '<span class="ct-badge d">дороже плана</span>';
+    var h = "<div class='ct-total' style='border-top:1px dashed var(--border);padding-top:8px;margin-top:6px'><span>Себестоимость партии</span><b>" + money(ch.landed) + "</b></div>";
+    h += "<div class='ct-legend' style='margin-top:6px'><span>товар " + fmt(ch.goods) + "</span><span>Китай " + fmt(ch.china) + "</span><span>карго " + fmt(ch.cargo) + "</span><span>комиссия " + fmt(ch.comm) + "</span></div>";
+    h += "<div class='ct-meta' style='margin-top:6px'><span class='ct-badge n'>" + money(ch.unit) + " /шт</span>";
+    if (N(it.target) > 0) h += "<span class='ct-badge " + (ch.margin >= 0 ? "g" : "d") + "'>маржа " + money(ch.margin) + " · " + ch.pct.toFixed(1) + "%</span>";
+    if (c.savings > 0) h += "<span class='ct-badge b'>выгода " + money(c.savings) + "</span>";
+    if (c.over) h += "<span class='ct-badge d'>дороже плана</span>";
     h += "</div>";
     host.innerHTML = h;
   }
@@ -433,28 +439,27 @@
     var sum = 0, kg = 0, ship = 0;
     ok.forEach(function (i) { var c = calcItem(i); sum += c.chosen.landed; kg += c.w; ship += N(c.chosen.o.ship) * c.q; });
     var md = document.getElementById("ctModal");
-    var h = '<div class="mb"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;color:var(--accent);display:flex;gap:8px;align-items:center">' + ic("box") + " Оформить в коробку</h3><button class='btn-secondary btn-small' data-ct='close'>" + ic("x") + "</button></div>";
-    if (ok.length < list.length) h += '<p class="hint" style="color:var(--danger)">Без цены будут пропущены: ' + (list.length - ok.length) + "</p>";
-    h += '<div class="row"><label style="margin:0;min-width:78px">Коробка</label><select id="ctTBox" style="flex:1"><option value="new">＋ Новая коробка</option>';
-    boxes.forEach(function (b) { h += '<option value="' + b.id + '">' + esc(b.name || "Коробка") + "</option>"; });
+    var h = "<div class='mb'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:10px'><h3 style='margin:0;color:var(--accent);display:flex;gap:8px;align-items:center'>" + ic("box") + " Оформить в коробку</h3><button class='btn-secondary btn-small' data-ct='close'>" + ic("x") + "</button></div>";
+    if (ok.length < list.length) h += "<p class='hint' style='color:var(--danger)'>Без цены будут пропущены: " + (list.length - ok.length) + "</p>";
+    h += "<div class='row'><label style='margin:0;min-width:78px'>Коробка</label><select id='ctTBox' style='flex:1'>" + opt("new", "＋ Новая коробка", true);
+    boxes.forEach(function (b) { h += opt(b.id, b.name || "Коробка", false); });
     h += "</select></div>";
-    h += '<div class="row" id="ctNewBoxRow"><label style="margin:0;min-width:78px">Название</label><input id="ctTName" placeholder="Заказ ' + new Date().toLocaleDateString("ru-RU") + '" style="flex:1"></div>';
-    h += '<div class="row"><label style="margin:0;min-width:78px">Трек</label><select id="ctTTrack" style="flex:1"><option value="new">＋ Новый трек</option></select></div>';
-    h += '<div class="row"><label style="margin:0;min-width:78px">Номер трека</label><input id="ctTCode" placeholder="необязательно" style="flex:1"></div>';
-    h += '<label style="display:flex;gap:7px;align-items:center;font-size:12.5px;margin:6px 0"><input type="checkbox" id="ctTRemove"' + (UI.removeAfter ? " checked" : "") + ' style="width:16px;height:16px;margin:0;accent-color:var(--accent)"> убрать позиции из корзины после переноса</label>';
-    h += '<label style="display:flex;gap:7px;align-items:center;font-size:12.5px;margin:6px 0"><input type="checkbox" id="ctTWrite"' + (UI.writeBox ? " checked" : "") + ' style="width:16px;height:16px;margin:0;accent-color:var(--accent)"> записать в коробку курсы и комиссию из корзины</label>';
-    h += '<div class="ct-total" style="margin:9px 0"><span>Позиций: ' + ok.length + " · вес " + kg.toFixed(2) + " кг · Китай " + fmt(ship) + ' ¥</span><b>' + money(sum) + "</b></div>";
-    h += '<button class="block" data-ct="transfer-do" data-ids="' + ids.join(",") + '">' + ic("check") + " Перенести в коробку</button></div>";
+    h += "<div class='row' id='ctNewBoxRow'><label style='margin:0;min-width:78px'>Название</label><input id='ctTName' placeholder='Заказ " + new Date().toLocaleDateString("ru-RU") + "' style='flex:1'></div>";
+    h += "<div class='row'><label style='margin:0;min-width:78px'>Трек</label><select id='ctTTrack' style='flex:1'><option value='new'>＋ Новый трек</option></select></div>";
+    h += "<div class='row'><label style='margin:0;min-width:78px'>Номер трека</label><input id='ctTCode' placeholder='необязательно' style='flex:1'></div>";
+    h += "<label style='display:flex;gap:7px;align-items:center;font-size:12.5px;margin:6px 0'><input type='checkbox' id='ctTRemove'" + (UI.removeAfter ? " checked" : "") + " style='width:16px;height:16px;margin:0;accent-color:var(--accent)'> убрать позиции из корзины после переноса</label>";
+    h += "<label style='display:flex;gap:7px;align-items:center;font-size:12.5px;margin:6px 0'><input type='checkbox' id='ctTWrite'" + (UI.writeBox ? " checked" : "") + " style='width:16px;height:16px;margin:0;accent-color:var(--accent)'> записать в коробку курсы и комиссию из корзины</label>";
+    h += "<div class='ct-total' style='margin:9px 0'><span>Позиций: " + ok.length + " · вес " + kg.toFixed(2) + " кг · Китай " + fmt(ship) + " ¥</span><b>" + money(sum) + "</b></div>";
+    h += "<button class='block' data-ct='transfer-do' data-ids='" + ids.join(",") + "'>" + ic("check") + " Перенести в коробку</button></div>";
     md.innerHTML = h;
     md.classList.add("on"); document.getElementById("ctScrim").classList.add("on");
     var bs = document.getElementById("ctTBox");
     function sync() {
       document.getElementById("ctNewBoxRow").style.display = bs.value === "new" ? "flex" : "none";
       var box = null; boxes.forEach(function (b) { if (String(b.id) === bs.value) box = b; });
-      var ts = document.getElementById("ctTTrack");
-      var inner = '<option value="new">＋ Новый трек</option>';
-      if (box && box.tracks) box.tracks.forEach(function (t, i) { inner += '<option value="' + t.id + '">' + esc(t.trackCode || "Трек " + (i + 1)) + "</option>"; });
-      ts.innerHTML = inner;
+      var inner = "<option value='new'>＋ Новый трек</option>";
+      if (box && box.tracks) box.tracks.forEach(function (t, i) { inner += opt(t.id, t.trackCode || ("Трек " + (i + 1)), false); });
+      document.getElementById("ctTTrack").innerHTML = inner;
     }
     bs.onchange = sync; sync();
   }
@@ -509,7 +514,7 @@
   function photoSheet() {
     var old = document.getElementById("ctSheet"); if (old) old.remove();
     var sh = document.createElement("div"); sh.id = "ctSheet";
-    sh.innerHTML = '<div class="bk" data-ps="x"></div><div class="pn"><button data-ps="cam">' + ic("cam") + " Сфотографировать</button><button class='btn-secondary' data-ps='gal'>" + ic("img") + " Выбрать из галереи</button><button class='btn-secondary' data-ps='x'>Отмена</button></div>";
+    sh.innerHTML = "<div class='bk' data-ps='x'></div><div class='pn'><button data-ps='cam'>" + ic("cam") + " Сфотографировать</button><button class='btn-secondary' data-ps='gal'>" + ic("img") + " Выбрать из галереи</button><button class='btn-secondary' data-ps='x'>Отмена</button></div>";
     document.body.appendChild(sh);
     sh.addEventListener("click", function (e) {
       var b = e.target.closest("[data-ps]"); if (!b) return;
@@ -548,14 +553,15 @@
       document.querySelectorAll("#modeCart .dropdown.open").forEach(function (d) { d.classList.remove("open"); });
       if (was) return;
       var id = menu.getAttribute("data-menu");
-      dd.innerHTML = '<button class="dd-item" data-open="' + id + '">' + ic("pencil") + " Править</button><button class='dd-item' data-transfer='" + id + "'>" + ic("box") + " В коробку</button><button class='dd-item' data-next='" + id + "'>" + ic("cr") + " Следующий статус</button><button class='dd-item' data-pin='" + id + "'>" + ic("star") + " Закрепить / снять</button><button class='dd-item' data-dup='" + id + "'>" + ic("copy") + " Дублировать</button><div class='dd-sep'></div><button class='dd-item danger' data-del='" + id + "'>" + ic("trash") + " Удалить</button>";
+      dd.innerHTML = "<button class='dd-item' data-open='" + id + "'>" + ic("pencil") + " Править</button><button class='dd-item' data-transfer='" + id + "'>" + ic("box") + " В коробку</button><button class='dd-item' data-next='" + id + "'>" + ic("cr") + " Следующий статус</button><button class='dd-item' data-pin='" + id + "'>" + ic("star") + " Закрепить / снять</button><button class='dd-item' data-dup='" + id + "'>" + ic("copy") + " Дублировать</button><div class='dd-sep'></div><button class='dd-item danger' data-del='" + id + "'>" + ic("trash") + " Удалить</button>";
       dd.classList.add("open");
       return;
     }
     var t = e.target.closest("[data-ct],[data-open],[data-transfer],[data-next],[data-pin],[data-dup],[data-del],[data-sel],[data-grip]");
     if (!t) { document.querySelectorAll("#modeCart .dropdown.open").forEach(function (d) { d.classList.remove("open"); }); return; }
-    if (t.getAttribute("data-sel") !== null && t.getAttribute("data-sel") !== undefined) {
-      var sid = +t.getAttribute("data-sel");
+    var sv = t.getAttribute("data-sel");
+    if (sv !== null && sv !== undefined && t.type === "checkbox") {
+      var sid = +sv;
       if (t.checked) SEL.push(sid); else SEL = SEL.filter(function (x) { return x !== sid; });
       render(); return;
     }
