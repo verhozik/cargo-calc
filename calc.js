@@ -862,3 +862,43 @@ wrap("addItem", function () { setTimeout(fixPhotos, 0); });
 wrap("addTrack", function () { setTimeout(fixPhotos, 0); });
 wrap("openBox", function () { setTimeout(fixPhotos, 0); });
 setTimeout(fixPhotos, 60);
+/* ===== фиксация курса убрана: её роль выполняет «Свой курс ¥» ===== */
+(function () {
+  function migrateLocks() {
+    var boxes = load(K.boxes, []);
+    if (!Array.isArray(boxes)) return;
+    var extStore = load("cargo_ext_v1", {}) || {};
+    var changed = false;
+    boxes.forEach(function (b) {
+      var e = extStore[b.id] || {};
+      var locked = e.locked || {};
+      if (!Object.keys(locked).length) return;
+      (b.tracks || []).forEach(function (t) {
+        (t.items || []).forEach(function (it) {
+          if (!locked[it.name] && !locked[it.id]) return;
+          var cny = parseFloat(it.priceCNY) || 0;
+          var rub = parseFloat(it.priceRUB) || 0;
+          if (!it.customRate && cny > 0 && rub > 0) {
+            it.customRate = String(Math.round(rub / cny * 10000) / 10000);
+            changed = true;
+          }
+        });
+      });
+      delete e.locked;
+      extStore[b.id] = e;
+    });
+    save("cargo_ext_v1", extStore);
+    if (changed) save(K.boxes, boxes);
+  }
+  if (!localStorage.getItem("cargo_lock_migrated")) {
+    migrateLocks();
+    localStorage.setItem("cargo_lock_migrated", "1");
+    if (typeof currentBoxId !== "undefined" && currentBoxId && typeof scheduleRecalc === "function") scheduleRecalc();
+  }
+  wrap("itemMenu", function (btn) {
+    var dd = btn.parentElement.querySelector(".dropdown");
+    if (!dd) return;
+    var b = dd.querySelector('[data-ex="lock"]');
+    if (b) b.remove();
+  });
+})();
