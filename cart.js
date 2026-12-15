@@ -634,7 +634,7 @@
     persist(); DRAG = null; render(); say("Порядок корзины сохранён");
   });
   window.addEventListener("pointercancel", function () { if (DRAG) { DRAG.el.classList.remove("drag-slot"); if (DRAG.line) DRAG.line.remove(); if (DRAG.ghost) DRAG.ghost.remove(); DRAG = null; } });
-
+  window.CartAPI = { get: function () { return ITEMS; }, set: function (a) { ITEMS = a; persist(); render(); }, calc: calcItem, money: money, fmt: fmt, esc: esc, mp: mp, statName: statName, ui: UI };
   function boot() { mount(); tabCount(); var m = document.getElementById("modeCart"); if (m && m.classList.contains("active")) render(); }
   if (document.readyState !== "loading") boot(); else document.addEventListener("DOMContentLoaded", boot);
 })();
