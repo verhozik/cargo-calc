@@ -631,7 +631,6 @@ wrap("addItem", function(){ setTimeout(fixPhotos, 10); });
 wrap("addTrack", function(){ setTimeout(fixPhotos, 10); });
 wrap("openBox", function(){ setTimeout(fixPhotos, 30); });
 
-/* ===== перетаскивание треков пальцем или мышью + кнопки выше/ниже ===== */
 /* ===== история: защита от битого формата ===== */
 function histArr(){
   var h = load(K.history, null);
@@ -668,7 +667,7 @@ function deleteHistory(id){
   renderHistory();
 }
 
-/* ===== перетаскивание треков: призрак в руке + слот на месте ===== */
+/* ===== перетаскивание треков: плашка в руке + линия-индикатор ===== */
 function moveTrackCard(card, dir){
   var list = card.parentElement;
   var sib = dir < 0 ? card.previousElementSibling : card.nextElementSibling;
@@ -685,50 +684,53 @@ function syncTrackOrder(){
   toast("Порядок треков сохранён");
 }
 (function () {
-  var dragEl = null, ghost = null, offX = 0, offY = 0;
+  var dragEl = null, ghost = null, line = null, offX = 24, offY = 24;
   function place(e){ if (!ghost) return; ghost.style.left = (e.clientX - offX) + "px"; ghost.style.top = (e.clientY - offY) + "px"; }
   function start(e, card){
     dragEl = card;
-    var r = card.getBoundingClientRect();
-    offX = e.clientX - r.left; offY = e.clientY - r.top;
-    ghost = card.cloneNode(true);
-    ghost.className = "track-card drag-ghost";
-    ghost.style.width = r.width + "px";
+    var codeEl = card.querySelector(".trackCode");
+    var code = codeEl && codeEl.value ? codeEl.value : (card.querySelector(".track-title-text") || {}).textContent || "Трек";
+    ghost = document.createElement("div");
+    ghost.className = "drag-ghost";
+    ghost.innerHTML = ic("grip") + "<span>" + String(code).trim() + "</span>";
     document.body.appendChild(ghost);
     place(e);
+    line = document.createElement("div"); line.className = "drop-line";
     card.classList.add("drag-slot");
-    e.preventDefault();
   }
   function end(){
     if (!dragEl) return;
     dragEl.classList.remove("drag-slot");
+    if (line && line.parentNode) line.parentNode.insertBefore(dragEl, line);
+    if (line){ line.remove(); line = null; }
     if (ghost){ ghost.remove(); ghost = null; }
     var el = dragEl; dragEl = null;
     syncTrackOrder();
     el.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   document.addEventListener("pointerdown", function (e) {
-    var onHandle = e.target.closest(".drag-handle");
-    var onTouchHead = e.pointerType === "touch"
-      && e.target.closest(".track-head")
-      && !e.target.closest("button,input,select,textarea,a,label,.dd-wrap");
-    if (!onHandle && !onTouchHead) return;
-    var card = e.target.closest(".track-card"); if (!card) return;
+    if (e.button) return;
+    var zone = e.target.closest(".drag-handle, .track-title");
+    if (!zone) return;
+    if (e.target.closest("button, input, select, textarea, a, .dd-wrap")) return;
+    var card = zone.closest(".track-card"); if (!card) return;
     start(e, card);
-  }, { passive: false });
+  });
   window.addEventListener("pointermove", function (e) {
     if (!dragEl) return;
-    e.preventDefault();
     place(e);
     var under = document.elementFromPoint(e.clientX, e.clientY);
     var over = under && under.closest ? under.closest(".track-card") : null;
     if (over === dragEl) over = null;
+    var listEl = document.getElementById("tracksList");
     if (over) {
       var r = over.getBoundingClientRect();
       var before = e.clientY < r.top + r.height / 2;
-      over.parentElement.insertBefore(dragEl, before ? over : over.nextSibling);
+      over.parentElement.insertBefore(line, before ? over : over.nextSibling);
+    } else if (listEl && line && !listEl.contains(line)) {
+      listEl.appendChild(line);
     }
-  }, { passive: false });
+  });
   window.addEventListener("pointerup", end);
   window.addEventListener("pointercancel", end);
 })();
@@ -755,7 +757,7 @@ function decorateTracks(){
 wrap("addTrack", function () { setTimeout(decorateTracks, 20); });
 wrap("openBox", function () { setTimeout(decorateTracks, 40); });
 
-/* ===== индикатор «Сохранено ✓» ===== */
+/* ===== индикатор «Сохранено ✓» всегда вверху справа ===== */
 function flashSaved(){
   var c = document.getElementById("saveChip");
   if (!c) {
@@ -769,25 +771,43 @@ function flashSaved(){
 }
 wrap("saveCurrentBox", function () { flashSaved(); });
 
-/* ===== одна кнопка фото: камера ИЛИ галерея ===== */
-var IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-wrap("addItem", function () {
-  setTimeout(function () {
-    document.querySelectorAll(".photos-gallery").forEach(function (g) {
-      var cam = g.querySelector(".add-camera-btn"), camIn = g.querySelector(".cam-input");
-      if (cam) cam.remove();
-      if (camIn) camIn.remove();
-      var gal = g.querySelector(".add-photo-btn"), galIn = g.querySelector(".photo-input");
-      if (gal && !gal.dataset.fixed) {
-        gal.dataset.fixed = "1";
-        gal.title = "Фото: снять камерой или выбрать из галереи";
-        gal.innerHTML = ic("cam");
-      }
-      if (galIn) {
-        galIn.removeAttribute("capture");
-        galIn.setAttribute("accept", "image/*");
-        if (IS_IOS) galIn.removeAttribute("multiple"); else galIn.setAttribute("multiple", "");
-      }
-    });
-  }, 10);
-});
+/* ===== одна кнопка фото + шторка выбора «камера / галерея» ===== */
+function closePhotoSheet(){ var s = document.getElementById("photoSheet"); if (s) s.remove(); }
+function photoSheet(gallery){
+  closePhotoSheet();
+  var sh = document.createElement("div"); sh.id = "photoSheet";
+  sh.innerHTML = '<div class="ps-back" data-ps="cancel"></div><div class="ps-panel">'
+    + '<button class="ps-btn" data-ps="cam">' + ic("cam") + ' Сфотографировать</button>'
+    + '<button class="ps-btn" data-ps="gal">' + ic("img") + ' Выбрать из галереи</button>'
+    + '<button class="ps-btn ps-cancel" data-ps="cancel">Отмена</button></div>';
+  document.body.appendChild(sh);
+  requestAnimationFrame(function () { sh.classList.add("on"); });
+  sh.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ps]"); if (!b) return;
+    var v = b.dataset.ps;
+    closePhotoSheet();
+    if (v === "cancel") return;
+    var inp = gallery.querySelector(v === "cam" ? ".cam-input" : ".photo-input");
+    if (inp) inp.click();
+  });
+}
+function fixPhotos(){
+  document.querySelectorAll(".photos-gallery").forEach(function (g) {
+    if (g.dataset.fixed2) return;
+    g.dataset.fixed2 = "1";
+    var cam = g.querySelector(".add-camera-btn"); if (cam) cam.remove();
+    var gal = g.querySelector(".add-photo-btn");
+    if (gal) {
+      gal.title = "Фото: камера или галерея";
+      gal.innerHTML = ic("cam");
+      gal.onclick = function (e) { e.stopPropagation(); photoSheet(g); };
+    }
+    var camIn = g.querySelector(".cam-input");
+    if (camIn) { camIn.setAttribute("capture", "environment"); camIn.removeAttribute("multiple"); camIn.setAttribute("accept", "image/*"); }
+    var galIn = g.querySelector(".photo-input");
+    if (galIn) { galIn.removeAttribute("capture"); galIn.setAttribute("accept", "image/*"); galIn.setAttribute("multiple", ""); }
+  });
+}
+wrap("addItem", function () { setTimeout(fixPhotos, 10); });
+wrap("addTrack", function () { setTimeout(fixPhotos, 20); });
+wrap("openBox", function () { setTimeout(fixPhotos, 40); });
