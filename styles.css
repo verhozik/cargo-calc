@@ -355,3 +355,19 @@ body.compact .btn-tiny{padding:3px 7px;font-size:10.5px}
 #modeBoxEdit .wsub .row{margin-left:auto}
 .item-top .dd-wrap{margin-left:auto}
 .item-top .defect-badge{margin-left:0}
+
+/* перетаскивание треков */
+.drag-handle{cursor:grab;touch-action:none;padding:3px 5px;color:var(--text3);border-radius:3px;flex:none}
+.drag-handle:active{cursor:grabbing;color:var(--accent)}
+.drag-handle:hover{background:var(--item-bg);color:var(--accent)}
+.track-card.dragging{opacity:.35;pointer-events:none;border-style:dashed}
+.mv-up,.mv-dn{width:26px;height:26px;padding:0;border-radius:3px}
+/* индикатор сохранения */
+#saveChip{position:fixed;top:10px;right:12px;z-index:120;display:flex;align-items:center;gap:6px;
+  padding:6px 11px;border-radius:3px;background:var(--accent);color:#fff;font:600 11.5px/1 inherit;
+  box-shadow:0 4px 14px rgba(30,28,20,.28);opacity:0;transform:translateY(-8px);
+  transition:opacity .25s,transform .25s;pointer-events:none}
+body.dark #saveChip{color:#14180F}
+#saveChip.on{opacity:1;transform:none}
+#saveChip .ic{width:13px;height:13px}
+@media(max-width:760px){#saveChip{top:auto;bottom:64px;right:8px}}
