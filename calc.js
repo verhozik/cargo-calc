@@ -632,6 +632,43 @@ wrap("addTrack", function(){ setTimeout(fixPhotos, 10); });
 wrap("openBox", function(){ setTimeout(fixPhotos, 30); });
 
 /* ===== перетаскивание треков пальцем или мышью + кнопки выше/ниже ===== */
+/* ===== история: защита от битого формата ===== */
+function histArr(){
+  var h = load(K.history, null);
+  if (Array.isArray(h)) return h;
+  if (h && typeof h === "object") save("cargo_history_broken", h);
+  save(K.history, []);
+  return [];
+}
+function saveToHistory(){
+  var d = window._lastCalcData; if (!d) return;
+  var name = prompt("Название:", d.boxName); if (!name) return;
+  var h = histArr();
+  h.unshift({ id: Date.now(), name: name, date: new Date().toISOString(), data: d });
+  save(K.history, h);
+  toast("Сохранено в историю");
+}
+function renderHistory(){
+  var h = histArr(), list = document.getElementById("historyList"); if (!list) return;
+  if (!h.length){ list.innerHTML = "<div class='empty-state'>" + ic("clock").replace('class="ic"', 'class="ic big"') + "<p>История пуста</p></div>"; return; }
+  list.innerHTML = h.map(function (x){ return "<div class='card' style='cursor:pointer' onclick='viewHistory(" + x.id + ")'><div style='display:flex;justify-content:space-between'><div><div style='font-weight:600'>" + x.name + "</div><div style='font-size:11px;color:var(--text3)'>" + new Date(x.date).toLocaleDateString("ru-RU") + "</div></div><div style='font-size:14px;font-weight:700;color:var(--accent)'>" + formatNum(x.data.totals.rub) + " ₽</div></div><button class='btn-tiny btn-danger' onclick='event.stopPropagation();deleteHistory(" + x.id + ")' style='margin-top:5px'>" + ic("trash") + "</button></div>"; }).join("");
+}
+function viewHistory(id){
+  var x = histArr().find(function (y){ return y.id === id; }); if (!x) return;
+  window._lastCalcData = x.data;
+  document.getElementById("historyViewContent").innerHTML =
+    "<div class='modal-head'><h2>" + ic("clock") + " " + x.name + "</h2><button class='modal-close' onclick='closeHistoryView()'>" + ic("x") + "</button></div>"
+    + renderSummaryHTML(x.data, true);
+  document.getElementById("historyViewModal").classList.add("active");
+}
+function deleteHistory(id){
+  if (!confirm("Удалить запись?")) return;
+  preSnap();
+  save(K.history, histArr().filter(function (x){ return x.id !== id; }));
+  renderHistory();
+}
+
+/* ===== перетаскивание треков: призрак в руке + слот на месте ===== */
 function moveTrackCard(card, dir){
   var list = card.parentElement;
   var sib = dir < 0 ? card.previousElementSibling : card.nextElementSibling;
@@ -642,69 +679,83 @@ function moveTrackCard(card, dir){
 function syncTrackOrder(){
   var box = getCurrentBox(); if (!box) return;
   var order = [];
-  document.querySelectorAll("#tracksList .track-card").forEach(function (c) { order.push(c.dataset.trackId); });
-  box.tracks.sort(function (a, b) { return order.indexOf(String(a.id)) - order.indexOf(String(b.id)); });
+  document.querySelectorAll("#tracksList .track-card").forEach(function (c){ order.push(String(c.dataset.trackId)); });
+  box.tracks.sort(function (a, b){ return order.indexOf(String(a.id)) - order.indexOf(String(b.id)); });
   saveCurrentBox(); scheduleRecalc();
-  toast("Порядок треков изменён и сохранён");
+  toast("Порядок треков сохранён");
 }
 (function () {
-  var dragEl = null;
-  document.addEventListener("pointerdown", function (e) {
-    var h = e.target.closest(".drag-handle");
-    if (!h) return;
-    dragEl = h.closest(".track-card");
-    if (!dragEl) return;
+  var dragEl = null, ghost = null, offX = 0, offY = 0;
+  function place(e){ if (!ghost) return; ghost.style.left = (e.clientX - offX) + "px"; ghost.style.top = (e.clientY - offY) + "px"; }
+  function start(e, card){
+    dragEl = card;
+    var r = card.getBoundingClientRect();
+    offX = e.clientX - r.left; offY = e.clientY - r.top;
+    ghost = card.cloneNode(true);
+    ghost.className = "track-card drag-ghost";
+    ghost.style.width = r.width + "px";
+    document.body.appendChild(ghost);
+    place(e);
+    card.classList.add("drag-slot");
     e.preventDefault();
-    dragEl.classList.add("dragging");
+  }
+  function end(){
+    if (!dragEl) return;
+    dragEl.classList.remove("drag-slot");
+    if (ghost){ ghost.remove(); ghost = null; }
+    var el = dragEl; dragEl = null;
+    syncTrackOrder();
+    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  document.addEventListener("pointerdown", function (e) {
+    var onHandle = e.target.closest(".drag-handle");
+    var onTouchHead = e.pointerType === "touch"
+      && e.target.closest(".track-head")
+      && !e.target.closest("button,input,select,textarea,a,label,.dd-wrap");
+    if (!onHandle && !onTouchHead) return;
+    var card = e.target.closest(".track-card"); if (!card) return;
+    start(e, card);
   }, { passive: false });
   window.addEventListener("pointermove", function (e) {
     if (!dragEl) return;
     e.preventDefault();
+    place(e);
     var under = document.elementFromPoint(e.clientX, e.clientY);
     var over = under && under.closest ? under.closest(".track-card") : null;
-    if (!over || over === dragEl) return;
-    var r = over.getBoundingClientRect();
-    var before = e.clientY < r.top + r.height / 2;
-    over.parentElement.insertBefore(dragEl, before ? over : over.nextSibling);
+    if (over === dragEl) over = null;
+    if (over) {
+      var r = over.getBoundingClientRect();
+      var before = e.clientY < r.top + r.height / 2;
+      over.parentElement.insertBefore(dragEl, before ? over : over.nextSibling);
+    }
   }, { passive: false });
-  window.addEventListener("pointerup", function () {
-    if (!dragEl) return;
-    dragEl.classList.remove("dragging");
-    dragEl = null;
-    syncTrackOrder();
-  });
-  window.addEventListener("pointercancel", function () {
-    if (dragEl) { dragEl.classList.remove("dragging"); dragEl = null; }
-  });
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", end);
 })();
-/* ручка и стрелки в каждом треке */
-wrap("addTrack", function () {
-  setTimeout(function () {
-    document.querySelectorAll(".track-card").forEach(function (card) {
-      var hd = card.querySelector(".track-head");
-      if (hd && !hd.querySelector(".drag-handle")) {
-        var h = document.createElement("span");
-        h.className = "drag-handle"; h.title = "Зажми и перетащи";
-        h.innerHTML = ic("grip");
-        hd.insertBefore(h, hd.firstChild);
-      }
-      var acts = card.querySelector(".track-head-actions");
-      if (acts && !acts.querySelector(".mv-up")) {
-        var up = document.createElement("button");
-        up.className = "ghost xs mv-up"; up.title = "Выше"; up.innerHTML = ic("cu");
-        up.onclick = function () { moveTrackCard(card, -1); };
-        var dn = document.createElement("button");
-        dn.className = "ghost xs mv-dn"; dn.title = "Ниже"; dn.innerHTML = ic("cd");
-        dn.onclick = function () { moveTrackCard(card, 1); };
-        acts.insertBefore(up, acts.firstChild);
-        acts.insertBefore(dn, up.nextSibling);
-      }
-    });
-  }, 20);
-});
-wrap("openBox", function () { setTimeout(function () { document.querySelectorAll(".track-card").forEach(function (c) { c.classList.remove("dragging"); }); }, 40); });
+function decorateTracks(){
+  document.querySelectorAll(".track-card").forEach(function (card) {
+    var hd = card.querySelector(".track-head");
+    if (hd && !hd.querySelector(".drag-handle")) {
+      var h = document.createElement("span");
+      h.className = "drag-handle"; h.title = "Зажми и перетащи";
+      h.innerHTML = ic("grip");
+      hd.insertBefore(h, hd.firstChild);
+    }
+    var acts = card.querySelector(".track-head-actions");
+    if (acts && !acts.querySelector(".mv-pair")) {
+      var pair = document.createElement("span");
+      pair.className = "mv-pair";
+      pair.innerHTML = '<button class="mv-up" title="Выше">' + ic("cu") + '</button><button class="mv-dn" title="Ниже">' + ic("cd") + '</button>';
+      pair.querySelector(".mv-up").onclick = function () { moveTrackCard(card, -1); };
+      pair.querySelector(".mv-dn").onclick = function () { moveTrackCard(card, 1); };
+      acts.insertBefore(pair, acts.firstChild);
+    }
+  });
+}
+wrap("addTrack", function () { setTimeout(decorateTracks, 20); });
+wrap("openBox", function () { setTimeout(decorateTracks, 40); });
 
-/* ===== индикатор «Сохранено ✓» в правом верхнем углу ===== */
+/* ===== индикатор «Сохранено ✓» ===== */
 function flashSaved(){
   var c = document.getElementById("saveChip");
   if (!c) {
@@ -718,7 +769,8 @@ function flashSaved(){
 }
 wrap("saveCurrentBox", function () { flashSaved(); });
 
-/* ===== одна кнопка фото: камера ИЛИ галерея на выбор системы ===== */
+/* ===== одна кнопка фото: камера ИЛИ галерея ===== */
+var IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 wrap("addItem", function () {
   setTimeout(function () {
     document.querySelectorAll(".photos-gallery").forEach(function (g) {
@@ -728,14 +780,13 @@ wrap("addItem", function () {
       var gal = g.querySelector(".add-photo-btn"), galIn = g.querySelector(".photo-input");
       if (gal && !gal.dataset.fixed) {
         gal.dataset.fixed = "1";
-        gal.className = "add-photo-btn";
         gal.title = "Фото: снять камерой или выбрать из галереи";
         gal.innerHTML = ic("cam");
       }
       if (galIn) {
         galIn.removeAttribute("capture");
         galIn.setAttribute("accept", "image/*");
-        galIn.setAttribute("multiple", "");
+        if (IS_IOS) galIn.removeAttribute("multiple"); else galIn.setAttribute("multiple", "");
       }
     });
   }, 10);
