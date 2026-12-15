@@ -771,15 +771,49 @@ function flashSaved(){
 }
 wrap("saveCurrentBox", function () { flashSaved(); });
 
-/* ===== одна кнопка фото + шторка выбора «камера / галерея» ===== */
+/* ===== фото: одна кнопка + шторка «камера / галерея», одинаково на всех устройствах ===== */
 function closePhotoSheet(){ var s = document.getElementById("photoSheet"); if (s) s.remove(); }
-function photoSheet(gallery){
+function photoInput(capture, multiple){
+  var i = document.createElement("input");
+  i.type = "file"; i.accept = "image/*";
+  if (capture) i.setAttribute("capture", "environment");
+  if (multiple) i.multiple = true;
+  i.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
+  document.body.appendChild(i);
+  return i;
+}
+function addPhotosToGallery(g, files){
+  var list = Array.prototype.slice.call(files || []);
+  if (!list.length) return;
+  var anchor = g.querySelector("[data-photo-add]");
+  var left = list.length;
+  list.forEach(function (f) {
+    var done = function (src) {
+      var holder = document.createElement("div");
+      holder.innerHTML = (typeof photoThumbHTML === "function")
+        ? photoThumbHTML(src)
+        : '<div class="photo-thumb"><img src="' + src + '"><div class="del-photo" onclick="removePhoto(this)">' + ic("x") + '</div></div>';
+      var th = holder.firstElementChild;
+      if (anchor) g.insertBefore(th, anchor); else g.appendChild(th);
+      if (--left === 0) {
+        if (typeof saveCurrentBox === "function") saveCurrentBox();
+        if (typeof scheduleRecalc === "function") scheduleRecalc();
+        toast("Фото добавлено: " + list.length);
+      }
+    };
+    if (typeof compressImage === "function") compressImage(f, done);
+    else { var r = new FileReader(); r.onload = function (e) { done(e.target.result); }; r.readAsDataURL(f); }
+  });
+}
+function openPhotoSheet(g){
   closePhotoSheet();
   var sh = document.createElement("div"); sh.id = "photoSheet";
-  sh.innerHTML = '<div class="ps-back" data-ps="cancel"></div><div class="ps-panel">'
-    + '<button class="ps-btn" data-ps="cam">' + ic("cam") + ' Сфотографировать</button>'
-    + '<button class="ps-btn" data-ps="gal">' + ic("img") + ' Выбрать из галереи</button>'
-    + '<button class="ps-btn ps-cancel" data-ps="cancel">Отмена</button></div>';
+  sh.innerHTML = '<div class="ps-back" data-ps="cancel"></div>'
+    + '<div class="ps-panel" role="dialog" aria-label="Источник фото">'
+    + '<div class="ps-title">' + ic("cam") + ' Добавить фото товара</div>'
+    + '<button type="button" class="ps-btn ps-cam" data-ps="cam">' + ic("cam") + '<span>Сфотографировать</span></button>'
+    + '<button type="button" class="ps-btn" data-ps="gal">' + ic("img") + '<span>Выбрать из галереи</span></button>'
+    + '<button type="button" class="ps-btn ps-cancel" data-ps="cancel">Отмена</button></div>';
   document.body.appendChild(sh);
   requestAnimationFrame(function () { sh.classList.add("on"); });
   sh.addEventListener("click", function (e) {
@@ -787,27 +821,44 @@ function photoSheet(gallery){
     var v = b.dataset.ps;
     closePhotoSheet();
     if (v === "cancel") return;
-    var inp = gallery.querySelector(v === "cam" ? ".cam-input" : ".photo-input");
-    if (inp) inp.click();
+    var inp = photoInput(v === "cam", v === "gal");
+    inp.addEventListener("change", function () {
+      addPhotosToGallery(g, inp.files);
+      setTimeout(function () { inp.remove(); }, 0);
+    });
+    inp.click();
   });
 }
-function fixPhotos(){
-  document.querySelectorAll(".photos-gallery").forEach(function (g) {
-    if (g.dataset.fixed2) return;
-    g.dataset.fixed2 = "1";
-    var cam = g.querySelector(".add-camera-btn"); if (cam) cam.remove();
-    var gal = g.querySelector(".add-photo-btn");
-    if (gal) {
-      gal.title = "Фото: камера или галерея";
-      gal.innerHTML = ic("cam");
-      gal.onclick = function (e) { e.stopPropagation(); photoSheet(g); };
-    }
-    var camIn = g.querySelector(".cam-input");
-    if (camIn) { camIn.setAttribute("capture", "environment"); camIn.removeAttribute("multiple"); camIn.setAttribute("accept", "image/*"); }
-    var galIn = g.querySelector(".photo-input");
-    if (galIn) { galIn.removeAttribute("capture"); galIn.setAttribute("accept", "image/*"); galIn.setAttribute("multiple", ""); }
-  });
+function ensurePhotoBtn(g){
+  var cam = g.querySelector(".add-camera-btn"); if (cam) cam.remove();
+  var camIn = g.querySelector(".cam-input"); if (camIn) camIn.remove();
+  var galIn = g.querySelector(".photo-input"); if (galIn) galIn.remove();
+  var btn = g.querySelector("[data-photo-add]") || g.querySelector(".add-photo-btn");
+  if (!btn) { btn = document.createElement("div"); g.appendChild(btn); }
+  btn.className = "add-photo-btn";
+  btn.setAttribute("data-photo-add", "1");
+  btn.setAttribute("role", "button");
+  btn.setAttribute("tabindex", "0");
+  btn.removeAttribute("onclick");
+  btn.onclick = null;
+  btn.title = "Добавить фото: камера или галерея";
+  btn.innerHTML = ic("cam");
 }
-wrap("addItem", function () { setTimeout(fixPhotos, 10); });
-wrap("addTrack", function () { setTimeout(fixPhotos, 20); });
-wrap("openBox", function () { setTimeout(fixPhotos, 40); });
+function fixPhotos(){ document.querySelectorAll(".photos-gallery").forEach(ensurePhotoBtn); }
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-photo-add]");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var g = b.closest(".photos-gallery"); if (g) openPhotoSheet(g);
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") { closePhotoSheet(); return; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("[data-photo-add]")) {
+    e.preventDefault();
+    var g = e.target.closest(".photos-gallery"); if (g) openPhotoSheet(g);
+  }
+});
+wrap("addItem", function () { setTimeout(fixPhotos, 0); });
+wrap("addTrack", function () { setTimeout(fixPhotos, 0); });
+wrap("openBox", function () { setTimeout(fixPhotos, 0); });
+setTimeout(fixPhotos, 60);
