@@ -350,3 +350,8 @@ body.compact .add-photo-btn,body.compact .add-camera-btn{width:48px;height:48px}
 body.compact .field-hint{font-size:9.5px}
 body.compact .dot-btn{width:28px;height:26px;font-size:14px}
 body.compact .btn-tiny{padding:3px 7px;font-size:10.5px}
+/* меню коробки — в правый край строки; точка товара — всегда справа */
+#modeBoxEdit .wsub > .ddw{order:10;margin-left:6px}
+#modeBoxEdit .wsub .row{margin-left:auto}
+.item-top .dd-wrap{margin-left:auto}
+.item-top .defect-badge{margin-left:0}
