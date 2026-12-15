@@ -395,3 +395,43 @@ body.dark #saveChip{color:#14180F}
 #saveChip.on{opacity:1;transform:none}
 #saveChip .ic{width:13px;height:13px}
 @media(max-width:760px){#saveChip{top:auto;bottom:64px;right:8px}}
+/* плашка трека в руке и линия-индикатор места */
+.drag-ghost{position:fixed;z-index:300;pointer-events:none;display:flex;align-items:center;gap:8px;
+  padding:9px 13px;border-radius:3px;background:var(--accent);color:#fff;font:700 12.5px/1 inherit;
+  box-shadow:0 14px 34px rgba(20,18,12,.4);max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dark .drag-ghost{color:#14180F}
+.drag-ghost .ic{width:14px;height:14px}
+.drop-line{height:3px;border-radius:2px;background:var(--accent);margin:3px 0;box-shadow:0 0 0 2px var(--accent-soft)}
+.track-card.drag-slot{opacity:.35;border-style:dashed}
+/* зона захвата: шесть точек и строка названия, без прокрутки страницы */
+.drag-handle{cursor:grab;touch-action:none;padding:4px 6px;margin-right:2px;color:var(--text3);border-radius:3px;flex:none}
+.drag-handle:hover{background:var(--item-bg);color:var(--accent)}
+.drag-handle:active{cursor:grabbing;color:var(--accent)}
+.track-title{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.track-title:active{cursor:grabbing}
+/* минималистичные стрелки порядка */
+.mv-pair{display:inline-flex;align-items:center}
+.mv-up,.mv-dn{width:20px;height:24px;padding:0;margin:0;border:none;background:none;box-shadow:none;
+  color:var(--text3);border-radius:3px;display:inline-flex;align-items:center;justify-content:center}
+.mv-up:hover,.mv-dn:hover{color:var(--accent);background:var(--item-bg)}
+.mv-up .ic,.mv-dn .ic{width:13px;height:13px}
+@media(max-width:760px){.mv-pair{display:none}}
+/* чип сохранения: всегда вверху справа, клавиатура не прячет */
+#saveChip{position:fixed;top:10px;right:12px;bottom:auto;z-index:120;display:flex;align-items:center;gap:6px;
+  padding:6px 11px;border-radius:3px;background:var(--accent);color:#fff;font:600 11.5px/1 inherit;
+  box-shadow:0 4px 14px rgba(30,28,20,.28);opacity:0;transform:translateY(-8px);
+  transition:opacity .25s,transform .25s;pointer-events:none}
+body.dark #saveChip{color:#14180F}
+#saveChip.on{opacity:1;transform:none}
+#saveChip .ic{width:13px;height:13px}
+/* шторка выбора источника фото */
+#photoSheet{position:fixed;inset:0;z-index:260;display:flex;align-items:flex-end;justify-content:center}
+#photoSheet .ps-back{position:absolute;inset:0;background:rgba(28,26,20,.5)}
+#photoSheet .ps-panel{position:relative;width:min(420px,100%);background:var(--card);border:1px solid var(--border);
+  border-bottom:none;border-radius:3px 3px 0 0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+  display:grid;gap:6px;transform:translateY(14px);opacity:0;transition:.2s}
+#photoSheet.on .ps-panel{transform:none;opacity:1}
+.ps-btn{width:100%;margin:0;padding:13px;border:1px solid var(--border);border-radius:3px;background:var(--item-bg);
+  color:var(--text);font:600 14px/1 inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.ps-btn:active{background:var(--card)}
+.ps-cancel{background:none;border:none;color:var(--text3);font-weight:500}
