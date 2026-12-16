@@ -902,3 +902,497 @@ setTimeout(fixPhotos, 60);
     if (b) b.remove();
   });
 })();
+/* ===== UX-слой: меню у строки коробки, плитки полей, подсказки ⓘ,
+   единое сворачивание трека, логотипы карго ===== */
+(function () {
+  "use strict";
+  var TKEY = "cargo_tiles_v1", OKEY = "cargo_track_open_v1";
+  var PC = window.matchMedia("(min-width:1024px)");
+  var EDIT = false, DRAG = null, TIP = null, raf = 0, obs = null, PENDING_LOGO = null;
+
+  function cfg() { var c = load(TKEY, null); if (!c || typeof c !== "object") c = {}; if (!Array.isArray(c.order)) c.order = []; if (!Array.isArray(c.hidden)) c.hidden = []; if (!Array.isArray(c.wide)) c.wide = []; return c; }
+  function setCfg(c) { save(TKEY, c); }
+  function opens() { var o = load(OKEY, null); return o && typeof o === "object" ? o : {}; }
+  function setOpens(o) { save(OKEY, o); }
+  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function money(n) { return (Math.round(num(n) * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  /* ---------- 1. меню строго справа от строки коробки ---------- */
+  function nameBar() {
+    var edit = document.getElementById("modeBoxEdit"); if (!edit) return;
+    var name = document.getElementById("boxName"); if (!name) return;
+    var bar = document.getElementById("upNameRow");
+    if (!bar) {
+      bar = document.createElement("div"); bar.id = "upNameRow";
+      var host = document.getElementById("boxInfoWrap");
+      if (host && host.parentNode) host.parentNode.insertBefore(bar, host); else edit.insertBefore(bar, edit.firstChild);
+      bar.appendChild(name);
+    }
+    if (bar.className !== "ux-namebar") bar.className = "ux-namebar";
+    var menu = null;
+    Array.prototype.forEach.call(edit.querySelectorAll(".dd-wrap"), function (d) {
+      var b = d.querySelector("button");
+      if (b && /boxMenu/.test(b.getAttribute("onclick") || "")) menu = d;
+    });
+    if (menu && menu.parentElement !== bar) {
+      var old = menu.parentElement;
+      bar.appendChild(menu);
+      var dd = menu.querySelector(".dropdown"); if (dd) dd.classList.remove("left");
+      if (old && old !== bar && old.children.length === 0 && !old.textContent.trim()) old.remove();
+    }
+    var box = getCurrentBox();
+    var comp = box && box.cargoId ? (load("cargo_companies", []) || []).find(function (c) { return c && c.id === box.cargoId; }) : null;
+    var img = bar.querySelector(".ux-logo");
+    if (comp && comp.logo) {
+      if (!img) { img = document.createElement("img"); img.className = "ux-logo"; img.alt = ""; bar.insertBefore(img, bar.firstChild); }
+      if (img.getAttribute("src") !== comp.logo) img.setAttribute("src", comp.logo);
+      img.title = comp.name || "Карго";
+    } else if (img) img.remove();
+  }
+
+  /* ---------- 2. плитки полей коробки ---------- */
+  var FIELDS = [
+    ["boxRateCNY", "Курс ¥"], ["boxRateUSDT", "Курс ₮"], ["boxRateUSD", "Курс $"],
+    ["boxCellCode", "Ячейка"], ["boxTariff", "Тариф карго"], ["boxStatus", "Статус"],
+    ["boxDate", "Отправка"], ["boxArrival", "Прибытие"],
+    ["boxTotalWeight", "Вес коробки, кг"], ["boxTracksCount", "Мест ожидается"],
+    ["boxCargoTotal", "Карго, всего"], ["boxCargoDel", "Карго: доставка"],
+    ["boxCargoPack", "Карго: упаковка"], ["boxCargoIns", "Карго: страховка"],
+    ["boxCargoTrans", "Карго: перевалка"], ["boxCargoOther", "Карго: другое"],
+    ["boxDeliveryTK", "Доставка ТК"], ["boxDeliveryExtra", "Прочее"],
+    ["boxCommission", "Комиссия, %"], ["boxDensityThreshold", "Порог плотности"],
+    ["boxTariffM3", "Тариф за м³"]
+  ];
+  function containerOf(el) {
+    var row = el.closest(".box-delivery-row"); if (row) return row;
+    var par = el.parentElement;
+    if (par && par.tagName === "DIV" && par.querySelector("label") && par.querySelectorAll("input,select,textarea").length <= 2) return par;
+    return el;
+  }
+  function makeTile(key, title, node, wide) {
+    var t = document.createElement("div");
+    t.className = "uxt" + (wide ? " w2" : ""); t.setAttribute("data-k", key);
+    t.innerHTML = "<div class='uxt-h'><span class='uxt-l'>" + esc(title) + "</span><span class='uxt-t'>"
+      + "<button type='button' data-tw='" + key + "' title='Ширина плитки'>" + ic("move") + "</button>"
+      + "<button type='button' data-th='" + key + "' title='Скрыть плитку'>" + ic("eye") + "</button></span></div><div class='uxt-b'></div>";
+    t.querySelector(".uxt-b").appendChild(node);
+    return t;
+  }
+  function buildTiles() {
+    var host = document.getElementById("boxInfoWrap"); if (!host) return;
+    if (document.getElementById("boxTiles")) { applyTiles(); return; }
+    var grid = document.createElement("div"); grid.id = "boxTiles";
+    host.insertBefore(grid, host.firstChild);
+    FIELDS.forEach(function (f) {
+      var el = document.getElementById(f[0]);
+      if (!el || !host.contains(el) || el.closest("#boxTiles")) return;
+      grid.appendChild(makeTile(f[0], f[1], containerOf(el), false));
+    });
+    [["boxDimsRow", "Габариты и объём"], ["boxCommissionCard", "Комиссия и брак"]].forEach(function (p) {
+      var el = document.getElementById(p[0]);
+      if (!el || !host.contains(el) || el.closest("#boxTiles")) return;
+      grid.appendChild(makeTile(p[0], p[1], el, true));
+    });
+    Array.prototype.forEach.call(host.querySelectorAll("div"), function (d) {
+      if (d.id === "boxTiles" || d.closest("#boxTiles")) return;
+      if (!d.children.length && !d.textContent.trim() && !d.querySelector("input,select")) d.remove();
+    });
+    var bar = document.createElement("div");
+    bar.className = "ux-toolbar pc"; bar.id = "uxTileBar";
+    bar.innerHTML = "<button type='button' class='ux-chip' data-ux='edit'>" + ic("sliders") + " Настроить плитки</button>"
+      + "<button type='button' class='ux-chip' data-ux='reset'>" + ic("refresh") + " Сбросить вид</button>"
+      + "<span class='ux-chip still'>" + ic("grip") + " Тяни за заголовок плитки</span>";
+    host.insertBefore(bar, grid);
+    var hid = document.createElement("div"); hid.className = "ux-hidden"; hid.id = "uxHidden"; hid.style.display = "none";
+    host.insertBefore(hid, grid.nextSibling);
+    applyTiles();
+  }
+  function applyTiles() {
+    var grid = document.getElementById("boxTiles"); if (!grid) return;
+    var c = cfg(), map = {};
+    Array.prototype.forEach.call(grid.querySelectorAll(".uxt"), function (t) { map[t.getAttribute("data-k")] = t; });
+    c.order.forEach(function (k) { if (map[k]) { grid.appendChild(map[k]); delete map[k]; } });
+    var added = false;
+    Object.keys(map).forEach(function (k) { c.order.push(k); added = true; });
+    if (added) setCfg(c);
+    Array.prototype.forEach.call(grid.querySelectorAll(".uxt"), function (t) {
+      var k = t.getAttribute("data-k");
+      var hide = c.hidden.indexOf(k) >= 0, wide = c.wide.indexOf(k) >= 0;
+      var d = hide ? "none" : "";
+      if (t.style.display !== d) t.style.display = d;
+      t.classList.toggle("w2", wide);
+      t.classList.toggle("w3", wide && (k === "boxDimsRow" || k === "boxCommissionCard"));
+    });
+    grid.classList.toggle("edit", EDIT);
+    var eb = document.querySelector("[data-ux='edit']"); if (eb) eb.classList.toggle("on", EDIT);
+    var hid = document.getElementById("uxHidden"); if (!hid) return;
+    if (!c.hidden.length) { if (hid.style.display !== "none") { hid.style.display = "none"; hid.innerHTML = ""; } return; }
+    var html = "<span class='t'>Скрытые:</span>" + c.hidden.map(function (k) {
+      var t = grid.querySelector(".uxt[data-k='" + k + "']");
+      return "<button type='button' class='ux-chip' data-ux='show' data-k='" + esc(k) + "'>" + ic("plus") + " " + esc(t ? t.querySelector(".uxt-l").textContent : k) + "</button>";
+    }).join("");
+    if (hid.innerHTML !== html) hid.innerHTML = html;
+    if (hid.style.display !== "") hid.style.display = "";
+  }
+  document.addEventListener("click", function (e) {
+    var tw = e.target.closest("[data-tw]");
+    if (tw) { var c = cfg(), k = tw.getAttribute("data-tw"), i = c.wide.indexOf(k); if (i >= 0) c.wide.splice(i, 1); else c.wide.push(k); setCfg(c); applyTiles(); return; }
+    var th = e.target.closest("[data-th]");
+    if (th) { var c2 = cfg(), k2 = th.getAttribute("data-th"); if (c2.hidden.indexOf(k2) < 0) c2.hidden.push(k2); setCfg(c2); applyTiles(); return; }
+    var t = e.target.closest("[data-ux]"); if (!t) return;
+    var a = t.getAttribute("data-ux");
+    if (a === "edit") { EDIT = !EDIT; applyTiles(); }
+    if (a === "reset") { setCfg({ order: [], hidden: [], wide: [] }); EDIT = false; applyTiles(); toast("Вид плиток сброшен"); }
+    if (a === "show") { var c3 = cfg(); c3.hidden = c3.hidden.filter(function (x) { return x !== t.getAttribute("data-k"); }); setCfg(c3); applyTiles(); }
+    if (a === "open-all") setAllTracks(true);
+    if (a === "close-all") setAllTracks(false);
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (!PC.matches) return;
+    var h = e.target.closest(".uxt-h"); if (!h || e.target.closest("button")) return;
+    var tile = h.closest(".uxt"); if (!tile) return;
+    DRAG = { el: tile };
+    var val = tile.querySelector("input,select");
+    var g = document.createElement("div"); g.className = "ux-ghost";
+    g.innerHTML = "<span>" + esc(tile.querySelector(".uxt-l").textContent) + "</span><b>" + esc(val && val.value ? val.value : "—") + "</b>";
+    document.body.appendChild(g); DRAG.ghost = g;
+    DRAG.line = document.createElement("div"); DRAG.line.className = "ux-line";
+    tile.classList.add("drag-slot"); moveGhost(e);
+  });
+  function moveGhost(e) { if (DRAG && DRAG.ghost) { DRAG.ghost.style.left = (e.clientX + 12) + "px"; DRAG.ghost.style.top = (e.clientY - 18) + "px"; } }
+  window.addEventListener("pointermove", function (e) {
+    if (!DRAG) return;
+    moveGhost(e);
+    var u = document.elementFromPoint(e.clientX, e.clientY);
+    var over = u && u.closest ? u.closest(".uxt") : null;
+    if (over === DRAG.el) over = null;
+    var grid = document.getElementById("boxTiles");
+    if (over && grid) { var r = over.getBoundingClientRect(); grid.insertBefore(DRAG.line, e.clientX < r.left + r.width / 2 ? over : over.nextSibling); }
+  });
+  function endDrag() {
+    if (!DRAG) return;
+    DRAG.el.classList.remove("drag-slot");
+    if (DRAG.line && DRAG.line.parentNode) DRAG.line.parentNode.insertBefore(DRAG.el, DRAG.line);
+    if (DRAG.line) DRAG.line.remove();
+    if (DRAG.ghost) DRAG.ghost.remove();
+    DRAG = null;
+    var grid = document.getElementById("boxTiles"); if (!grid) return;
+    var c = cfg(); c.order = [];
+    Array.prototype.forEach.call(grid.querySelectorAll(".uxt"), function (t) { c.order.push(t.getAttribute("data-k")); });
+    setCfg(c); toast("Порядок плиток сохранён");
+  }
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+
+  /* ---------- 3. подсказки ⓘ ---------- */
+  var HINT = {
+    boxName: "Название коробки. Видно в списке, в этикетках и в акте приёмки.",
+    boxRateCNY: "Курс юаня для этой коробки. Все суммы в ¥ пересчитываются в рубли по нему; при смене курса рубли обновляются сами.",
+    boxRateUSDT: "Курс USDT. Нужен, если карго или поставщик выставляет счёт в USDT.",
+    boxRateUSD: "Курс доллара. Используется для тарифов за м³ и сумм в $.",
+    boxCellCode: "Номер ячейки на складе карго. Печатается на этикетке — кладовщик сразу видит, куда ставить место.",
+    boxTariff: "Тариф за 1 кг из справочника «Карго». Даёт предварительную оценку доставки, пока фактическая сумма не введена.",
+    boxStatus: "Этап коробки: оплачен, на складе, в пути, получен, проблема. Цвет метки в списке коробок.",
+    boxDate: "Дата отправки со склада в Китае.",
+    boxArrival: "Ожидаемая или фактическая дата прибытия. Попадает в карточку и печатные формы.",
+    boxTotalWeight: "Вес всей коробки по накладной. Итоговый вес = большее из этого значения и суммы весов треков.",
+    boxTracksCount: "Сколько мест ожидается. Если внесено меньше, панель покажет, сколько треков не хватает.",
+    boxCargoTotal: "Общая сумма карго по счёту. В расчёт идёт большее: эта сумма или сумма подпунктов ниже.",
+    boxCargoDel: "Подпункт карго: собственно перевозка. Суммируется с остальными подпунктами.",
+    boxCargoPack: "Подпункт карго: мешок, уголки, коробка, обрешётка.",
+    boxCargoIns: "Подпункт карго: страховка груза.",
+    boxCargoTrans: "Подпункт карго: перевалка между складами.",
+    boxCargoOther: "Подпункт карго: прочие удержания перевозчика.",
+    boxDeliveryTK: "Доставка транспортной компанией по России. Всегда прибавляется к карго и делится между товарами.",
+    boxDeliveryExtra: "Прочие расходы: погрузка, хранение, переупаковка на складе РФ.",
+    boxCommission: "Комиссия посредника в процентах. База начисления выбирается в блоке «Комиссия и брак».",
+    boxDensityThreshold: "Порог плотности, кг/м³. Если плотность ниже порога и задан тариф за м³ — доставка считается по объёму.",
+    boxTariffM3: "Цена за 1 м³ для крупногабаритных мест. Работает в паре с порогом плотности.",
+    boxL: "Длина коробки в сантиметрах. Объём = Д × Ш × В ÷ 1 000 000 м³.",
+    boxW: "Ширина коробки в сантиметрах.",
+    boxH: "Высота коробки в сантиметрах.",
+    boxDimsVol: "Расчётный объём коробки. Участвует в проверке плотности и в объёмном тарифе.",
+    ".trackCode": "Номер трека (места). Печатается на этикетке со штрих-кодом Code128.",
+    ".trackWeight": "Вес упаковки трека. Вес трека = большее из этого значения и суммы весов его товаров.",
+    ".trackChinaDelivery": "Доставка по Китаю до склада карго, в юанях. Делится только между товарами этого трека.",
+    ".trackLength": "Длина места в сантиметрах — для объёма и плотности.",
+    ".trackWidth": "Ширина места в сантиметрах.",
+    ".trackHeight": "Высота места в сантиметрах.",
+    ".itemName": "Название товара. Попадает в этикетки, акт приёмки и экспорт.",
+    ".itemPriceCNY": "Закупочная цена в юанях за всё количество. Рубли пересчитываются по курсу коробки.",
+    ".itemPriceRUB": "Закупочная цена в рублях. Если заполнена — расчёт берёт её как основную.",
+    ".itemQty": "Количество штук. При значении больше 1 появляются поля «за штуку».",
+    ".itemWeightTotal": "Суммарный вес всех штук. По нему общие расходы делятся пропорционально.",
+    ".itemCustomRate": "Свой курс ¥ для этого товара. Приоритетнее курса коробки — для партий, оплаченных по старому курсу.",
+    ".itemTargetPrice": "Планируемая цена продажи за штуку. По ней считается маржа.",
+    ".itemNote": "Заметка: размер, цвет, что проверить при приёмке.",
+    ".itemMarketplaceUrl": "Ссылка на товар у поставщика. Открывается кнопкой со стрелкой.",
+    ".sum-val": "Итог строки в рублях. Переключатель справа показывает ту же сумму в ¥, $ или ₮ по курсу коробки.",
+    ".live-total": "Полная себестоимость позиции: товар + доставки + комиссия. Нажми, чтобы раскрыть разбивку.",
+    ".tl-subtotal": "Подитог по треку: товары трека + его доля общих расходов + комиссия.",
+    ".ct-op": "Себестоимость предложения с доставкой по Китаю, карго и комиссией. Звёздочка — лучший вариант.",
+    "btn:Тесты": "17 встроенных проверок формул: распределение, объёмный вес, крупногабарит, комиссия, копейки.",
+    "btn:Печать": "Печатная форма A4 с разбивкой по трекам и итогом.",
+    "btn:Проблемы": "Список незаполненных весов, цен и курсов. Клик по строке переносит к нужному полю.",
+    "btn:Этикетки": "Студия этикеток: наклейки на места со штрих-кодом, номером трека и ячейкой.",
+    "btn:Приёмка": "Чек-лист приёмки: принято, недокомплект, брак, не пришло — по трекам и товарам.",
+    "btn:CSV": "Выгрузка таблицы в CSV для Excel.",
+    "btn:Компактно": "Плотная раскладка карточек: больше позиций на экране.",
+    "btn:Экономия": "Показывать выгоду от выбора лучшего предложения вместо дорогого.",
+    "btn:Заявка выкупщику": "Текст заявки по продавцам: ссылки, количество, цены, доставка.",
+    "btn:В коробку": "Переносит позиции в коробку калькулятора с ценами, весом и доставкой по Китаю.",
+    "btn:Править": "Открывает карточку со всеми полями и предложениями.",
+    "btn:Настроить плитки": "Режим настройки: скрыть плитку или сделать её двойной ширины.",
+    "btn:Сбросить вид": "Возвращает исходный порядок, ширину и видимость всех плиток.",
+    "btn:Развернуть все": "Открывает информацию и товары во всех треках коробки.",
+    "btn:Свернуть все": "Оставляет во всех треках только позиции, вес и подитог."
+  };
+  function labelOf(el) {
+    var p = el.previousElementSibling;
+    if (p && p.tagName === "LABEL") return p.textContent.trim();
+    var par = el.parentElement, l = par && par.querySelector("label");
+    if (l) return l.textContent.trim();
+    var tile = el.closest(".uxt");
+    return tile ? tile.querySelector(".uxt-l").textContent.trim() : "";
+  }
+  function hintFor(el) {
+    if (el.id && HINT[el.id]) return HINT[el.id];
+    var cls = el.classList ? Array.prototype.slice.call(el.classList) : [];
+    for (var i = 0; i < cls.length; i++) if (HINT["." + cls[i]]) return HINT["." + cls[i]];
+    var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (el.tagName === "BUTTON") {
+      if (HINT["btn:" + txt]) return HINT["btn:" + txt];
+      if (/^⋮$/.test(txt)) return "Меню действий: править, дублировать, перенести, удалить.";
+      if (el.title) return el.title + ".";
+      return "Кнопка «" + (txt || "действие") + "». Выполняет действие сразу.";
+    }
+    var lab = labelOf(el);
+    if (el.tagName === "SELECT") return "Выбор значения" + (lab ? " «" + lab + "»" : "") + ". Влияет на расчёт и на то, какие поля показаны.";
+    if (el.tagName === "TEXTAREA") return "Свободный текст" + (lab ? " «" + lab + "»" : "") + ". Сохраняется вместе с карточкой.";
+    if (el.tagName === "INPUT") {
+      if (el.type === "checkbox" || el.type === "radio") return "Переключатель" + (lab ? " «" + lab + "»" : "") + ". Включает режим сразу.";
+      if (el.readOnly) return "Расчётное значение" + (lab ? " «" + lab + "»" : "") + ". Считается автоматически.";
+      return "Поле" + (lab ? " «" + lab + "»" : "") + ". Участвует в расчёте себестоимости, сохраняется автоматически.";
+    }
+    return "Значение рассчитывается автоматически по данным карточки.";
+  }
+  function tipBox() { if (!TIP) { TIP = document.createElement("div"); TIP.id = "uxTip"; document.body.appendChild(TIP); } return TIP; }
+  function showTip(badge, el) {
+    var t = tipBox();
+    var title = el.id ? el.id.replace(/^(box|item|track)/, "") : (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 26);
+    t.innerHTML = "<b>" + esc(title || "Подсказка") + "</b>" + esc(hintFor(el));
+    t.classList.add("on");
+    var r = badge.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+    var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+    var top = r.top - h - 8; if (top < 8) top = r.bottom + 8;
+    t.style.left = left + "px"; t.style.top = top + "px";
+    badge.classList.add("on");
+  }
+  function hideTip() { if (TIP) TIP.classList.remove("on"); document.querySelectorAll(".ux-i.on").forEach(function (b) { b.classList.remove("on"); }); }
+  function decorateHints() {
+    var list = document.querySelectorAll("button, input, select, textarea, .sum-val, .live-total, .tl-subtotal, .ct-op");
+    Array.prototype.forEach.call(list, function (el) {
+      if (el.getAttribute("data-ux-i") || el.classList.contains("ux-i")) return;
+      if (el.type === "hidden" || el.type === "file") return;
+      if (el.closest("#uxTip") || el.closest(".ux-ghost") || el.closest(".photo-thumb") || el.closest(".dropdown") || el.closest(".uxt-t")) return;
+      if (el.classList.contains("mv-up") || el.classList.contains("mv-dn") || el.classList.contains("del-photo")) return;
+      var par = el.parentElement; if (!par) return;
+      el.setAttribute("data-ux-i", "1");
+      if (getComputedStyle(par).position === "static") par.style.position = "relative";
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ux-i" + (el.offsetWidth > 120 ? " wide" : "");
+      b.textContent = "i"; b.setAttribute("aria-label", "Подсказка");
+      b.addEventListener("mouseenter", function () { showTip(b, el); });
+      b.addEventListener("mouseleave", hideTip);
+      b.addEventListener("focus", function () { showTip(b, el); });
+      b.addEventListener("blur", hideTip);
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); if (b.classList.contains("on")) hideTip(); else showTip(b, el); });
+      par.insertBefore(b, el.nextSibling);
+    });
+  }
+  window.addEventListener("scroll", hideTip, true);
+
+  /* ---------- 4. одно сворачивание трека ---------- */
+  function tKey(card) { return String((typeof currentBoxId !== "undefined" ? currentBoxId : "0") + ":" + card.dataset.trackId); }
+  function isOpen(card) {
+    var v = card.getAttribute("data-ux-open");
+    if (v) return v === "1";
+    var o = opens(), k = tKey(card);
+    if (o[k] !== undefined) return !!o[k];
+    return document.querySelectorAll(".track-card").length <= 8;
+  }
+  function paintTrack(card) {
+    var open = isOpen(card), want = open ? "1" : "0";
+    if (card.getAttribute("data-ux-open") !== want) card.setAttribute("data-ux-open", want);
+    card.classList.remove("collapsed"); card.classList.remove("minimized");
+    var arrow = card.querySelector(".track-head-actions .track-toggle");
+    if (arrow) {
+      var html = ic(open ? "chev-d" : "chev-r");
+      if (arrow.innerHTML !== html) arrow.innerHTML = html;
+      var title = open ? "Свернуть трек" : "Развернуть трек";
+      if (arrow.title !== title) arrow.title = title;
+      arrow.onclick = function (e) { e.stopPropagation(); toggleOne(card); };
+    }
+    var full = card.querySelector(".track-minimize");
+    if (full) {
+      var fh = ic(open ? "chev-u" : "chev-d") + (open ? " Свернуть трек" : " Развернуть трек");
+      if (full.innerHTML !== fh) full.innerHTML = fh;
+      full.onclick = function (e) { e.stopPropagation(); toggleOne(card); };
+    }
+    var sum = card.querySelector(".ux-sum");
+    if (!sum) {
+      sum = document.createElement("div"); sum.className = "ux-sum";
+      var head = card.querySelector(".track-head");
+      if (head && head.nextSibling) card.insertBefore(sum, head.nextSibling); else card.appendChild(sum);
+      sum.onclick = function () { toggleOne(card); };
+    }
+    var pieces = 0, weight = 0, rows = 0;
+    Array.prototype.forEach.call(card.querySelectorAll(".item-card"), function (row) {
+      rows++;
+      if (row.classList.contains("defect")) return;
+      var q = row.querySelector(".itemQty"), w = row.querySelector(".itemWeightTotal");
+      pieces += parseInt(q && q.value) || 1; weight += num(w && w.value);
+    });
+    var pack = num((card.querySelector(".trackWeight") || {}).value);
+    var sub = card.querySelector(".tl-subtotal span:last-child");
+    var text = "<span>" + rows + " поз · " + pieces + " шт</span><span>вес <b>" + money(Math.max(pack, weight)) + " кг</b></span>"
+      + (sub ? "<span>подитог <b>" + esc(sub.textContent) + "</b></span>" : "")
+      + "<span class='hintline'>нажми, чтобы развернуть</span>";
+    if (sum.innerHTML !== text) sum.innerHTML = text;
+  }
+  function toggleOne(card) {
+    var o = opens(); o[tKey(card)] = !isOpen(card); setOpens(o);
+    card.removeAttribute("data-ux-open"); paintTrack(card);
+  }
+  function setAllTracks(open) {
+    var o = opens();
+    document.querySelectorAll(".track-card").forEach(function (c) { o[tKey(c)] = open; c.removeAttribute("data-ux-open"); });
+    setOpens(o);
+    document.querySelectorAll(".track-card").forEach(paintTrack);
+    toast(open ? "Все треки развёрнуты" : "Все треки свёрнуты");
+  }
+  window.toggleTrack = function (btn) { var c = btn && btn.closest ? btn.closest(".track-card") : null; if (c) toggleOne(c); };
+  window.fixTracks = function () {
+    document.querySelectorAll(".track-card").forEach(function (card) {
+      var acts = card.querySelector(".track-head-actions"), arrow = card.querySelector(".track-toggle");
+      if (acts && arrow && !acts.contains(arrow)) acts.insertBefore(arrow, acts.firstChild);
+      var head = card.querySelector(".track-toggle-head"); if (head) head.remove();
+      var dims = card.querySelector(".track-dims");
+      if (dims) dims.classList.toggle("opt-hidden", !Engine.trackDimsOn(currentBoxId, trackDimsState(card)));
+      paintTrack(card);
+    });
+  };
+  function tracksBar() {
+    var list = document.getElementById("tracksList"); if (!list || document.getElementById("uxTrackBar")) return;
+    var bar = document.createElement("div"); bar.className = "ux-toolbar"; bar.id = "uxTrackBar";
+    bar.innerHTML = "<button type='button' class='ux-chip' data-ux='open-all'>" + ic("chev-d") + " Развернуть все</button>"
+      + "<button type='button' class='ux-chip' data-ux='close-all'>" + ic("chev-r") + " Свернуть все</button>"
+      + "<span class='ux-chip still'>" + ic("info") + " Свёрнутый трек показывает позиции, вес и подитог</span>";
+    list.parentNode.insertBefore(bar, list);
+  }
+
+  /* ---------- 6. логотип карго ---------- */
+  function readLogo(file, cb) {
+    var r = new FileReader();
+    r.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var sc = Math.min(1, 180 / Math.max(img.width, img.height));
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(img.width * sc)); cv.height = Math.max(1, Math.round(img.height * sc));
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        cb(cv.toDataURL("image/png"));
+      };
+      img.onerror = function () { cb(null); };
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  }
+  function logoUI(id) {
+    var form = document.getElementById("cargoFormContainer");
+    if (!form || !form.firstElementChild) return;
+    var old = document.getElementById("uxLogoBox"); if (old) old.remove();
+    var comp = id ? (load("cargo_companies", []) || []).find(function (c) { return c && c.id === id; }) : null;
+    PENDING_LOGO = comp && comp.logo ? comp.logo : null;
+    var box = document.createElement("div"); box.id = "uxLogoBox"; box.className = "ux-logobox";
+    box.innerHTML = (PENDING_LOGO ? "<img id='uxLogoImg' src='" + PENDING_LOGO + "' alt='Логотип'>" : "<span class='ph' id='uxLogoImg'>" + ic("img") + "</span>")
+      + "<div style='flex:1;min-width:0'><label style='margin:0 0 4px'>Логотип компании</label>"
+      + "<div class='field-hint' style='margin:0 0 6px'>PNG или JPG. Показывается в списке карго и в шапке коробки.</div>"
+      + "<div style='display:flex;gap:6px;flex-wrap:wrap'><button type='button' class='btn-secondary btn-small' id='uxLogoPick'>" + ic("cam") + " Загрузить</button>"
+      + "<button type='button' class='btn-secondary btn-small' id='uxLogoDel'>" + ic("trash") + " Убрать</button></div></div>"
+      + "<input type='file' id='uxLogoFile' accept='image/*' style='display:none'>";
+    form.firstElementChild.appendChild(box);
+    var file = document.getElementById("uxLogoFile");
+    document.getElementById("uxLogoPick").onclick = function () { file.click(); };
+    document.getElementById("uxLogoDel").onclick = function () {
+      PENDING_LOGO = null;
+      var slot = document.getElementById("uxLogoImg");
+      var ph = document.createElement("span"); ph.className = "ph"; ph.id = "uxLogoImg"; ph.innerHTML = ic("img");
+      slot.parentNode.replaceChild(ph, slot);
+      toast("Логотип убран — сохрани компанию");
+    };
+    file.onchange = function () {
+      var f = file.files && file.files[0]; if (!f) return;
+      readLogo(f, function (src) {
+        if (!src) { toast("Не удалось прочитать изображение"); return; }
+        PENDING_LOGO = src;
+        var slot = document.getElementById("uxLogoImg");
+        var im = document.createElement("img"); im.id = "uxLogoImg"; im.src = src; im.alt = "Логотип";
+        slot.parentNode.replaceChild(im, slot);
+        toast("Логотип загружен — сохрани компанию");
+      });
+      file.value = "";
+    };
+  }
+  function paintLogos() {
+    var comps = load("cargo_companies", []) || [];
+    document.querySelectorAll("#cargoList .cargo-item").forEach(function (item) {
+      var nm = item.querySelector(".cargo-name"); if (!nm) return;
+      var comp = comps.find(function (c) { return c && c.name === nm.textContent.trim(); });
+      var img = item.querySelector(".ux-logo");
+      if (comp && comp.logo) {
+        if (!img) { img = document.createElement("img"); img.className = "ux-logo"; img.alt = ""; nm.parentNode.insertBefore(img, nm); }
+        if (img.getAttribute("src") !== comp.logo) img.setAttribute("src", comp.logo);
+      } else if (img) img.remove();
+    });
+  }
+  wrap("showCargoForm", function (id) { setTimeout(function () { logoUI(id); decorateHints(); }, 40); });
+  wrap("saveCargo", function () {
+    var nameEl = document.getElementById("cargoName"); if (!nameEl) return;
+    var comps = load("cargo_companies", []) || [];
+    var c = comps.find(function (x) { return x && x.name === nameEl.value.trim(); });
+    if (!c) return;
+    c.logo = PENDING_LOGO || "";
+    save("cargo_companies", comps);
+    PENDING_LOGO = null;
+    paintLogos(); nameBar();
+  });
+  wrap("renderCargoList", function () { setTimeout(paintLogos, 20); });
+
+  /* ---------- общий проход ---------- */
+  function pass() {
+    if (obs) obs.disconnect();
+    var edit = document.getElementById("modeBoxEdit");
+    if (edit && edit.classList.contains("active")) {
+      nameBar(); buildTiles(); tracksBar();
+      document.querySelectorAll(".track-card").forEach(paintTrack);
+    }
+    paintLogos(); decorateHints();
+    if (obs) obs.observe(document.body, { childList: true, subtree: true });
+  }
+  function schedule() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; pass(); }); }
+  function start() {
+    obs = new MutationObserver(schedule);
+    obs.observe(document.body, { childList: true, subtree: true });
+    wrap("openBox", function () { setTimeout(pass, 70); });
+    wrap("addTrack", function () { setTimeout(pass, 30); });
+    wrap("addItem", function () { setTimeout(pass, 30); });
+    wrap("recalc", function () { schedule(); });
+    wrap("switchMode", function () { setTimeout(pass, 50); });
+    window.addEventListener("resize", function () { hideTip(); schedule(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") hideTip(); });
+    pass(); setTimeout(pass, 250);
+  }
+  if (document.readyState !== "loading") start(); else document.addEventListener("DOMContentLoaded", start);
+})();
