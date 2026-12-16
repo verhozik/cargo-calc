@@ -7,7 +7,7 @@ window.SALE = {
     tg: "https://t.me/verhozik",
     mail: "iverhozina@mail.ru",
     phone: "+7 (___) ___-__-__",
-    ownerName: "Вера"
+    ownerName: "Ирина"
   },
   requisites: {
     type: "Индивидуальный предприниматель",
