@@ -3,8 +3,27 @@ const K = { rates:'cargo_rates', history:'cargo_history', settings:'cargo_settin
 const SCHEMA = 4;
 const RESCUE_PREFIX = 'cargo_rescue_';
 
-const save = (k,d) => { try { localStorage.setItem(k, JSON.stringify(d)); return true; } catch(e) { alert('Не удалось сохранить: '+e.message); return false; } };
-const load = (k,def) => { try { const d = localStorage.getItem(k); return d ? JSON.parse(d) : def; } catch(e) { return def; } };
+const save = (k,d) => { 
+  try { localStorage.setItem(k, JSON.stringify(d)); syncToServer(); return true; } 
+  catch(e) { alert('Не удалось сохранить: '+e.message); return false; } 
+};
+
+function syncToServer(){
+  var token = localStorage.getItem('cargo_token');
+  if (!token) return;
+  var data = {};
+  try {
+    Object.values(K).forEach(function(key){
+      var raw = localStorage.getItem(key);
+      if (raw !== null) data[key] = JSON.parse(raw);
+    });
+  } catch(e){ return; }
+  fetch('https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net/data', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({ data: data })
+  }).catch(function(){});
+}const load = (k,def) => { try { const d = localStorage.getItem(k); return d ? JSON.parse(d) : def; } catch(e) { return def; } };
 const round2 = n => Math.round(n*100)/100;
 const round4 = n => Math.round(n*10000)/10000;
 const money2 = x => String(round2(x));
