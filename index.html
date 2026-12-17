@@ -311,14 +311,14 @@ footer a{color:var(--forest);text-decoration:none;margin-right:14px}
     document.getElementById('registerMsg').textContent = '';
   };
 
-  async function apiCall(path, body) {
-    const res = await fetch(API_URL + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    return await res.json();
-  }
+async function apiCall(path, body) {
+  const res = await fetch(API_URL + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return await res.json();
+}
 
   window.handleRegister = async (e) => {
     e.preventDefault();
