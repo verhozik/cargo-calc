@@ -314,7 +314,7 @@ footer a{color:var(--forest);text-decoration:none;margin-right:14px}
 async function apiCall(path, body) {
   const res = await fetch(API_URL + path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
     body: JSON.stringify(body)
   });
   return await res.json();
