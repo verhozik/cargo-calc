@@ -342,7 +342,24 @@ function initApp(){
         usd: document.getElementById('defaultRateUSD').value }));
     });
     document.addEventListener('click', e => { if (!e.target.closest('.dd-wrap')) closeAllMenus(); });
-    renderBoxesList();
+        loadFromServer();renderBoxesList();
     if (typeof renderCargoList === 'function') renderCargoList();
   } catch(e){ showFatal(e.message); console.error(e); }
-}
+  function loadFromServer(){
+    var token = localStorage.getItem('cargo_token');
+    if (!token) return;
+    fetch('https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net/data', {
+      method: 'GET',
+      headers: { 'Authorization': 'Bearer ' + token }
+    })
+    .then(function(r){ if(!r.ok) return null; return r.json(); })
+    .then(function(d){
+      if (!d || !d.data) return;
+      var keys = Object.keys(d.data);
+      if (!keys.length) return;
+      keys.forEach(function(k){
+        try { localStorage.setItem(k, JSON.stringify(d.data[k])); } catch(e){}
+      });
+    })
+    .catch(function(){});
+  }}
