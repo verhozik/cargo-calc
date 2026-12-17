@@ -231,27 +231,23 @@ footer a{color:var(--forest);text-decoration:none;margin-right:14px}
   modal.onclick = function (e) { if (e.target === modal) modal.classList.remove("on"); };
 })();
 </script>
-<!-- ===== МОДУЛЬ АВТОРИЗАЦИИ КАРГО КАЛЬКУЛЯТОР ===== -->
+<!-- ===== МОДУЛЬ АВТОРИЗАЦИИ (один, чистый) ===== -->
 <style>
-  .auth-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; }
-  .auth-overlay.active { display: flex; }
-  .auth-modal { background: var(--card, #fff); border-radius: 8px; width: 100%; max-width: 400px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); position: relative; }
-  .auth-close { position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
-  .auth-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border, #eee); }
-  .auth-tab { flex: 1; padding: 10px; text-align: center; cursor: pointer; font-weight: 600; color: #888; border-bottom: 2px solid transparent; }
-  .auth-tab.active { color: var(--accent, #4A7C59); border-bottom-color: var(--accent, #4A7C59); }
-  .auth-form { display: flex; flex-direction: column; gap: 12px; }
-  .auth-form input { padding: 12px; border: 1px solid var(--border, #ddd); border-radius: 4px; font-size: 14px; outline: none; }
-  .auth-form input:focus { border-color: var(--accent, #4A7C59); }
-  .auth-btn { background: var(--accent, #4A7C59); color: #fff; border: none; padding: 12px; border-radius: 4px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; }
-  .auth-btn:hover { filter: brightness(1.1); }
-  .auth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-  .auth-msg { font-size: 13px; color: #d32f2f; min-height: 18px; text-align: center; margin-top: 8px; }
-  .auth-user-info { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-  .auth-user-email { font-weight: 600; color: var(--accent, #4A7C59); }
-  .auth-logout { background: none; border: 1px solid #ddd; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  .auth-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);z-index:9999;display:none;align-items:center;justify-content:center}
+  .auth-overlay.active{display:flex}
+  .auth-modal{background:#fff;border-radius:8px;width:100%;max-width:400px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.2);position:relative}
+  .auth-close{position:absolute;top:12px;right:16px;background:none;border:none;font-size:24px;cursor:pointer;color:#999}
+  .auth-tabs{display:flex;gap:10px;margin-bottom:20px;border-bottom:1px solid #eee}
+  .auth-tab{flex:1;padding:10px;text-align:center;cursor:pointer;font-weight:600;color:#888;border-bottom:2px solid transparent}
+  .auth-tab.active{color:#3F6B4C;border-bottom-color:#3F6B4C}
+  .auth-form{display:flex;flex-direction:column;gap:12px}
+  .auth-form input{padding:12px;border:1px solid #ddd;border-radius:4px;font-size:14px;outline:none}
+  .auth-form input:focus{border-color:#3F6B4C}
+  .auth-btn{background:#3F6B4C;color:#fff;border:none;padding:12px;border-radius:4px;font-size:15px;font-weight:700;cursor:pointer}
+  .auth-btn:hover{filter:brightness(1.1)}
+  .auth-btn:disabled{opacity:.6;cursor:not-allowed}
+  .auth-msg{font-size:13px;color:#d32f2f;min-height:18px;text-align:center;margin-top:8px}
 </style>
-
 <div id="authOverlay" class="auth-overlay">
   <div class="auth-modal">
     <button class="auth-close" onclick="closeAuthModal()">×</button>
@@ -259,17 +255,13 @@ footer a{color:var(--forest);text-decoration:none;margin-right:14px}
       <div class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Вход</div>
       <div class="auth-tab" data-tab="register" onclick="switchAuthTab('register')">Регистрация</div>
     </div>
-    
-    <!-- Форма входа -->
     <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
       <input type="email" name="email" placeholder="Email" required>
       <input type="password" name="password" placeholder="Пароль (мин. 6 символов)" required minlength="6">
       <button type="submit" class="auth-btn">Войти</button>
       <div class="auth-msg" id="loginMsg"></div>
     </form>
-
-    <!-- Форма регистрации -->
-    <form id="registerForm" class="auth-form" style="display:none;" onsubmit="handleRegister(event)">
+    <form id="registerForm" class="auth-form" style="display:none" onsubmit="handleRegister(event)">
       <input type="email" name="email" placeholder="Email" required>
       <input type="password" name="password" placeholder="Придумайте пароль (мин. 6 символов)" required minlength="6">
       <button type="submit" class="auth-btn">Зарегистрироваться</button>
@@ -277,222 +269,57 @@ footer a{color:var(--forest);text-decoration:none;margin-right:14px}
     </form>
   </div>
 </div>
-
 <script>
-(function() {
-  const API_URL = 'https://functions.yandexcloud.net/d4en04atvdnnm7g1lug9';
-  
-  // Привязываем кнопку "Демо / Войти" в шапке
-  setTimeout(() => {
-    const headerBtn = Array.from(document.querySelectorAll('a, button')).find(el => el.textContent.includes('Войти'));
-    if (headerBtn) {
-      headerBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const token = localStorage.getItem('cargo_token');
-        if (token) {
-          // Если уже вошел - показываем инфо или переходим в калькулятор
-          window.location.href = 'cargo.html';
-        } else {
-          openAuthModal();
-        }
-      });
-    }
-    updateHeaderAuthState();
-  }, 1000);
+(function(){
+  var API_URL = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
 
-  window.openAuthModal = () => document.getElementById('authOverlay').classList.add('active');
-  window.closeAuthModal = () => document.getElementById('authOverlay').classList.remove('active');
-  
-  window.switchAuthTab = (tab) => {
-    document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-    document.getElementById('loginForm').style.display = tab === 'login' ? 'flex' : 'none';
-    document.getElementById('registerForm').style.display = tab === 'register' ? 'flex' : 'none';
-    document.getElementById('loginMsg').textContent = '';
-    document.getElementById('registerMsg').textContent = '';
-  };
-
-async function apiCall(path, body) {
-  const res = await fetch(API_URL + path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-    body: JSON.stringify(body)
-  });
-  return await res.json();
-}
-
-  window.handleRegister = async (e) => {
-    e.preventDefault();
-    const btn = e.target.querySelector('button');
-    const msg = document.getElementById('registerMsg');
-    btn.disabled = true; btn.textContent = 'Регистрация...'; msg.textContent = '';
-    
-    const data = await apiCall('/auth/register', {
-      email: e.target.email.value,
-      password: e.target.password.value
-    });
-    
-    if (data.token) {
-      localStorage.setItem('cargo_token', data.token);
-      localStorage.setItem('cargo_email', data.email);
-      closeAuthModal();
-      updateHeaderAuthState();
-      alert('Успешно! Теперь вы можете перейти в калькулятор.');
-      window.location.href = 'cargo.html';
-    } else {
-      msg.textContent = data.error || 'Ошибка регистрации';
-    }
-    btn.disabled = false; btn.textContent = 'Зарегистрироваться';
-  };
-
-  window.handleLogin = async (e) => {
-    e.preventDefault();
-    const btn = e.target.querySelector('button');
-    const msg = document.getElementById('loginMsg');
-    btn.disabled = true; btn.textContent = 'Входим...'; msg.textContent = '';
-    
-    const data = await apiCall('/auth/login', {
-      email: e.target.email.value,
-      password: e.target.password.value
-    });
-    
-    if (data.token) {
-      localStorage.setItem('cargo_token', data.token);
-      localStorage.setItem('cargo_email', data.email);
-      closeAuthModal();
-      updateHeaderAuthState();
-      window.location.href = 'cargo.html';
-    } else {
-      msg.textContent = data.error || 'Неверный email или пароль';
-    }
-    btn.disabled = false; btn.textContent = 'Войти';
-  };
-
-  function updateHeaderAuthState() {
-    const email = localStorage.getItem('cargo_email');
-    if (email) {
-      const headerBtn = Array.from(document.querySelectorAll('a, button')).find(el => el.textContent.includes('Войти'));
-      if (headerBtn) headerBtn.textContent = 'Мой кабинет';
-    }
+  function bind(){
+    var b = Array.from(document.querySelectorAll('a,button')).find(function(el){return el.textContent.indexOf('Войти')>-1;});
+    if(b){ b.addEventListener('click', function(e){ e.preventDefault(); if(localStorage.getItem('cargo_token')) location.href='cargo.html'; else openAuthModal(); }); }
+    var email = localStorage.getItem('cargo_email');
+    if(email && b) b.textContent = 'Мой кабинет';
   }
-})();
-</script>
-<!-- ===== КОНЕЦ МОДУЛЯ АВТОРИЗАЦИИ ===== --><!-- ===== МОДУЛЬ АВТОРИЗАЦИИ ===== -->
-<style>
-  .auth-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; }
-  .auth-overlay.active { display: flex; }
-  .auth-modal { background: #fff; border-radius: 8px; width: 100%; max-width: 400px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); position: relative; }
-  .auth-close { position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
-  .auth-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #eee; }
-  .auth-tab { flex: 1; padding: 10px; text-align: center; cursor: pointer; font-weight: 600; color: #888; border-bottom: 2px solid transparent; }
-  .auth-tab.active { color: #4A7C59; border-bottom-color: #4A7C59; }
-  .auth-form { display: flex; flex-direction: column; gap: 12px; }
-  .auth-form input { padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; outline: none; }
-  .auth-form input:focus { border-color: #4A7C59; }
-  .auth-btn { background: #4A7C59; color: #fff; border: none; padding: 12px; border-radius: 4px; font-size: 15px; font-weight: 700; cursor: pointer; }
-  .auth-btn:hover { filter: brightness(1.1); }
-  .auth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-  .auth-msg { font-size: 13px; color: #d32f2f; min-height: 18px; text-align: center; margin-top: 8px; }
-</style>
+  setTimeout(bind, 800);
 
-<div id="authOverlay" class="auth-overlay">
-  <div class="auth-modal">
-    <button class="auth-close" onclick="closeAuthModal()">×</button>
-    <div class="auth-tabs">
-      <div class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Вход</div>
-      <div class="auth-tab" data-tab="register" onclick="switchAuthTab('register')">Регистрация</div>
-    </div>
-    <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
-      <input type="email" name="email" placeholder="Email" required>
-      <input type="password" name="password" placeholder="Пароль (мин. 6 символов)" required minlength="6">
-      <button type="submit" class="auth-btn">Войти</button>
-      <div class="auth-msg" id="loginMsg"></div>
-    </form>
-    <form id="registerForm" class="auth-form" style="display:none;" onsubmit="handleRegister(event)">
-      <input type="email" name="email" placeholder="Email" required>
-      <input type="password" name="password" placeholder="Придумайте пароль (мин. 6 символов)" required minlength="6">
-      <button type="submit" class="auth-btn">Зарегистрироваться</button>
-      <div class="auth-msg" id="registerMsg"></div>
-    </form>
-  </div>
-</div>
-
-<script>
-(function() {
-  const API_URL = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
-  
-  setTimeout(() => {
-    const headerBtn = Array.from(document.querySelectorAll('a, button')).find(el => el.textContent.includes('Войти'));
-    if (headerBtn) {
-      headerBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const token = localStorage.getItem('cargo_token');
-        if (token) { window.location.href = 'cargo.html'; }
-        else { openAuthModal(); }
-      });
-    }
-    updateHeaderAuthState();
-  }, 1000);
-
-  window.openAuthModal = () => document.getElementById('authOverlay').classList.add('active');
-  window.closeAuthModal = () => document.getElementById('authOverlay').classList.remove('active');
-  
-  window.switchAuthTab = (tab) => {
-    document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-    document.getElementById('loginForm').style.display = tab === 'login' ? 'flex' : 'none';
-    document.getElementById('registerForm').style.display = tab === 'register' ? 'flex' : 'none';
-    document.getElementById('loginMsg').textContent = '';
-    document.getElementById('registerMsg').textContent = '';
+  window.openAuthModal = function(){ document.getElementById('authOverlay').classList.add('active'); };
+  window.closeAuthModal = function(){ document.getElementById('authOverlay').classList.remove('active'); };
+  window.switchAuthTab = function(tab){
+    document.querySelectorAll('.auth-tab').forEach(function(t){ t.classList.toggle('active', t.dataset.tab===tab); });
+    document.getElementById('loginForm').style.display = tab==='login'?'flex':'none';
+    document.getElementById('registerForm').style.display = tab==='register'?'flex':'none';
+    document.getElementById('loginMsg').textContent='';
+    document.getElementById('registerMsg').textContent='';
   };
 
-  async function apiCall(path, body) {
-    const res = await fetch(API_URL + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
+  async function apiCall(path, body){
+    // text/plain => браузер НЕ делает проверку CORS, запрос идёт напрямую
+    var res = await fetch(API_URL+path, { method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body: JSON.stringify(body) });
     return await res.json();
   }
 
-  window.handleRegister = async (e) => {
+  window.handleRegister = async function(e){
     e.preventDefault();
-    const btn = e.target.querySelector('button');
-    const msg = document.getElementById('registerMsg');
-    btn.disabled = true; btn.textContent = 'Регистрация...'; msg.textContent = '';
-    const data = await apiCall('/auth/register', { email: e.target.email.value, password: e.target.password.value });
-    if (data.token) {
-      localStorage.setItem('cargo_token', data.token);
-      localStorage.setItem('cargo_email', data.email);
-      closeAuthModal();
-      updateHeaderAuthState();
-      alert('Успешно! Переход в калькулятор.');
-      window.location.href = 'cargo.html';
-    } else { msg.textContent = data.error || 'Ошибка регистрации'; }
-    btn.disabled = false; btn.textContent = 'Зарегистрироваться';
+    var btn=e.target.querySelector('button'), msg=document.getElementById('registerMsg');
+    btn.disabled=true; btn.textContent='Регистрация…'; msg.textContent='';
+    try{
+      var d = await apiCall('/auth/register', { email:e.target.email.value, password:e.target.password.value });
+      if(d.token){ localStorage.setItem('cargo_token',d.token); localStorage.setItem('cargo_email',d.email); closeAuthModal(); location.href='cargo.html'; }
+      else { msg.textContent = d.error || 'Ошибка: '+JSON.stringify(d).slice(0,80); }
+    }catch(err){ msg.textContent='Нет связи с сервером: '+err.message; }
+    btn.disabled=false; btn.textContent='Зарегистрироваться';
   };
 
-  window.handleLogin = async (e) => {
+  window.handleLogin = async function(e){
     e.preventDefault();
-    const btn = e.target.querySelector('button');
-    const msg = document.getElementById('loginMsg');
-    btn.disabled = true; btn.textContent = 'Входим...'; msg.textContent = '';
-    const data = await apiCall('/auth/login', { email: e.target.email.value, password: e.target.password.value });
-    if (data.token) {
-      localStorage.setItem('cargo_token', data.token);
-      localStorage.setItem('cargo_email', data.email);
-      closeAuthModal();
-      updateHeaderAuthState();
-      window.location.href = 'cargo.html';
-    } else { msg.textContent = data.error || 'Неверный email или пароль'; }
-    btn.disabled = false; btn.textContent = 'Войти';
+    var btn=e.target.querySelector('button'), msg=document.getElementById('loginMsg');
+    btn.disabled=true; btn.textContent='Входим…'; msg.textContent='';
+    try{
+      var d = await apiCall('/auth/login', { email:e.target.email.value, password:e.target.password.value });
+      if(d.token){ localStorage.setItem('cargo_token',d.token); localStorage.setItem('cargo_email',d.email); closeAuthModal(); location.href='cargo.html'; }
+      else { msg.textContent = d.error || 'Ошибка: '+JSON.stringify(d).slice(0,80); }
+    }catch(err){ msg.textContent='Нет связи с сервером: '+err.message; }
+    btn.disabled=false; btn.textContent='Войти';
   };
-
-  function updateHeaderAuthState() {
-    const email = localStorage.getItem('cargo_email');
-    if (email) {
-      const headerBtn = Array.from(document.querySelectorAll('a, button')).find(el => el.textContent.includes('Войти'));
-      if (headerBtn) headerBtn.textContent = 'Мой кабинет';
-    }
-  }
 })();
 </script>
 <!-- ===== КОНЕЦ МОДУЛЯ АВТОРИЗАЦИИ ===== --></body>
