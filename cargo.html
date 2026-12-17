@@ -11,7 +11,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
-<body><!-- ===== ЗАЩИТА КАЛЬКУЛЯТОРА ===== -->
+<body>
+<!-- ===== ЗАЩИТА КАЛЬКУЛЯТОРА (с демо-режимом) ===== -->
 <div id="accessGate" style="position:fixed;inset:0;background:#F2F0E9;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;">
   <div style="background:#fff;border-radius:8px;max-width:440px;width:100%;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.15);text-align:center;">
     <h2 style="margin:0 0 12px;color:#3F6B4C;font-size:22px;">Карго Калькулятор</h2>
@@ -46,6 +47,13 @@
     location.href = 'index.html';
   };
 
+  // Демо-режим: если в адресе есть ?demo=1 — пропускаем проверку
+  var isDemo = window.location.search.indexOf('demo=1') > -1;
+  if (isDemo) {
+    gate.style.display = 'none';
+    return; // дальше ничего не делаем, калькулятор работает локально
+  }
+
   async function checkAccess(){
     var token = localStorage.getItem('cargo_token');
     if(!token){ showLogin(); return; }
@@ -64,7 +72,6 @@
       }
 
       if(d.access){
-        // Доступ есть — загружаем данные с сервера и показываем калькулятор
         gate.style.display = 'none';
         loadServerData(token);
       } else {
@@ -84,7 +91,6 @@
       if(r.ok){
         var d = await r.json();
         if(d.data){
-          // Сохраняем данные с сервера в localStorage
           localStorage.setItem('cargo_data', JSON.stringify(d.data));
         }
       }
