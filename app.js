@@ -342,7 +342,9 @@ function initApp(){
         usd: document.getElementById('defaultRateUSD').value }));
     });
     document.addEventListener('click', e => { if (!e.target.closest('.dd-wrap')) closeAllMenus(); });
-        loadFromServer();renderBoxesList();
+    loadFromServer();
+    renderBoxesList();
+    if (typeof syncToServer === 'function') syncToServer();
     if (typeof renderCargoList === 'function') renderCargoList();
   } catch(e){ showFatal(e.message); console.error(e); }
   function loadFromServer(){
@@ -362,4 +364,5 @@ function initApp(){
       });
     })
     .catch(function(){});
-  }}
+  }
+}
