@@ -21,16 +21,19 @@ function getTrialInfo(){
   };
 }
 
+/* Подписчик = вошёл И сервер подтвердил активную оплату (cargo_access). */
 function isPaidUser(){
-  return !!localStorage.getItem('cargo_token');
+  return !!(localStorage.getItem('cargo_token') && localStorage.getItem('cargo_access') === '1');
 }
+
+/* Бесплатный тариф с ограничениями: нет активной оплаты и trial истёк. */
 function isFreeTierLocked(){
-  if (isPaidUser() && localStorage.getItem('cargo_access') === '1') return false;
+  if (isPaidUser()) return false;
   return !getTrialInfo().isTrial;
 }
 
 function checkDemoLimits(){
-  if (isPaidUser()) return; // у подписчиков нет лимитов
+  if (isPaidUser()) return; // у оплативших нет лимитов и баннеров
   var info = getTrialInfo();
   if (info.isTrial){
     showTrialCounter(info.daysLeft);
@@ -38,7 +41,6 @@ function checkDemoLimits(){
     showFreeTierLimits();
   }
 }
-
 
 function showTrialCounter(daysLeft){
   if (document.getElementById('trialCounterBar')) return;
@@ -73,7 +75,6 @@ function addLockIcons(){
       btn.dataset.locked = '1';
       btn.style.opacity = '0.4';
       btn.style.cursor = 'not-allowed';
-      var originalOnclick = btn.onclick;
       btn.onclick = function(e){
         e.preventDefault();
         e.stopPropagation();
@@ -329,9 +330,9 @@ function toggleImportText(){
   if (show) t.focus();
 }
 
-/* ---- экспорт / импорт (с проверкой trial) ---- */
+/* ---- экспорт / импорт (с проверкой бесплатного тарифа) ---- */
 function exportAllData(){
-  if (!isPaidUser() && !getTrialInfo().isTrial){
+  if (isFreeTierLocked()){
     alert('Экспорт данных недоступен на бесплатном тарифе. Оформите подписку (299₽/мес).');
     return;
   }
@@ -364,7 +365,7 @@ function applyImported(data){
   return { count:n, boxes: Array.isArray(norm[K.boxes]) ? norm[K.boxes].length : 0 };
 }
 function importAllData(e){
-  if (!isPaidUser() && !getTrialInfo().isTrial){
+  if (isFreeTierLocked()){
     alert('Импорт данных недоступен на бесплатном тарифе. Оформите подписку (299₽/мес).');
     e.target.value = '';
     return;
@@ -387,7 +388,7 @@ function importAllData(e){
   r.readAsText(f);
 }
 function importFromText(){
-  if (!isPaidUser() && !getTrialInfo().isTrial){
+  if (isFreeTierLocked()){
     alert('Импорт данных недоступен на бесплатном тарифе. Оформите подписку (299₽/мес).');
     return;
   }
