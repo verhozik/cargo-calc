@@ -85,7 +85,6 @@
     });
   }
 
-  /* ---------- стили ---------- */
   var css = ""
     + "#modeAnalytics{--a-bg:#F2F0E9;--a-surface:#FBFAF6;--a-card:#fff;--a-ink:#26251F;--a-ink2:#6B675B;--a-ink3:#9B9689;--a-green:#3F6B4C;--a-green-d:#2F5239;--a-green-s:#E4EDE5;--a-amber:#C08A2E;--a-amber-s:#F7EEDC;--a-clay:#B4503C;--a-steel:#3E6B8A;--a-steel-s:#E3EBF1;--a-teal:#2E7C6F;--a-plum:#7A4A6B;--a-line:#E0DBCC}"
     + "#modeAnalytics .an-shell{display:grid;grid-template-columns:288px 1fr;gap:14px;align-items:start}"
@@ -185,14 +184,13 @@
     + "@media(max-width:960px){#modeAnalytics .an-shell{grid-template-columns:1fr}#modeAnalytics .an-ctl{position:static;max-height:none}#modeAnalytics .an-grid{grid-template-columns:1fr}}";
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  /* ---------- монтаж вкладки и режима ---------- */
   function mount() {
     if (document.getElementById('modeAnalytics')) { root = document.getElementById('modeAnalytics'); return; }
     var tabs = document.querySelectorAll('.tabs'), row = tabs[1] || tabs[0];
     if (row) {
       var t = document.createElement('div');
       t.className = 'tab'; t.setAttribute('data-mode', 'Analytics');
-      t.innerHTML = (typeof ic === 'function' ? ic('trend') : '') + ' Аналитика';
+      t.textContent = 'Аналитика';
       t.addEventListener('click', function () { switchMode('Analytics'); });
       row.appendChild(t);
     }
@@ -226,16 +224,16 @@
       + '<div class="an-h">Действия</div>'
       + '<div class="an-btnrow"><button class="an-btn sec" id="anReset">Сброс</button><button class="an-btn amb" id="anRand">Рандом демо</button></div>'
       + '<button class="an-btn sec" id="anDemoBtn">Демо-данные</button>'
-      + '<button class="an-btn sec" id="anSaveView">💾 Сохранить представление</button>'
-      + '<button class="an-btn" id="anCsvItems">⬇ Excel: товары</button>'
-      + '<button class="an-btn" id="anCsvSum">⬇ Excel: коробки</button>'
-      + '<button class="an-btn sec" id="anPng">🖼 PNG: структура</button>'
+      + '<button class="an-btn sec" id="anSaveView">Сохранить представление</button>'
+      + '<button class="an-btn" id="anCsvItems">Excel: товары</button>'
+      + '<button class="an-btn" id="anCsvSum">Excel: коробки</button>'
+      + '<button class="an-btn sec" id="anPng">PNG: структура</button>'
       + '</aside>'
       + '<div class="an-main">'
       + '<div class="an-kpis" id="anKpis"></div>'
       + '<div class="an-bulk" id="anBulk"><b id="anBulkN"></b><button class="an-btn dgr" id="anBulkExcl">Исключить выбранные</button><button class="an-btn sec" id="anBulkBack">Вернуть в анализ</button><button class="an-btn sec" id="anBulkNone">Снять выделение</button></div>'
       + '<div class="an-grid">'
-      + '<div class="an-panel"><h3>Структура себестоимости <button id="anPngHint">png ↓</button></h3><canvas id="anDonut"></canvas><div class="an-legend" id="anLeg"></div></div>'
+      + '<div class="an-panel"><h3>Структура себестоимости <button id="anPngHint">png</button></h3><canvas id="anDonut"></canvas><div class="an-legend" id="anLeg"></div></div>'
       + '<div class="an-panel"><h3 id="anHGroup">Расходы по коробкам</h3><canvas id="anGroupC"></canvas></div>'
       + '<div class="an-panel"><h3>Динамика по месяцам</h3><canvas id="anMonth"></canvas></div>'
       + '<div class="an-panel"><h3 id="anHTop">Топ товаров</h3><canvas id="anTop"></canvas></div>'
@@ -253,7 +251,6 @@
     bind();
   }
 
-  /* ---------- графики ---------- */
   function ctx(id) { var c = document.getElementById(id); if (!c) return null; var dpr = Math.min(2, window.devicePixelRatio || 1); var w = c.clientWidth, h = c.clientHeight; if (!w || !h) return null; c.width = Math.max(1, w * dpr); c.height = Math.max(1, h * dpr); var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return { g: g, w: w, h: h, c: c }; }
   function hot(c, x, y, w, h, label) { HOTS.push({ c: c, x: x, y: y, w: w, h: h, label: label }); }
   function donut() {
@@ -329,7 +326,6 @@
     });
   }
 
-  /* ---------- таблицы, bulk, drawer ---------- */
   function tables() {
     var by = {}; ROWS.forEach(function (r) { var c = by[r.cargo] || (by[r.cargo] = { l: 0, w: 0, q: 0, m: 0 }); c.l += r.landed; c.w += r.w; c.q += r.qty; c.m += r.margin; });
     var ck = Object.keys(by).sort(function (a, b) { return by[b].l - by[a].l; });
@@ -363,7 +359,7 @@
     h += '<div class="drow"><span>Себестоимость партии</span><b>' + money(it.landed) + '</b></div><div class="drow"><span>Себестоимость / шт</span><b>' + money(it.unit) + '</b></div><div class="drow"><span>План продаж</span><b>' + money(it.target) + '</b></div><div class="drow"><span>Маржа</span><b style="color:' + (it.margin >= 0 ? '#3F6B4C' : '#B4503C') + '">' + money(it.margin) + '</b></div>';
     h += '<button class="an-btn" id="anDOpen">Открыть калькулятор</button>';
     if (it.url) h += '<button class="an-btn sec" id="anDUrl">Открыть площадку</button>';
-    h += '<button class="an-btn sec" id="anDCsv">⬇ CSV этой позиции</button>';
+    h += '<button class="an-btn sec" id="anDCsv">CSV этой позиции</button>';
     h += '<button class="an-btn ' + (it.excl ? 'sec' : 'dgr') + '" id="anDExcl">' + (it.excl ? 'Вернуть в анализ' : 'Исключить из анализа') + '</button>';
     document.getElementById('anDBody').innerHTML = h;
     document.getElementById('anDOpen').onclick = function () { closeDrawer(); switchMode('boxes'); };
@@ -383,7 +379,6 @@
     var b = new Blob([s], { type: 'text/csv;charset=utf-8' }); var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
 
-  /* ---------- представления ---------- */
   function renderViews() {
     var host = document.getElementById('anViews');
     host.innerHTML = VIEWS.map(function (v, i) { return '<span class="an-vchip' + (i === CURVIEW ? ' on' : '') + '" draggable="true" data-v="' + i + '"><span data-apply="' + i + '">' + v.name + '</span><button data-del="' + i + '" title="Удалить">✕</button></span>'; }).join('') || '<span style="font:600 12px inherit;color:var(--a-ink3)">Сохранённых представлений нет — настройте фильтры и нажмите «Сохранить представление».</span>';
