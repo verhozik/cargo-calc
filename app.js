@@ -24,6 +24,10 @@ function getTrialInfo(){
 function isPaidUser(){
   return !!localStorage.getItem('cargo_token');
 }
+function isFreeTierLocked(){
+  if (isPaidUser() && localStorage.getItem('cargo_access') === '1') return false;
+  return !getTrialInfo().isTrial;
+}
 
 function checkDemoLimits(){
   if (isPaidUser()) return; // у подписчиков нет лимитов
@@ -34,6 +38,7 @@ function checkDemoLimits(){
     showFreeTierLimits();
   }
 }
+
 
 function showTrialCounter(daysLeft){
   if (document.getElementById('trialCounterBar')) return;
