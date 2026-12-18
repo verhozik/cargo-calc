@@ -380,43 +380,288 @@
 <script src="nav.js"></script>
  <script src="analytics.js"></script> 
 <style>
-/* ===== компактный инфо-блок коробки: бьём по ТЕГАМ, не по классам ===== */
-#boxInfoWrap, #modeBoxEdit .card { font-size:14px; }
+/* ===== современный компактный вид плиток коробки ===== */
 
-/* заголовки: мелкие, капсом, серые — вместо кричащих больших */
-#boxInfoWrap label, #modeBoxEdit .card > label {
-  font-size:10.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase;
-  color:var(--text3,#9B9689); margin:0 0 3px; display:flex; align-items:center; gap:5px;
+/* сама плитка: компактная, с тонкой рамкой */
+.uxt {
+  padding: 9px 11px !important;
+  min-height: auto !important;
+  border: 1px solid var(--line, #E0DBCC) !important;
+  border-radius: 6px !important;
+  background: var(--surface, #FBFAF6) !important;
+  box-shadow: 0 1px 2px rgba(38,37,31,.04) !important;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
 }
-/* иконки внутри заголовков — уменьшить */
-#boxInfoWrap label .ic, #modeBoxEdit .card > label .ic { width:13px; height:13px; opacity:.7; }
-
-/* поля и селекты: плотнее, числовым шрифтом, без лишних рамок */
-#boxInfoWrap input, #boxInfoWrap select,
-#modeBoxEdit .card input, #modeBoxEdit .card select {
-  font-size:14px; font-weight:700; color:var(--accent,#3F6B4C);
-  padding:6px 8px; margin:0; border-radius:5px; font-variant-numeric:tabular-nums;
+.uxt:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(38,37,31,.08);
+  border-color: var(--green, #3F6B4C);
 }
-#boxInfoWrap input:focus, #boxInfoWrap select:focus {
-  outline:none; box-shadow:0 0 0 2px var(--amber,#C08A2E);
+.uxt.drag-slot { opacity: .4; }
+
+/* заголовок плитки: маленькая серая подпись, НЕ капс */
+.uxt-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.uxt-l {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: .3px !important;
+  text-transform: none !important;
+  color: var(--ink3, #9B9689) !important;
+  margin: 0 !important;
+}
+.uxt-t {
+  display: flex;
+  gap: 3px;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.uxt:hover .uxt-t { opacity: 1; }
+.uxt-t button {
+  background: none !important;
+  border: none !important;
+  padding: 2px !important;
+  color: var(--ink3) !important;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.uxt-t button:hover { color: var(--amber, #C08A2E); }
+.uxt-t button svg { width: 12px; height: 12px; }
+
+/* тело плитки: поле/селект */
+.uxt-b input,
+.uxt-b select,
+.uxt-b textarea {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--green-d, #2F5239) !important;
+  padding: 4px 6px !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  width: 100% !important;
+  font-variant-numeric: tabular-nums;
+}
+.uxt-b input:focus,
+.uxt-b select:focus,
+.uxt-b textarea:focus {
+  background: var(--card, #fff) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 0 0 2px var(--amber, #C08A2E) !important;
+  outline: none !important;
+}
+.uxt-b label {
+  display: none !important; /* прячем дублирующие label внутри плиток */
 }
 
-/* подсказки — тише и меньше */
-#boxInfoWrap .field-hint, #modeBoxEdit .field-hint {
-  font-size:11px; color:var(--text3,#9B9689); margin:4px 0 0; line-height:1.35;
+/* широкие плитки */
+.uxt.w2 { grid-column: span 2; }
+.uxt.w3 { grid-column: span 3; }
+
+/* тулбар плиток: компактнее */
+.ux-toolbar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding: 6px 0;
+}
+.ux-chip {
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  border-radius: 4px !important;
+  border: 1px solid var(--line, #E0DBCC) !important;
+  background: var(--surface, #FBFAF6) !important;
+  color: var(--ink2, #6B675B) !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+.ux-chip:hover { background: var(--green-s, #E4EDE5); color: var(--green-d); }
+.ux-chip.on { background: var(--green, #3F6B4C); color: #fff; border-color: var(--green); }
+.ux-chip.still { cursor: default; border-style: dashed; }
+.ux-chip.still:hover { background: var(--surface); }
+.ux-chip svg { width: 13px; height: 13px; }
+
+/* скрытые плитки */
+.ux-hidden {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.ux-hidden .t { font-weight: 600; margin-right: 4px; }
+
+/* строка названия коробки */
+.ux-namebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line, #E0DBCC);
+}
+.ux-namebar #boxName {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  color: var(--green-d, #2F5239) !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 4px 0 !important;
+  flex: 1;
+}
+.ux-namebar #boxName:focus {
+  background: var(--card) !important;
+  border-radius: 4px !important;
+  padding: 4px 8px !important;
+  box-shadow: 0 0 0 2px var(--amber) !important;
+}
+.ux-namebar .dd-wrap { flex: none; }
+.ux-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
-/* сетки строк — плотнее */
-#boxInfoWrap .two-col, #boxInfoWrap .rate-row, #modeBoxEdit .two-col { gap:8px; }
-#boxInfoWrap .rate-block label, #boxInfoWrap .two-col label { font-size:10px; }
-#boxInfoWrap .box-delivery-row { gap:6px; padding:4px 0; }
-#boxInfoWrap .box-delivery-row label { font-size:10.5px; min-width:64px; }
-#boxInfoWrap .box-delivery-row input { flex:1; min-width:0; }
-#boxInfoWrap .box-delivery-row select { width:60px; flex:none; }
+/* свёрнутый трек: компактная сводка */
+.ux-sum {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin: 6px 0;
+  background: var(--surface);
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: var(--ink2);
+  cursor: pointer;
+}
+.ux-sum b { color: var(--green-d); font-variant-numeric: tabular-nums; }
+.ux-sum .hintline { margin-left: auto; font-size: 11px; color: var(--ink3); }
 
-/* карточки секции редактирования — меньше воздуха */
-#modeBoxEdit .card { padding:12px 14px; }
-#modeBoxEdit .card + .card { margin-top:10px; }
+/* тулбар треков */
+#uxTrackBar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+/* подсказки ⓘ */
+.ux-i {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink3);
+  font-size: 10px;
+  font-weight: 700;
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+  padding: 0;
+  line-height: 1;
+}
+.ux-i.wide { right: 8px; }
+.ux-i:hover, .ux-i.on { background: var(--amber); color: #fff; border-color: var(--amber); }
+#uxTip {
+  position: fixed;
+  z-index: 400;
+  background: var(--ink, #26251F);
+  color: var(--bg, #F2F0E9);
+  padding: 10px 13px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  max-width: 300px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s;
+}
+#uxTip.on { opacity: 1; }
+#uxTip b { display: block; margin-bottom: 4px; color: var(--amber); font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+
+/* drag-ghost плитки */
+.ux-ghost {
+  position: fixed;
+  z-index: 500;
+  background: var(--green, #3F6B4C);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ux-ghost svg { width: 14px; height: 14px; }
+.ux-line {
+  height: 3px;
+  background: var(--amber);
+  border-radius: 2px;
+  margin: 2px 0;
+}
+
+/* логотип карго в форме */
+.ux-logobox {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--surface);
+  border-radius: 6px;
+  border: 1px dashed var(--line);
+}
+.ux-logobox img, .ux-logobox .ph {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.ux-logobox .ph svg { width: 22px; height: 22px; color: var(--ink3); }
+
+/* логотип в шапке коробки */
+.ux-namebar .ux-logo {
+  width: 32px;
+  height: 32px;
+}
 </style>
 </body>
 </html>
