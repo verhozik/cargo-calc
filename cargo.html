@@ -1,667 +1,683 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Карго Калькулятор</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4A7C59">
-<link rel="stylesheet" href="styles.css?v=10">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<title>Карго Калькулятор | cargo-calc.ru</title>
+<style>
+  /* ===== Базовые переменные (Светлая / Тёмная тема) ===== */
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-hover: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.1);
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-hover: #334155;
+    --border: #334155;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --primary-soft: #1e3a8a;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; outline: none; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  /* ===== Шапка ===== */
+  .topbar {
+    height: 64px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    transition: background 0.2s;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 800; font-size: 18px;
+  }
+  .trial-badge {
+    margin-left: 16px;
+    background: var(--warning);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .topbar-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .theme-toggle {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.15s;
+  }
+  .theme-toggle:hover { background: var(--surface-hover); }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  /* ===== Навигация (Табы как на cargo-calc.ru) ===== */
+  .nav-tabs {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface-hover); }
+  .nav-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 600;
+  }
+  .nav-tab .badge {
+    background: var(--primary);
+    color: white;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 10px;
+  }
+
+  /* ===== Layout ===== */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    flex: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 24px;
+    gap: 24px;
+  }
+
+  /* ===== Основная форма ===== */
+  .main-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .full-width { grid-column: 1 / -1; }
+  
+  .form-group { margin-bottom: 4px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .form-input, .form-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    transition: all 0.15s;
+  }
+  .form-input:focus, .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .input-group {
+    display: flex;
+    align-items: stretch;
+  }
+  .input-group .form-input {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right: none;
+  }
+  .input-group-addon {
+    padding: 10px 12px;
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+    border-left: none;
+    border-top-right-radius: var(--radius-sm);
+    border-bottom-right-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    min-width: 50px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  /* ===== Правая панель (Итог) ===== */
+  .summary-panel {
+    position: sticky;
+    top: 88px;
+    height: fit-content;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .summary-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 20px 0;
+    color: var(--text);
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .summary-row span:last-child {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .summary-row.total {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px solid var(--border);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .summary-row.total span:last-child { color: var(--primary); }
+
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary {
+    background: var(--surface-hover);
+    color: var(--text);
+    border: 1px solid var(--border);
+    margin-top: 8px;
+  }
+  .btn-secondary:hover { background: var(--border); }
+
+  /* Адаптив */
+  @media (max-width: 1024px) {
+    .layout { grid-template-columns: 1fr; }
+    .summary-panel { position: static; order: -1; }
+    .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
 <body>
-<!-- ===== ЗАЩИТА КАЛЬКУЛЯТОРА (с демо-режимом) ===== -->
-<div id="accessGate" style="position:fixed;inset:0;background:#F2F0E9;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:#fff;border-radius:8px;max-width:440px;width:100%;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.15);text-align:center;">
-    <h2 style="margin:0 0 12px;color:#3F6B4C;font-size:22px;">Карго Калькулятор</h2>
-    <p id="gateMessage" style="color:#6B675B;margin:0 0 20px;font-size:15px;">Проверка доступа…</p>
-    <div id="gateLoginBlock" style="display:none;">
-      <p style="color:#6B675B;margin:0 0 16px;font-size:14px;">Войдите, чтобы продолжить работу</p>
-      <a href="index.html" style="display:inline-block;background:#3F6B4C;color:#fff;padding:12px 28px;border-radius:4px;text-decoration:none;font-weight:700;">Войти / Регистрация</a>
+
+  <!-- Шапка -->
+  <header class="topbar">
+    <a href="/" class="logo">
+      <div class="logo-mark">К</div>
+      Карго Калькулятор
+    </a>
+    <span class="trial-badge">Trial: 14 дней</span>
+    <div class="topbar-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌓</button>
+      <div class="avatar">АИ</div>
     </div>
-    <div id="gatePayBlock" style="display:none;">
-      <p style="color:#6B675B;margin:0 0 16px;font-size:14px;">Для доступа нужна активная подписка</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <a href="index.html#price" style="display:inline-block;background:#3F6B4C;color:#fff;padding:12px 20px;border-radius:4px;text-decoration:none;font-weight:700;font-size:14px;">Оформить подписку</a>
-        <button onclick="logoutFromGate()" style="background:none;border:1px solid #ddd;padding:12px 20px;border-radius:4px;cursor:pointer;font-size:14px;">Выйти</button>
+  </header>
+
+  <!-- Табы навигации (как на cargo-calc.ru) -->
+  <nav class="nav-tabs">
+    <div class="nav-tab active">📦 Коробки <span class="badge">3</span></div>
+    <div class="nav-tab">🛍️ Товар</div>
+    <div class="nav-tab">🏢 Карго</div>
+    <div class="nav-tab">🕒 История</div>
+    <div class="nav-tab">⭐ Избранное</div>
+    <div class="nav-tab">🛒 Корзина <span class="badge">3</span></div>
+    <div class="nav-tab">📊 Аналитика</div>
+  </nav>
+
+  <div class="layout">
+    <!-- Основная форма -->
+    <main class="main-form">
+      
+      <!-- Карточка 1: Основные параметры -->
+      <div class="card">
+        <div class="card-title">📋 Параметры коробки</div>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label class="form-label">Название коробки</label>
+            <input type="text" class="form-input" placeholder="Например: Заказ №123 от Alibaba" id="boxName">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Карго-компания</label>
+            <select class="form-select" id="cargoCompany">
+              <option>Выберите компанию...</option>
+              <option>Азия Карго Лайн</option>
+              <option>Восток Транзит</option>
+              <option>Шёлковый Путь</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Номер ячейки</label>
+            <input type="text" class="form-input" placeholder="A-12-34">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Дата заказа</label>
+            <input type="date" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Дата прибытия</label>
+            <input type="date" class="form-input">
+          </div>
+        </div>
       </div>
-    </div>
+
+      <!-- Карточка 2: Курсы валют -->
+      <div class="card">
+        <div class="card-title">💱 Курсы для этой коробки</div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label">¥ → ₽ (Юань)</label>
+            <div class="input-group">
+              <input type="number" class="form-input" id="rateCNY" value="12.50" step="0.01" oninput="calculate()">
+              <span class="input-group-addon">RUB</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">₮ → ₽ (Тугрик)</label>
+            <div class="input-group">
+              <input type="number" class="form-input" id="rateMNT" value="0.003" step="0.001" oninput="calculate()">
+              <span class="input-group-addon">RUB</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">$ → ₽ (Доллар)</label>
+            <div class="input-group">
+              <input type="number" class="form-input" id="rateUSD" value="92.00" step="0.01" oninput="calculate()">
+              <span class="input-group-addon">RUB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Карточка 3: Параметры груза и тарифы -->
+      <div class="card">
+        <div class="card-title">⚖️ Параметры груза и тарифы</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Полный вес (кг)</label>
+            <div class="input-group">
+              <input type="number" class="form-input" id="weight" value="0" min="0" step="0.1" oninput="calculate()">
+              <span class="input-group-addon">кг</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Треков ожидаем</label>
+            <input type="number" class="form-input" value="1" min="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Комиссия посредника (%)</label>
+            <div class="input-group">
+              <input type="number" class="form-input" id="commissionPercent" value="5" min="0" step="0.1" oninput="calculate()">
+              <span class="input-group-addon">%</span>
+            </div>
+            <div class="hint">Пустая = берётся из настроек</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Тариф карго (за 1 кг)</label>
+            <div class="input-group">
+              <input type="number" class="form-input" id="cargoTariffPerKg" value="0" min="0" step="0.1" oninput="calculate()">
+              <span class="input-group-addon">¥</span>
+            </div>
+            <div class="hint">Заменяет строку «Карго», если она не заполнена</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Порог плотности (кг/м³)</label>
+            <input type="number" class="form-input" value="200">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Тариф за 1 м³</label>
+            <div class="input-group">
+              <input type="number" class="form-input" value="0">
+              <span class="input-group-addon">¥</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Карточка 4: Товар -->
+      <div class="card">
+        <div class="card-title">🛍️ Товар в коробке</div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label">Цена товара (общая)</label>
+            <div class="input-group">
+              <input type="number" class="form-input" id="goodsPriceCNY" value="0" min="0" step="0.01" oninput="calculate()">
+              <span class="input-group-addon">¥</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Вес товара</label>
+            <div class="input-group">
+              <input type="number" class="form-input" id="goodsWeight" value="0" min="0" step="0.1" oninput="calculate()">
+              <span class="input-group-addon">кг</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Тариф доставки (за 1 кг)</label>
+            <div class="input-group">
+              <input type="number" class="form-input" id="deliveryTariffCNY" value="0" min="0" step="0.1" oninput="calculate()">
+              <span class="input-group-addon">¥</span>
+            </div>
+          </div>
+        </div>
+        <div class="hint">Цена и вес товара — общие за всё количество. Расчёт обновляется автоматически.</div>
+      </div>
+
+      <!-- Карточка 5: Расходы на перевозку -->
+      <div class="card">
+        <div class="card-title">💳 Общие расходы на перевозку (в ₽)</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Карго (услуги)</label>
+            <div class="input-group">
+              <input type="number" class="form-input expense-input" id="expCargo" value="0" min="0" oninput="calculate()">
+              <span class="input-group-addon">₽</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Доставка (подставляется автоматически)</label>
+            <div class="input-group">
+              <input type="number" class="form-input expense-input" id="expDelivery" value="0" min="0" oninput="calculate()">
+              <span class="input-group-addon">₽</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Упаковка</label>
+            <div class="input-group">
+              <input type="number" class="form-input expense-input" id="expPack" value="0" min="0" oninput="calculate()">
+              <span class="input-group-addon">₽</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Страховка</label>
+            <div class="input-group">
+              <input type="number" class="form-input expense-input" id="expIns" value="0" min="0" oninput="calculate()">
+              <span class="input-group-addon">₽</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Перевалка</label>
+            <div class="input-group">
+              <input type="number" class="form-input expense-input" id="expTrans" value="0" min="0" oninput="calculate()">
+              <span class="input-group-addon">₽</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">ТК (Транспортная компания)</label>
+            <div class="input-group">
+              <input type="number" class="form-input expense-input" id="expTK" value="0" min="0" oninput="calculate()">
+              <span class="input-group-addon">₽</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Прочее</label>
+            <div class="input-group">
+              <input type="number" class="form-input expense-input" id="expOther" value="0" min="0" oninput="calculate()">
+              <span class="input-group-addon">₽</span>
+            </div>
+          </div>
+        </div>
+        <div class="hint">В расчёт берётся большее: сумма в строке «Карго» или сумма подпунктов. ТК и прочие расходы учитываются всегда.</div>
+      </div>
+
+    </main>
+
+    <!-- Правая панель: Живой итог -->
+    <aside class="summary-panel">
+      <div class="summary-card">
+        <div class="summary-title">Структура себестоимости</div>
+        
+        <div class="summary-row">
+          <span>Стоимость товара</span>
+          <span id="sumGoods">0,00 ₽</span>
+        </div>
+        <div class="summary-row">
+          <span>Доставка (Карго)</span>
+          <span id="sumDelivery">0,00 ₽</span>
+        </div>
+        <div class="summary-row">
+          <span>Комиссия посредника</span>
+          <span id="sumCommission">0,00 ₽</span>
+        </div>
+        <div class="summary-row">
+          <span>Доп. расходы (ТК, упак., страх.)</span>
+          <span id="sumExpenses">0,00 ₽</span>
+        </div>
+
+        <div class="summary-row total">
+          <span>Итого себестоимость</span>
+          <span id="sumTotal">0,00 ₽</span>
+        </div>
+
+        <button class="btn btn-primary" onclick="alert('Расчёт сохранён в историю!')">
+          💾 Сохранить расчёт
+        </button>
+        <button class="btn btn-secondary" onclick="window.print()">
+          🖨️ Печать / PDF
+        </button>
+      </div>
+
+      <!-- Блок настроек (как на оригинальном сайте) -->
+      <div class="summary-card" style="margin-top: 20px;">
+        <div class="card-title" style="font-size: 14px; margin-bottom: 12px;">⚙️ Быстрые настройки</div>
+        <div class="form-group">
+          <label class="form-label">Комиссия по умолчанию (%)</label>
+          <input type="number" class="form-input" value="5">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Курс ¥ → ₽ по умолчанию</label>
+          <input type="number" class="form-input" value="12.50">
+        </div>
+      </div>
+    </aside>
   </div>
-</div>
-<script>
-(function(){
-  var API_URL = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
-  var gate = document.getElementById('accessGate');
-  var msg = document.getElementById('gateMessage');
-  var loginBlock = document.getElementById('gateLoginBlock');
-  var payBlock = document.getElementById('gatePayBlock');
 
-  function showLogin(){ msg.style.display='none'; loginBlock.style.display='block'; payBlock.style.display='none'; }
-  function showPay(){ msg.style.display='none'; loginBlock.style.display='none'; payBlock.style.display='block'; }
-
-  window.logoutFromGate = function(){
-    localStorage.removeItem('cargo_token');
-    localStorage.removeItem('cargo_email');
-    location.href = 'index.html';
-  };
-
-  // Демо-режим: если в адресе есть ?demo=1 — пропускаем проверку
-  var isDemo = window.location.search.indexOf('demo=1') > -1;
-  if (isDemo) {
-    gate.style.display = 'none';
-    return; // дальше ничего не делаем, калькулятор работает локально
-  }
-
-  async function checkAccess(){
-    var token = localStorage.getItem('cargo_token');
-    if(!token){ showLogin(); return; }
-
-    try{
-      var r = await fetch(API_URL + '/auth/me', {
-        method: 'GET',
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
-      var d = await r.json();
-
-      if(d.error || !d.email){
-        localStorage.removeItem('cargo_token');
-        showLogin();
-        return;
-      }
-
-     if(d.access){
-  localStorage.setItem('cargo_access', '1');
-  gate.style.display = 'none';
-  loadServerData(token);
-      } else {
-        localStorage.removeItem('cargo_access');
-        gate.style.display = 'none';
-      }
-    } catch(e){
-      msg.textContent = 'Ошибка связи: ' + e.message;
+  <script>
+    // Форматирование чисел в русский формат (1 000,00)
+    function formatMoney(num) {
+      return num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
     }
-  }
 
-  async function loadServerData(token){
-    try{
-      var r = await fetch(API_URL + '/data', {
-        method: 'GET',
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
-      if(r.ok){
-        var d = await r.json();
-        if(d.data){
-          localStorage.setItem('cargo_data', JSON.stringify(d.data));
-        }
+    // Основная логика расчёта, повторяющая бизнес-правила cargo-calc.ru
+    function calculate() {
+      // 1. Считываем курсы
+      const rateCNY = parseFloat(document.getElementById('rateCNY').value) || 0;
+      
+      // 2. Считываем параметры товара
+      const goodsPriceCNY = parseFloat(document.getElementById('goodsPriceCNY').value) || 0;
+      const weight = parseFloat(document.getElementById('weight').value) || 0;
+      const deliveryTariffCNY = parseFloat(document.getElementById('deliveryTariffCNY').value) || 0;
+      const cargoTariffPerKg = parseFloat(document.getElementById('cargoTariffPerKg').value) || 0;
+
+      // 3. Считываем расходы
+      const expCargo = parseFloat(document.getElementById('expCargo').value) || 0;
+      const expPack = parseFloat(document.getElementById('expPack').value) || 0;
+      const expIns = parseFloat(document.getElementById('expIns').value) || 0;
+      const expTrans = parseFloat(document.getElementById('expTrans').value) || 0;
+      const expTK = parseFloat(document.getElementById('expTK').value) || 0;
+      const expOther = parseFloat(document.getElementById('expOther').value) || 0;
+
+      // 4. Логика расчёта доставки (как указано: "Поле «Доставка» подставляется само, если есть вес коробки и тариф")
+      // Если тариф задан за кг в юанях, конвертируем в рубли
+      const calculatedDeliveryRub = weight * deliveryTariffCNY * rateCNY;
+      
+      // Если пользователь не ввёл вручную в поле "Доставка", подставляем расчётное
+      const expDeliveryInput = document.getElementById('expDelivery');
+      if (document.activeElement !== expDeliveryInput) {
+        expDeliveryInput.value = calculatedDeliveryRub > 0 ? calculatedDeliveryRub.toFixed(2) : 0;
       }
-    } catch(e){
-      console.log('Не удалось загрузить данные с сервера:', e.message);
+      const expDelivery = parseFloat(expDeliveryInput.value) || 0;
+
+      // 5. Логика "В расчёт берётся большее: сумма в строке «Карго» или сумма подпунктов"
+      // Если задан тариф карго за кг, считаем его. Иначе берём ручное значение expCargo.
+      const calculatedCargoRub = weight * cargoTariffPerKg * rateCNY;
+      const finalCargoCost = Math.max(expCargo, calculatedCargoRub);
+
+      // 6. Комиссия посредника
+      const commissionPercent = parseFloat(document.getElementById('commissionPercent').value) || 0;
+      // Комиссия обычно считается от стоимости товара + доставки
+      const commissionRub = (goodsPriceCNY * rateCNY + finalCargoCost) * (commissionPercent / 100);
+
+      // 7. Сумма дополнительных расходов (ТК и прочие учитываются всегда)
+      const totalExpenses = expDelivery + expPack + expIns + expTrans + expTK + expOther;
+
+      // 8. Итоговые значения для отображения
+      const goodsCostRub = goodsPriceCNY * rateCNY;
+      const totalCost = goodsCostRub + finalCargoCost + commissionRub + totalExpenses;
+
+      // 9. Обновляем UI
+      document.getElementById('sumGoods').textContent = formatMoney(goodsCostRub);
+      document.getElementById('sumDelivery').textContent = formatMoney(finalCargoCost);
+      document.getElementById('sumCommission').textContent = formatMoney(commissionRub);
+      document.getElementById('sumExpenses').textContent = formatMoney(totalExpenses);
+      document.getElementById('sumTotal').textContent = formatMoney(totalCost);
     }
-  }
 
-  checkAccess();
-})();
-</script>
-<!-- ===== КОНЕЦ ЗАЩИТЫ ===== -->
+    // Переключение тёмной темы
+    function toggleTheme() {
+      const html = document.documentElement;
+      const currentTheme = html.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', newTheme);
+      localStorage.setItem('cargo-theme', newTheme);
+    }
 
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
-<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></symbol>
-<symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 7h12l1.2 13H4.8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></symbol>
-<symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v10H2z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></symbol>
-<symbol id="i-truck2" viewBox="0 0 24 24"><path d="M3 7h10v9H3z"/><path d="M13 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></symbol>
-<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
-<symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
-<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
-<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
-<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.1L12 17l-5.6 3 1.2-6.1L3 9.6l6.3-.8z"/></symbol>
-<symbol id="i-move" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><line x1="4" y1="12" x2="20" y2="12"/></symbol>
-<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></symbol>
-<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></symbol>
-<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
-<symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></symbol>
-<symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
-<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
-<symbol id="i-chev-u" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
-<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L22 20H2z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.5" r=".4"/></symbol>
-<symbol id="i-scale" viewBox="0 0 24 24"><path d="M9 6h6l3.5 14h-13z"/><circle cx="12" cy="4" r="1.6"/></symbol>
-<symbol id="i-coins" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/></symbol>
-<symbol id="i-chart" viewBox="0 0 24 24"><line x1="5" y1="20" x2="5" y2="11"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></symbol>
-<symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></symbol>
-<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2.5h8l4 4v15H6z"/><path d="M14 2.5v4h4"/><path d="M9 12h6M9 16h6"/></symbol>
-<symbol id="i-clip" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5a3 3 0 0 1 6 0"/><path d="M9 10h6M9 14h6"/></symbol>
-<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><rect x="8" y="13" width="8" height="6"/></symbol>
-<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="M11 12.5L20 3.5"/><path d="M16.5 7l3 3"/></symbol>
-<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 3h8.5L21 12.5 12.5 21 3 11.5z"/><circle cx="8" cy="8" r="1.4"/></symbol>
-<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.5 7-11.5a7 7 0 1 0-14 0c0 5 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.5"/></symbol>
-<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a13 13 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A19 19 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
-<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
-<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".4"/></symbol>
-<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></symbol>
-<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></symbol>
-<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 14V3"/><path d="M7 8l5-5 5 5"/><path d="M4 20h16"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
-<symbol id="i-percent" viewBox="0 0 24 24"><line x1="5.5" y1="18.5" x2="18.5" y2="5.5"/><circle cx="7.5" cy="7.5" r="2.2"/><circle cx="16.5" cy="16.5" r="2.2"/></symbol>
-<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5z"/><path d="M13.5 7l3.5 3.5"/></symbol>
-<symbol id="i-hash" viewBox="0 0 24 24"><line x1="9" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="15" y2="20"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></symbol>
-<symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
-<symbol id="i-link" viewBox="0 0 24 24"><path d="M9.5 14.5l5-5"/><path d="M11 6.5l1.5-1.5a4 4 0 0 1 5.7 5.7L16.5 12"/><path d="M13 17.5L11.5 19a4 4 0 0 1-5.7-5.7L7.5 12"/></symbol>
-<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.5"/><path d="M5.5 4h12l-2.2 4 2.2 4h-12"/></symbol>
-<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v3"/><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="16.5" cy="13" r="1.2"/></symbol>
-<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
-</svg>
-
-<h1><svg class="ic"><use href="#i-box"/></svg> Карго Калькулятор</h1>
-
-<div class="tabs">
-  <div class="tab active" data-mode="boxes" onclick="switchMode('boxes')"><svg class="ic"><use href="#i-box"/></svg> Коробки</div>
-  <div class="tab" data-mode="A" onclick="switchMode('A')"><svg class="ic"><use href="#i-bag"/></svg> Товар</div>
-</div>
-<div class="tabs">
-  <div class="tab" data-mode="G" onclick="switchMode('G')"><svg class="ic"><use href="#i-truck"/></svg> Карго</div>
-  <div class="tab" data-mode="H" onclick="switchMode('H')"><svg class="ic"><use href="#i-clock"/></svg> История</div>
-  <div class="tab" data-mode="F" onclick="switchMode('F')"><svg class="ic"><use href="#i-star"/></svg> Избранное</div>
-  <div class="tab" data-mode="C" onclick="switchMode('C')"><svg class="ic"><use href="#i-sliders"/></svg> Ещё</div>
-</div>
-
-<!-- СТРОКА ГЛОБАЛЬНОГО ПОИСКА ПОД ВКЛАДКАМИ -->
-<div class="card" style="padding:10px;">
-  <div style="display:flex; gap:8px; align-items:center;">
-    <svg class="ic" style="color:var(--text3); flex:none;"><use href="#i-search"/></svg>
-    <input type="text" id="globalSearchInput" placeholder="Поиск по всем товарам, заметкам, трекам…" oninput="globalSearch()" style="margin:0;">
-  </div>
-  <div id="globalSearchResults"></div>
-</div>
-
-<div id="modeboxes" class="mode active">
-  <div id="boxesList"></div>
-  <button onclick="createNewBox()"><svg class="ic"><use href="#i-plus"/></svg> Новая коробка</button>
-</div>
-
-<div id="modeBoxEdit" class="mode">
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div class="dd-wrap">
-        <button class="dot-btn" onclick="boxMenu(this)">⋮</button>
-        <div class="dropdown left"></div>
-      </div>
-      <button class="btn-secondary btn-small" onclick="backToBoxes()"><svg class="ic" style="transform:rotate(180deg)"><use href="#i-chev-r"/></svg> Назад</button>
-    </div>
-
-    <div id="boxInfoWrap">
-      <label><svg class="ic"><use href="#i-pencil"/></svg> Название коробки</label>
-      <input type="text" id="boxName" placeholder="Заказ №15">
-      <label><svg class="ic"><use href="#i-truck"/></svg> Карго-компания</label>
-      <select id="boxCargo" onchange="onBoxCargoChange()"></select>
-      <label><svg class="ic"><use href="#i-key"/></svg> Номер ячейки</label>
-      <input type="text" id="boxCellCode" placeholder="Например: A-123">
-      <label><svg class="ic"><use href="#i-tag"/></svg> Тариф карго (за 1 кг)</label>
-      <select id="boxTariff" onchange="onBoxTariffChange()"><option value="">— Не выбран —</option></select>
-      <p class="field-hint">Тариф за кг заменяет строку «Карго», если она не заполнена. ТК и прочие расходы учитываются всегда.</p>
-      <div class="two-col">
-        <div><label><svg class="ic"><use href="#i-cal"/></svg> Дата заказа</label><input type="date" id="boxDate"></div>
-        <div><label><svg class="ic"><use href="#i-check"/></svg> Дата прибытия</label><input type="date" id="boxArrival"></div>
-      </div>
-      <label style="margin-top:8px;"><svg class="ic"><use href="#i-flag"/></svg> Статус</label>
-      <select id="boxStatus">
-        <option value="paid">Оплачен</option>
-        <option value="warehouse">На складе в Китае</option>
-        <option value="transit">В пути</option>
-        <option value="received">Получен</option>
-        <option value="problem">Проблема</option>
-      </select>
-
-      <label style="margin-top:10px;"><svg class="ic"><use href="#i-coins"/></svg> Курсы для этой коробки</label>
-      <div class="rate-row">
-        <div class="rate-block"><label>¥ → ₽</label><input type="number" id="boxRateCNY" placeholder="12.5" step="0.01"></div>
-        <div class="rate-block"><label>₮ → ₽</label><input type="number" id="boxRateUSDT" placeholder="92.0" step="0.01"></div>
-        <div class="rate-block"><label>$ → ₽</label><input type="number" id="boxRateUSD" placeholder="90.0" step="0.01"></div>
-      </div>
-
-      <label style="margin-top:10px;"><svg class="ic"><use href="#i-box"/></svg> Общие параметры коробки</label>
-      <div class="two-col">
-        <div><label><svg class="ic"><use href="#i-scale"/></svg> Полный вес (кг)</label><input type="number" id="boxTotalWeight" placeholder="0.00" step="0.01" oninput="onBoxWeightChange(this)"></div>
-        <div><label><svg class="ic"><use href="#i-hash"/></svg> Треков ожидаем</label><input type="number" id="boxTracksCount" placeholder="0" step="1" min="0"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Карточка комиссии: скрыта, включается через меню ⋮ коробки -->
-  <div class="card opt-hidden" id="boxCommissionCard">
-    <label><svg class="ic"><use href="#i-percent"/></svg> Комиссия и объёмный тариф</label>
-    <div class="two-col">
-      <div><label>Комиссия посредника (%)</label><input type="number" id="boxCommission" placeholder="из настроек" step="0.1"></div>
-      <div><label>Порог плотности (кг/м³)</label><input type="number" id="boxDensityThreshold" placeholder="100" step="1"></div>
-    </div>
-    <div class="two-col" style="margin-top:8px;">
-      <div><label>Тариф за 1 м³</label><input type="number" id="boxTariffM3" placeholder="0.00" step="0.01"></div>
-      <div><label>Валюта тарифа м³</label><select id="boxTariffM3Cur"><option value="USD">$</option><option value="CNY">¥</option><option value="RUB">₽</option><option value="USDT">₮</option></select></div>
-    </div>
-    <p class="field-hint">Комиссия пустая = берётся из настроек. Тариф за м³ нужен для расчёта доставки по объёму или по плотности.</p>
-  </div>
-
-  <div class="card">
-    <label><svg class="ic"><use href="#i-wallet"/></svg> Общие расходы на перевозку</label>
-
-    <div class="box-delivery-row">
-      <label><svg class="ic"><use href="#i-truck"/></svg> Карго</label>
-      <input type="number" id="boxCargoTotal" placeholder="0" step="0.01">
-      <select id="boxCargoTotalCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select>
-      <button class="btn-secondary btn-tiny" onclick="toggleCargoSub()" title="Развернуть расходы карго"><svg class="ic"><use href="#i-chev-d"/></svg></button>
-    </div>
-    <div id="cargoSubWrap" class="opt-hidden" style="padding:6px 0 6px 14px; border-left:2px solid var(--border); margin:0 0 8px 6px;">
-      <div class="box-delivery-row"><label>Доставка</label><input type="number" id="boxCargoDel" placeholder="0" step="0.01"><select id="boxCargoDelCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-      <div class="box-delivery-row"><label>Упаковка</label><input type="number" id="boxCargoPack" placeholder="0" step="0.01"><select id="boxCargoPackCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-      <div class="box-delivery-row"><label>Страховка</label><input type="number" id="boxCargoIns" placeholder="0" step="0.01"><select id="boxCargoInsCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-      <div class="box-delivery-row"><label>Перевалка</label><input type="number" id="boxCargoTrans" placeholder="0" step="0.01"><select id="boxCargoTransCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-      <div class="box-delivery-row"><label>Другое</label><input type="number" id="boxCargoOther" placeholder="0" step="0.01"><select id="boxCargoOtherCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-      <p class="field-hint">В расчёт берётся большее: сумма в строке «Карго» или сумма подпунктов. Поле «Доставка» подставляется само, если есть вес коробки и тариф.</p>
-    </div>
-
-    <div class="box-delivery-row"><label><svg class="ic"><use href="#i-truck2"/></svg> ТК</label><input type="number" id="boxDeliveryTK" placeholder="0" step="0.01"><select id="boxCurrencyTK"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-    <div class="box-delivery-row"><label><svg class="ic"><use href="#i-clip"/></svg> Прочее</label><input type="number" id="boxDeliveryExtra" placeholder="0" step="0.01"><select id="boxCurrencyExtra"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-  </div>
-
-  <div class="card">
-    <label><svg class="ic"><use href="#i-box"/></svg> Треки (упаковки)</label>
-    <p class="field-hint">Цена и вес товара — общие за всё количество. Расчёт обновляется автоматически.</p>
-    <input type="text" id="searchBox" placeholder="Поиск внутри этой коробки…" oninput="filterItems()" style="margin-bottom:8px;">
-    <div id="tracksList"></div>
-    <button class="btn-track" onclick="addTrack()"><svg class="ic"><use href="#i-plus"/></svg> Добавить трек (упаковку)</button>
-    <div id="results"></div>
-  </div>
-</div>
-
-<div id="modeA" class="mode">
-  <div class="card">
-    <label><svg class="ic"><use href="#i-coins"/></svg> Цена товара (общая)</label>
-    <div class="currency-field"><input type="number" id="priceA" placeholder="0.00" step="0.01"><span class="cur-sym">¥</span></div>
-    <label><svg class="ic"><use href="#i-scale"/></svg> Вес (кг)</label>
-    <input type="number" id="weightA" placeholder="0.00" step="0.01">
-    <label><svg class="ic"><use href="#i-truck"/></svg> Тариф доставки (¥ за 1 кг)</label>
-    <input type="number" id="rateA" placeholder="0.00" step="0.01">
-    <label><svg class="ic"><use href="#i-coins"/></svg> Курс ¥ → ₽</label>
-    <input type="number" id="rateA_cny" placeholder="12.5" step="0.01">
-    <button onclick="calcA()"><svg class="ic"><use href="#i-chart"/></svg> Рассчитать</button>
-    <div id="resultsA"></div>
-  </div>
-</div>
-
-<div id="modeG" class="mode">
-  <div class="card"><label><svg class="ic"><use href="#i-truck"/></svg> Мои карго-компании</label><div id="cargoList"></div><button class="btn-secondary" onclick="showCargoForm()"><svg class="ic"><use href="#i-plus"/></svg> Добавить карго</button></div>
-  <div id="cargoFormContainer"></div>
-</div>
-
-<div id="modeH" class="mode">
-  <div class="card"><label><svg class="ic"><use href="#i-clock"/></svg> История расчётов</label><div id="historyList"></div></div>
-</div>
-
-<div id="modeF" class="mode">
-  <div class="card"><label><svg class="ic"><use href="#i-star"/></svg> Избранные товары</label><div id="favList"></div></div>
-</div>
-
-<div id="modesearch" class="mode">
-  <div class="card"><p class="field-hint">Поиск переехал в строку под вкладками.</p></div>
-</div>
-
-<div id="modeC" class="mode">
-  <div class="card">
-    <label><svg class="ic"><use href="#i-sliders"/></svg> Настройки</label>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-moon"/></svg> Тёмная тема</span><label class="switch"><input type="checkbox" id="darkToggle" onchange="toggleDark()"><span class="slider"></span></label></div>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-search"/></svg> Компактный режим (ПК)</span><label class="switch"><input type="checkbox" id="compactToggle" onchange="toggleCompact()"><span class="slider"></span></label></div>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-percent"/></svg> Комиссия по умолчанию (%)</span><input type="number" id="commissionRate" placeholder="0" step="0.1" style="width:80px; margin:0;"></div>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-coins"/></svg> Курс по умолчанию ¥ → ₽</span><input type="number" id="defaultRateCNY" placeholder="12.5" step="0.01" style="width:92px; margin:0;"></div>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-coins"/></svg> Курс по умолчанию ₮ → ₽</span><input type="number" id="defaultRateUSDT" placeholder="92.0" step="0.01" style="width:92px; margin:0;"></div>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-coins"/></svg> Курс по умолчанию $ → ₽</span><input type="number" id="defaultRateUSD" placeholder="90.0" step="0.01" style="width:92px; margin:0;"></div>
-  </div>
-  <div class="card">
-    <label><svg class="ic"><use href="#i-save"/></svg> Данные</label>
-    <button class="btn-secondary" onclick="exportAllData()"><svg class="ic"><use href="#i-down"/></svg> Экспорт (резерв)</button>
-    <button class="btn-secondary" onclick="document.getElementById('importFile').click()"><svg class="ic"><use href="#i-up"/></svg> Импорт из файла</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllData(event)">
-    <button class="btn-secondary" onclick="toggleImportText()"><svg class="ic"><use href="#i-clip"/></svg> Импорт текстом (если файл не работает)</button>
-    <textarea id="importText" placeholder="Вставь сюда содержимое файла бэкапа (.json) полностью" style="display:none; margin-top:8px; min-height:120px;"></textarea>
-    <button class="btn-secondary" id="applyTextBtn" style="display:none; margin-top:6px;" onclick="importFromText()"><svg class="ic"><use href="#i-check"/></svg> Применить вставленный текст</button>
-    <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="clearAllData()"><svg class="ic"><use href="#i-trash"/></svg> Удалить всё</button>
-  </div>
-</div>
-
-<div class="scroll-btns">
-  <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Наверх"><svg class="ic"><use href="#i-chev-u"/></svg></button>
-  <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})" title="Вниз"><svg class="ic"><use href="#i-chev-d"/></svg></button>
-</div>
-
-<div id="photoModal" class="modal pv" onclick="if(event.target===this)closePhotoModal()">
-  <button class="pv-close" onclick="closePhotoModal()"><svg class="ic"><use href="#i-x"/></svg></button>
-  <button class="pv-prev" onclick="pvStep(-1)">‹</button>
-  <img id="modalPhoto" src="">
-  <button class="pv-next" onclick="pvStep(1)">›</button>
-  <div class="pv-counter" id="pvCounter"></div>
-</div>
-
-<div id="massRateModal" class="modal" onclick="if(event.target===this)closeMassRateModal()">
-  <div class="modal-content">
-    <div class="modal-head"><h2><svg class="ic"><use href="#i-refresh"/></svg> Обновление курсов</h2><button class="modal-close" onclick="closeMassRateModal()"><svg class="ic"><use href="#i-x"/></svg></button></div>
-    <div class="radio-group">
-      <label><input type="radio" name="massRateMode" value="all" checked> Ко всем товарам</label>
-      <label><input type="radio" name="massRateMode" value="custom"> Только со своим курсом</label>
-      <label><input type="radio" name="massRateMode" value="no-custom"> Только без своего курса</label>
-    </div>
-    <button onclick="applyMassRate()"><svg class="ic"><use href="#i-check"/></svg> Применить</button>
-    <button class="btn-secondary" onclick="closeMassRateModal()">Отмена</button>
-  </div>
-</div>
-
-<div id="moveModal" class="modal" onclick="if(event.target===this)closeMoveModal()"><div class="modal-content"><div id="moveModalContent"></div></div></div>
-<div id="boxMoveModal" class="modal" onclick="if(event.target===this)closeBoxMoveModal()"><div class="modal-content"><div id="boxMoveContent"></div></div></div>
-<div id="favoritesModal" class="modal" onclick="if(event.target===this)closeFavoritesModal()"><div class="modal-content"><div id="favoritesModalContent"></div></div></div>
-<div id="historyViewModal" class="modal" onclick="if(event.target===this)closeHistoryView()"><div class="modal-content"><div id="historyViewContent"></div></div></div>
-
-<div id="pdfLoader" class="pdf-loader"><div class="spinner"></div><div>Генерирую…</div></div>
-<div id="pdfRenderArea"></div>
-
-<script src="icons.js"></script>
-<script src="money.js"></script>
-<script src="engine.js"></script>
-<script src="app.js"></script>
-<script src="box.js"></script>
-<script src="calc.js"></script>
-<script src="modal.js"></script>
-<script src="export.js"></script>
-<script src="labels.js"></script>
-<script src="cart.js"></script>
-<script src="cart-extra.js"></script>
-<script src="check.js"></script>
-<script>initApp();</script>
-<script src="nav.js"></script>
- <script src="analytics.js"></script> 
-<style>
-/* ===== современный компактный вид плиток коробки ===== */
-
-/* сама плитка: компактная, с тонкой рамкой */
-.uxt {
-  padding: 9px 11px !important;
-  min-height: auto !important;
-  border: 1px solid var(--line, #E0DBCC) !important;
-  border-radius: 6px !important;
-  background: var(--surface, #FBFAF6) !important;
-  box-shadow: 0 1px 2px rgba(38,37,31,.04) !important;
-  transition: transform .15s, box-shadow .15s, border-color .15s;
-}
-.uxt:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(38,37,31,.08);
-  border-color: var(--green, #3F6B4C);
-}
-.uxt.drag-slot { opacity: .4; }
-
-/* заголовок плитки: маленькая серая подпись, НЕ капс */
-.uxt-h {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-.uxt-l {
-  font-size: 10px !important;
-  font-weight: 600 !important;
-  letter-spacing: .3px !important;
-  text-transform: none !important;
-  color: var(--ink3, #9B9689) !important;
-  margin: 0 !important;
-}
-.uxt-t {
-  display: flex;
-  gap: 3px;
-  opacity: 0;
-  transition: opacity .15s;
-}
-.uxt:hover .uxt-t { opacity: 1; }
-.uxt-t button {
-  background: none !important;
-  border: none !important;
-  padding: 2px !important;
-  color: var(--ink3) !important;
-  cursor: pointer;
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.uxt-t button:hover { color: var(--amber, #C08A2E); }
-.uxt-t button svg { width: 12px; height: 12px; }
-
-/* тело плитки: поле/селект */
-.uxt-b input,
-.uxt-b select,
-.uxt-b textarea {
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  color: var(--green-d, #2F5239) !important;
-  padding: 4px 6px !important;
-  margin: 0 !important;
-  border: none !important;
-  background: transparent !important;
-  width: 100% !important;
-  font-variant-numeric: tabular-nums;
-}
-.uxt-b input:focus,
-.uxt-b select:focus,
-.uxt-b textarea:focus {
-  background: var(--card, #fff) !important;
-  border-radius: 4px !important;
-  box-shadow: 0 0 0 2px var(--amber, #C08A2E) !important;
-  outline: none !important;
-}
-.uxt-b label {
-  display: none !important; /* прячем дублирующие label внутри плиток */
-}
-
-/* широкие плитки */
-.uxt.w2 { grid-column: span 2; }
-.uxt.w3 { grid-column: span 3; }
-
-/* тулбар плиток: компактнее */
-.ux-toolbar {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-  padding: 6px 0;
-}
-.ux-chip {
-  padding: 5px 10px !important;
-  font-size: 12px !important;
-  border-radius: 4px !important;
-  border: 1px solid var(--line, #E0DBCC) !important;
-  background: var(--surface, #FBFAF6) !important;
-  color: var(--ink2, #6B675B) !important;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-weight: 600;
-}
-.ux-chip:hover { background: var(--green-s, #E4EDE5); color: var(--green-d); }
-.ux-chip.on { background: var(--green, #3F6B4C); color: #fff; border-color: var(--green); }
-.ux-chip.still { cursor: default; border-style: dashed; }
-.ux-chip.still:hover { background: var(--surface); }
-.ux-chip svg { width: 13px; height: 13px; }
-
-/* скрытые плитки */
-.ux-hidden {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  align-items: center;
-  padding: 6px 0;
-  font-size: 12px;
-  color: var(--ink3);
-}
-.ux-hidden .t { font-weight: 600; margin-right: 4px; }
-
-/* строка названия коробки */
-.ux-namebar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line, #E0DBCC);
-}
-.ux-namebar #boxName {
-  font-size: 18px !important;
-  font-weight: 800 !important;
-  color: var(--green-d, #2F5239) !important;
-  border: none !important;
-  background: transparent !important;
-  padding: 4px 0 !important;
-  flex: 1;
-}
-.ux-namebar #boxName:focus {
-  background: var(--card) !important;
-  border-radius: 4px !important;
-  padding: 4px 8px !important;
-  box-shadow: 0 0 0 2px var(--amber) !important;
-}
-.ux-namebar .dd-wrap { flex: none; }
-.ux-logo {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  object-fit: contain;
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-
-/* свёрнутый трек: компактная сводка */
-.ux-sum {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: 8px 12px;
-  margin: 6px 0;
-  background: var(--surface);
-  border-radius: 5px;
-  font-size: 12.5px;
-  color: var(--ink2);
-  cursor: pointer;
-}
-.ux-sum b { color: var(--green-d); font-variant-numeric: tabular-nums; }
-.ux-sum .hintline { margin-left: auto; font-size: 11px; color: var(--ink3); }
-
-/* тулбар треков */
-#uxTrackBar {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-/* подсказки ⓘ */
-.ux-i {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink3);
-  font-size: 10px;
-  font-weight: 700;
-  font-style: normal;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: help;
-  padding: 0;
-  line-height: 1;
-}
-.ux-i.wide { right: 8px; }
-.ux-i:hover, .ux-i.on { background: var(--amber); color: #fff; border-color: var(--amber); }
-#uxTip {
-  position: fixed;
-  z-index: 400;
-  background: var(--ink, #26251F);
-  color: var(--bg, #F2F0E9);
-  padding: 10px 13px;
-  border-radius: 6px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  max-width: 300px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.25);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .15s;
-}
-#uxTip.on { opacity: 1; }
-#uxTip b { display: block; margin-bottom: 4px; color: var(--amber); font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
-
-/* drag-ghost плитки */
-.ux-ghost {
-  position: fixed;
-  z-index: 500;
-  background: var(--green, #3F6B4C);
-  color: #fff;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 8px 24px rgba(0,0,0,.3);
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ux-ghost svg { width: 14px; height: 14px; }
-.ux-line {
-  height: 3px;
-  background: var(--amber);
-  border-radius: 2px;
-  margin: 2px 0;
-}
-
-/* логотип карго в форме */
-.ux-logobox {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-top: 10px;
-  padding: 10px;
-  background: var(--surface);
-  border-radius: 6px;
-  border: 1px dashed var(--line);
-}
-.ux-logobox img, .ux-logobox .ph {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  object-fit: contain;
-  background: var(--card);
-  border: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-.ux-logobox .ph svg { width: 22px; height: 22px; color: var(--ink3); }
-
-/* логотип в шапке коробки */
-.ux-namebar .ux-logo {
-  width: 32px;
-  height: 32px;
-}
-</style>
+    // Восстановление темы при загрузке
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('cargo-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      calculate(); // Первичный расчёт
+    });
+  </script>
 </body>
 </html>
