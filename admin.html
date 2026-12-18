@@ -11,10 +11,11 @@ body{margin:0;background:#F2F0E9;color:#26251F;font:15px/1.5 -apple-system,Segoe
 h1{font-size:22px;color:#3F6B4C;margin:0 0 16px}
 .card{background:#FBFAF6;border:1px solid #E0DBCC;border-radius:4px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:12px;font-weight:700;color:#6B675B;margin:10px 0 4px}
-input,textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid #E0DBCC;border-radius:3px;font:14px inherit;background:#fff}
+input,textarea,select{width:100%;box-sizing:border-box;padding:9px;border:1px solid #E0DBCC;border-radius:3px;font:14px inherit;background:#fff}
 textarea{min-height:70px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.row4{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px}
 .btn{background:#3F6B4C;color:#fff;border:none;padding:11px 20px;border-radius:3px;font-weight:700;cursor:pointer}
 .btn.sec{background:#fff;color:#3F6B4C;border:1.5px solid #3F6B4C}
 .btn.dgr{background:#B4503C}
@@ -26,6 +27,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{border:1px solid #E0DBCC;padding:7px;text-align:left}
 .msg{margin:10px 0;font-weight:600}
 .ok{color:#3F6B4C}.err{color:#B4503C}
+.used{font-size:12px;color:#6B675B;margin-top:6px}
 </style>
 </head>
 <body>
@@ -42,6 +44,7 @@ td,th{border:1px solid #E0DBCC;padding:7px;text-align:left}
 <div id="ui" style="display:none">
   <div class="tabs">
     <div class="tab on" data-t="tariffs" onclick="tab('tariffs')">Тарифы и цены</div>
+    <div class="tab" data-t="promos" onclick="tab('promos')">Промокоды</div>
     <div class="tab" data-t="contacts" onclick="tab('contacts')">Контакты и реквизиты</div>
     <div class="tab" data-t="users" onclick="tab('users')">Пользователи</div>
     <button class="btn sec" style="margin-left:auto" onclick="logout()">Выйти</button>
@@ -50,6 +53,13 @@ td,th{border:1px solid #E0DBCC;padding:7px;text-align:left}
   <div id="pane-tariffs">
     <div id="tariffEditor"></div>
     <button class="btn sec" onclick="addTariff()">＋ Добавить тариф</button>
+  </div>
+
+  <div id="pane-promos" style="display:none">
+    <div id="promoEditor"></div>
+    <button class="btn sec" onclick="addPromo()">＋ Создать промокод</button>
+    <p class="msg" id="promoMsg"></p>
+    <button class="btn" onclick="savePromos()">💾 Сохранить промокоды</button>
   </div>
 
   <div id="pane-contacts" style="display:none">
@@ -90,6 +100,7 @@ td,th{border:1px solid #E0DBCC;padding:7px;text-align:left}
 <script>
 var API = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
 var CFG = null;
+var PROMOS = [];
 
 function tok(){ return localStorage.getItem('cargo_admin_token'); }
 function hdr(){ return { 'Content-Type':'application/json', 'Authorization':'Bearer ' + tok() }; }
@@ -119,7 +130,7 @@ function logout(){ localStorage.removeItem('cargo_admin_token'); location.reload
 function start(){
   document.getElementById('loginBox').style.display = 'none';
   document.getElementById('ui').style.display = 'block';
-  loadConfig(); loadUsers();
+  loadConfig(); loadUsers(); loadPromos();
 }
 
 function loadConfig(){
@@ -196,6 +207,55 @@ function saveAll(){
   .catch(function(e){ msg.className = 'msg err'; msg.textContent = 'Ошибка связи: ' + e.message; });
 }
 
+/* ---- промокоды ---- */
+function loadPromos(){
+  fetch(API + '/admin/promos', { headers: hdr() })
+  .then(function(r){ return r.json(); })
+  .then(function(d){ PROMOS = (d && d.codes) || []; renderPromos(); })
+  .catch(function(){ PROMOS = []; renderPromos(); });
+}
+function renderPromos(){
+  var host = document.getElementById('promoEditor');
+  host.innerHTML = PROMOS.map(function(p, i){
+    var exp = p.expiresAt ? new Date(p.expiresAt).toISOString().slice(0,10) : '';
+    return '<div class="tarif">' +
+      '<div class="row4"><div><label>Код</label><input data-pf="code" data-i="' + i + '" value="' + String(p.code||'').replace(/"/g,'&quot;') + '" style="text-transform:uppercase"></div>' +
+      '<div><label>Тип скидки</label><select data-pf="type" data-i="' + i + '"><option value="percent"' + (p.type!=='fixed'?' selected':'') + '>Процент %</option><option value="fixed"' + (p.type==='fixed'?' selected':'') + '>Фикс. ₽</option></select></div>' +
+      '<div><label>Размер</label><input type="number" data-pf="value" data-i="' + i + '" value="' + (p.value||0) + '"></div>' +
+      '<div><label>Лимит использований (0 = без лимита)</label><input type="number" data-pf="maxUses" data-i="' + i + '" value="' + (p.maxUses||0) + '"></div></div>' +
+      '<div class="row"><div><label>Действует до (пусто = бессрочно)</label><input type="date" data-pf="expires" data-i="' + i + '" value="' + exp + '"></div>' +
+      '<div><label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:26px"><input type="checkbox" style="width:auto" data-pf="active" data-i="' + i + '"' + (p.active?' checked':'') + '> Включён</label></div></div>' +
+      '<div class="used">Использован: ' + (p.usedCount||0) + ' раз</div>' +
+      '<button class="btn dgr" style="margin-top:8px" onclick="delPromo(' + i + ')">Удалить промокод</button></div>';
+  }).join('') || '<p class="msg">Промокодов пока нет. Создайте первый.</p>';
+}
+function addPromo(){ collectPromos(); PROMOS.push({ code:'NEW'+Math.floor(Math.random()*900+100), type:'percent', value:10, maxUses:100, usedCount:0, expiresAt:0, active:true, createdAt:Date.now() }); renderPromos(); }
+function delPromo(i){ collectPromos(); PROMOS.splice(i,1); renderPromos(); }
+function collectPromos(){
+  PROMOS.forEach(function(p, i){
+    document.querySelectorAll('[data-pf][data-i="' + i + '"]').forEach(function(el){
+      var f = el.getAttribute('data-pf');
+      if (f === 'value' || f === 'maxUses') p[f] = Number(el.value) || 0;
+      else if (f === 'active') p.active = el.checked;
+      else if (f === 'expires') p.expiresAt = el.value ? Date.parse(el.value + 'T23:59:59') : 0;
+      else if (f === 'code') p.code = el.value.trim().toUpperCase();
+      else p[f] = el.value;
+    });
+  });
+}
+function savePromos(){
+  collectPromos();
+  var msg = document.getElementById('promoMsg');
+  msg.className = 'msg'; msg.textContent = 'Сохраняю…';
+  fetch(API + '/admin/promos', { method:'PUT', headers: hdr(), body: JSON.stringify({ codes: PROMOS }) })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if (d.saved){ msg.className = 'msg ok'; msg.textContent = '✅ Промокоды сохранены (' + d.count + ' шт).'; loadPromos(); }
+    else { msg.className = 'msg err'; msg.textContent = d.error || 'Ошибка сохранения'; }
+  })
+  .catch(function(e){ msg.className = 'msg err'; msg.textContent = 'Ошибка связи: ' + e.message; });
+}
+
 function loadUsers(){
   fetch(API + '/admin/users', { headers: hdr() })
   .then(function(r){ return r.json(); })
@@ -211,8 +271,9 @@ function loadUsers(){
 
 function tab(t){
   document.querySelectorAll('.tab').forEach(function(el){ el.classList.toggle('on', el.getAttribute('data-t') === t); });
-  ['tariffs','contacts','users'].forEach(function(p){ document.getElementById('pane-' + p).style.display = (p === t ? 'block' : 'none'); });
+  ['tariffs','promos','contacts','users'].forEach(function(p){ document.getElementById('pane-' + p).style.display = (p === t ? 'block' : 'none'); });
   if (t === 'users') loadUsers();
+  if (t === 'promos') loadPromos();
 }
 
 if (tok()) start();
