@@ -18,6 +18,9 @@ input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #E0DBCC;bor
 .ok{color:#3F6B4C}.no{color:#B4503C}
 .msg{margin-top:10px;font-weight:600;font-size:13px}
 a{color:#3F6B4C}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1}
+.row .btn{margin-top:0;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -36,6 +39,18 @@ a{color:#3F6B4C}
     <label style="margin-top:14px">Подписка</label>
     <div class="status" id="subStatus"></div>
     <div id="subActions"></div>
+  </div>
+
+  <div class="card">
+    <div class="status">Реферальная программа</div>
+    <p style="font-size:13px;color:#6B675B;margin:8px 0">Приглашайте друзей по своей ссылке. После первой оплаты каждого приглашённого вы получите бонусные дни подписки.</p>
+    <label>Ваша реферальная ссылка</label>
+    <div class="row">
+      <input id="refLink" readonly>
+      <button class="btn sec" onclick="copyRef()">Копировать</button>
+    </div>
+    <p class="msg ok" id="refStats"></p>
+    <p class="msg" id="refCopyMsg"></p>
   </div>
 
   <div class="card">
@@ -89,7 +104,23 @@ function loadMe(){
       st.textContent = 'Не активна';
       act.innerHTML = '<a class="btn" href="index.html#price">Оформить подписку</a>';
     }
+    if (d.refCode){
+      document.getElementById('refLink').value = location.origin + '/?ref=' + d.refCode;
+      document.getElementById('refStats').textContent = 'Приглашено: ' + (d.refCount || 0) + ' · Бонус-дней получено: ' + (d.refBonusDays || 0);
+    }
   });
+}
+
+function copyRef(){
+  var inp = document.getElementById('refLink');
+  var msg = document.getElementById('refCopyMsg');
+  inp.select();
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(inp.value).then(function(){ msg.className='msg ok'; msg.textContent='✅ Ссылка скопирована'; }, function(){ msg.className='msg'; msg.textContent='Выделите и скопируйте вручную'; });
+  } else {
+    try { document.execCommand('copy'); msg.className='msg ok'; msg.textContent='✅ Ссылка скопирована'; }
+    catch(e){ msg.className='msg'; msg.textContent='Выделите и скопируйте вручную'; }
+  }
 }
 
 function changePass(){
