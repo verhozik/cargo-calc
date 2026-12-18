@@ -60,6 +60,17 @@
         { id: t + 32, url: "https://mobile.yangkeduo.com/goods.html?goods_id=441", seller: "PDD Kids", price: 47, cur: "CNY", ship: 6, days: 6, rating: 3, chosen: false, history: [] }] }
     ];
   }
+  function checkCartLimit(){
+  if (typeof isPaidUser !== 'function') return true;
+  if (typeof isFreeTierLocked !== 'function') return true;
+  if (!isFreeTierLocked()) return true;
+  if (ITEMS.length >= 1){
+    alert('На бесплатном тарифе корзина сохраняет только 1 товар. Оформите подписку (299₽/мес).');
+    return false;
+  }
+  return true;
+}
+
   function persist() { save(CKEY, ITEMS); save(UKEY, UI); }
   function snap() { var s = JSON.stringify({ b: load("cargo_boxes", []), c: ITEMS }); return function () { var d = JSON.parse(s); save("cargo_boxes", d.b); ITEMS = d.c; persist(); render(); say("Отменено"); }; }
 
