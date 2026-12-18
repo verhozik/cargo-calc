@@ -9,6 +9,20 @@
   var SEL = [], ORDER = [], Q = "", BF = "all", SORT = "code", PAGE = 0, TAB = "sheet", UNDO = [];
   var TR = [], DEMO = false;
 
+  /* ---- проверка демо-лимитов для печати/экспорта ---- */
+  function checkLabelsDemoLimit(action) {
+    if (typeof isPaidUser === 'function' && isPaidUser()) return true;
+    if (typeof isFreeTierLocked !== 'function' || !isFreeTierLocked()) return true;
+    var msgs = {
+      print: 'Печать этикеток недоступна на бесплатном тарифе. Оформите подписку (299₽/мес).',
+      svg: 'Скачивание SVG недоступно на бесплатном тарифе. Оформите подписку (299₽/мес).',
+      png: 'Скачивание PNG недоступно на бесплатном тарифе. Оформите подписку (299₽/мес).',
+      json: 'Экспорт раскладки недоступен на бесплатном тарифе. Оформите подписку (299₽/мес).'
+    };
+    alert(msgs[action] || 'Эта функция доступна в подписке (299₽/мес).');
+    return false;
+  }
+
   function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) {} }
   function N(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
@@ -349,6 +363,7 @@
   }
 
   function printSheet() {
+    if (!checkLabelsDemoLimit('print')) return;
     var n = pages(), body = "";
     for (var i = 0; i < n; i++) body += '<div class="p">' + pageSVG(i) + "</div>";
     var doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Этикетки</title><style>'
@@ -424,13 +439,14 @@
       paint(); toast("Подобрано: " + L.cols + "×" + L.rows + " = " + perPage() + " на лист");
     }
     if (a === "print") printSheet();
-    if (a === "svg-dl") { dl("labels-page-" + (PAGE + 1) + ".svg", pageSVG(PAGE)); toast("SVG сохранён"); }
+    if (a === "svg-dl") { if (!checkLabelsDemoLimit('svg')) return; dl("labels-page-" + (PAGE + 1) + ".svg", pageSVG(PAGE)); toast("SVG сохранён"); }
     if (a === "svg-copy") {
+      if (!checkLabelsDemoLimit('svg')) return;
       var s3 = pageSVG(PAGE);
       navigator.clipboard.writeText(s3).then(function () { toast("SVG листа в буфере"); }, function () { toast("Буфер недоступен — скачай SVG"); });
     }
-    if (a === "png") png();
-    if (a === "json") { dl("labels-layout.json", JSON.stringify({ settings: L, selection: SEL, order: ORDER }, null, 2), "application/json"); toast("Раскладка сохранена"); }
+    if (a === "png") { if (!checkLabelsDemoLimit('png')) return; png(); }
+    if (a === "json") { if (!checkLabelsDemoLimit('json')) return; dl("labels-layout.json", JSON.stringify({ settings: L, selection: SEL, order: ORDER }, null, 2), "application/json"); toast("Раскладка сохранена"); }
   });
   var DR = null;
   root.addEventListener("dragstart", function (e) { var r = e.target.closest("[data-drag]"); if (!r) return; DR = r.dataset.drag; r.classList.add("drag"); try { e.dataTransfer.setData("text/plain", DR); } catch (x) {} });
