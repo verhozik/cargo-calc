@@ -590,6 +590,7 @@
     if (a === "pipe") { UI.status = t.getAttribute("data-s"); persist(); render(); }
     if (a === "req") { var txt = reqText(); if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { say("Заявка скопирована в буфер"); }, function () { say("Буфер недоступен"); }); else say("Буфер недоступен"); }
     if (a === "quick") {
+      if (!checkCartLimit()) return;
       var url = document.getElementById("ctQUrl").value.replace(/^\s+|\s+$/g, "");
       var nm = document.getElementById("ctQName").value.replace(/^\s+|\s+$/g, "");
       var pr = N(document.getElementById("ctQPrice").value);
@@ -599,14 +600,14 @@
     }
     if (a === "sel-none") { SEL = []; render(); }
     if (a === "bulk-status") { var nxt = prompt("Статус: wishlist, compare, ready, ordered, transit, received", "ready"); if (!nxt) return; var valid = false; STAT.forEach(function (s) { if (s[0] === nxt) valid = true; }); if (!valid) { say("Неизвестный статус"); return; } ITEMS.forEach(function (i) { if (SEL.indexOf(i.id) >= 0) i.status = nxt; }); persist(); render(); say("Статус обновлён"); }
-    if (a === "bulk-copy") { var u2 = snap(); SEL.forEach(function (sid2) { var s3 = null; ITEMS.forEach(function (x) { if (x.id === sid2) s3 = x; }); if (!s3) return; var c2 = JSON.parse(JSON.stringify(s3)); c2.id = uid(); c2.created = Date.now(); c2.name += " (копия)"; c2.offers.forEach(function (o) { o.id = uid(); }); ITEMS.unshift(c2); }); persist(); render(); say("Дублировано: " + SEL.length, u2); }
+    if (a === "bulk-copy") { if (!checkCartLimit()) return; var u2 = snap(); SEL.forEach(function (sid2) { var s3 = null; ITEMS.forEach(function (x) { if (x.id === sid2) s3 = x; }); if (!s3) return; var c2 = JSON.parse(JSON.stringify(s3)); c2.id = uid(); c2.created = Date.now(); c2.name += " (копия)"; c2.offers.forEach(function (o) { o.id = uid(); }); ITEMS.unshift(c2); }); persist(); render(); say("Дублировано: " + SEL.length, u2); }
     if (a === "bulk-del") { if (!confirm("Удалить выбранные позиции: " + SEL.length + "?")) return; var n = SEL.length, u3 = snap(); ITEMS = ITEMS.filter(function (i) { return SEL.indexOf(i.id) < 0; }); SEL = []; persist(); render(); say("Удалено: " + n, u3); }
     if (a === "bulk-transfer") transferModal(SEL.slice());
     if (a === "transfer-one") transferModal([DRAWER]);
     if (a === "transfer-do") doTransfer(t.getAttribute("data-ids").split(",").map(Number));
-    if (a === "off-add") { var it4 = null; ITEMS.forEach(function (x) { if (x.id === DRAWER) it4 = x; }); it4.offers = (it4.offers || []).concat([{ id: uid(), url: "", seller: "", price: "", cur: "CNY", ship: "", days: "", rating: "", chosen: !it4.offers.length, history: [] }]); persist(); renderOffers(); renderSum(); render(); }
+    if (a === "off-add") { if (!checkCartLimit()) return; var it4 = null; ITEMS.forEach(function (x) { if (x.id === DRAWER) it4 = x; }); it4.offers = (it4.offers || []).concat([{ id: uid(), url: "", seller: "", price: "", cur: "CNY", ship: "", days: "", rating: "", chosen: !it4.offers.length, history: [] }]); persist(); renderOffers(); renderSum(); render(); }
     if (a === "photo") photoSheet();
-    if (a === "dup") { var i5 = null; ITEMS.forEach(function (x) { if (x.id === DRAWER) i5 = x; }); var cp2 = JSON.parse(JSON.stringify(i5)); cp2.id = uid(); cp2.created = Date.now(); cp2.name += " (копия)"; cp2.offers.forEach(function (o) { o.id = uid(); }); ITEMS.unshift(cp2); persist(); render(); openDrawer(cp2.id); }
+    if (a === "dup") { if (!checkCartLimit()) return; var i5 = null; ITEMS.forEach(function (x) { if (x.id === DRAWER) i5 = x; }); var cp2 = JSON.parse(JSON.stringify(i5)); cp2.id = uid(); cp2.created = Date.now(); cp2.name += " (копия)"; cp2.offers.forEach(function (o) { o.id = uid(); }); ITEMS.unshift(cp2); persist(); render(); openDrawer(cp2.id); }
     if (a === "del") { if (!confirm("Удалить позицию?")) return; var u4 = snap(); ITEMS = ITEMS.filter(function (x) { return x.id !== DRAWER; }); persist(); closeAll(); render(); say("Позиция удалена", u4); }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(); });
