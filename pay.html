@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Оплата — Карго Калькулятор</title>
+<style>
+body{margin:0;background:#F2F0E9;color:#26251F;font:15px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:20px}
+.wrap{max-width:480px;margin:0 auto}
+h1{font-size:22px;color:#3F6B4C;margin:0 0 16px}
+.card{background:#FBFAF6;border:1px solid #E0DBCC;border-radius:4px;padding:18px;margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:700;color:#6B675B;margin:10px 0 4px}
+input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #E0DBCC;border-radius:3px;font:14px inherit;background:#fff}
+.btn{display:inline-block;background:#3F6B4C;color:#fff;border:none;padding:12px 20px;border-radius:3px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:10px;width:100%;box-sizing:border-box;text-align:center}
+.btn.sec{background:#fff;color:#3F6B4C;border:1.5px solid #3F6B4C}
+.price{font-size:26px;font-weight:800;color:#3F6B4C}
+.old{ text-decoration:line-through;color:#9B9689;font-size:16px;margin-right:8px}
+.disc{color:#B4503C;font-weight:700;font-size:13px}
+.msg{margin-top:10px;font-weight:600;font-size:13px}
+.ok{color:#3F6B4C}.err{color:#B4503C}
+a{color:#3F6B4C}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.row .btn{width:auto;margin-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Оформление подписки</h1>
+
+<div class="card">
+  <label>Тариф</label>
+  <div class="price" id="tName"></div>
+  <div id="tPrice"></div>
+  <div class="disc" id="tDisc"></div>
+</div>
+
+<div class="card">
+  <label>Промокод (если есть)</label>
+  <div class="row">
+    <input id="promo" placeholder="Например: WELCOME10" style="text-transform:uppercase">
+    <button class="btn sec" onclick="applyPromo()">Применить</button>
+  </div>
+  <p class="msg" id="promoMsg"></p>
+</div>
+
+<div id="authBox" class="card" style="display:none">
+  <label>Email</label>
+  <input id="email" type="email" placeholder="you@mail.ru">
+  <label>Пароль</label>
+  <input id="password" type="password" placeholder="минимум 6 символов">
+  <div class="row">
+    <button class="btn" onclick="doAuth('login')">Войти</button>
+    <button class="btn sec" onclick="doAuth('register')">Регистрация</button>
+  </div>
+  <p class="msg" id="authMsg"></p>
+</div>
+
+<div id="payBox" class="card" style="display:none">
+  <p style="font-size:13px;color:#6B675B;margin:0 0 6px">Оплата через Т-Банк. После оплаты доступ откроется автоматически. Подписка продлевается автоматически, отменить можно в личном кабинете.</p>
+  <button class="btn" onclick="pay()">Перейти к оплате</button>
+  <p class="msg" id="payMsg"></p>
+</div>
+
+<p style="font-size:13px"><a href="index.html">← На главную</a> · <a href="account.html">Мой кабинет</a></p>
+</div>
+
+<script>
+var API = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+var PRICES = { m1:{name:'Месяц',price:299,period:'30 дней'}, m12:{name:'Год',price:1990,period:'365 дней'}, life:{name:'Навсегда',price:3990,period:'бессрочно'} };
+var tariff = (new URLSearchParams(location.search).get('tariff') || 'm1');
+if (!PRICES[tariff]) tariff = 'm1';
+var applied = '';
+
+function tok(){ return localStorage.getItem('cargo_token'); }
+function hdr(){ return { 'Content-Type':'application/json', 'Authorization':'Bearer ' + tok() }; }
+
+function renderPrice(finalRub, discRub){
+  var t = PRICES[tariff];
+  document.getElementById('tName').textContent = t.name + ' · ' + t.period;
+  var base = t.price;
+  if (discRub > 0){
+    document.getElementById('tPrice').innerHTML = '<span class="old">' + base.toLocaleString('ru-RU') + ' ₽</span><span class="price">' + finalRub.toLocaleString('ru-RU') + ' ₽</span>';
+    document.getElementById('tDisc').textContent = 'Скидка по промокоду: −' + discRub.toLocaleString('ru-RU') + ' ₽';
+  } else {
+    document.getElementById('tPrice').innerHTML = '<span class="price">' + base.toLocaleString('ru-RU') + ' ₽</span>';
+    document.getElementById('tDisc').textContent = '';
+  }
+}
+
+function applyPromo(){
+  var code = document.getElementById('promo').value.trim();
+  var msg = document.getElementById('promoMsg');
+  if (!code){ applied=''; renderPrice(PRICES[tariff].price,0); msg.textContent=''; return; }
+  msg.className='msg'; msg.textContent='Проверяю…';
+  fetch(API + '/promo/check', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ code: code, tariff: tariff }) })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if (d.error){ applied=''; renderPrice(PRICES[tariff].price,0); msg.className='msg err'; msg.textContent=d.error; }
+    else { applied=d.code; renderPrice(d.finalRub, d.discountRub); msg.className='msg ok'; msg.textContent='✅ Промокод применён: −' + d.discountRub.toLocaleString('ru-RU') + ' ₽'; }
+  })
+  .catch(function(e){ msg.className='msg err'; msg.textContent='Ошибка связи: '+e.message; });
+}
+
+function refreshAuth(){
+  if (!tok()){ document.getElementById('authBox').style.display='block'; document.getElementById('payBox').style.display='none'; return; }
+  fetch(API + '/auth/me', { headers:{ 'Authorization':'Bearer '+tok() } })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if (d.error){ localStorage.removeItem('cargo_token'); document.getElementById('authBox').style.display='block'; document.getElementById('payBox').style.display='none'; }
+    else { document.getElementById('authBox').style.display='none'; document.getElementById('payBox').style.display='block'; }
+  });
+}
+
+function doAuth(mode){
+  var msg = document.getElementById('authMsg');
+  msg.className='msg'; msg.textContent='…';
+  fetch(API + '/auth/' + mode, { method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value }) })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if (d.token){ localStorage.setItem('cargo_token', d.token); localStorage.setItem('cargo_email', d.email); msg.className='msg ok'; msg.textContent='✅ Готово'; refreshAuth(); }
+    else { msg.className='msg err'; msg.textContent=d.error || 'Ошибка'; }
+  })
+  .catch(function(e){ msg.className='msg err'; msg.textContent='Ошибка связи: '+e.message; });
+}
+
+function pay(){
+  var msg = document.getElementById('payMsg');
+  msg.className='msg'; msg.textContent='Создаю платёж…';
+  fetch(API + '/pay/init', { method:'POST', headers: hdr(), body: JSON.stringify({ tariff: tariff, promo: applied }) })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if (d.paymentUrl){ location.href = d.paymentUrl; }
+    else { msg.className='msg err'; msg.textContent = d.error || 'Не удалось создать платёж'; }
+  })
+  .catch(function(e){ msg.className='msg err'; msg.textContent='Ошибка связи: '+e.message; });
+}
+
+renderPrice(PRICES[tariff].price, 0);
+refreshAuth();
+</script>
+</body>
+</html>
