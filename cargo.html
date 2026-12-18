@@ -75,10 +75,10 @@
   localStorage.setItem('cargo_access', '1');
   gate.style.display = 'none';
   loadServerData(token);
-} else { 
-  localStorage.removeItem('cargo_access');
-  showPay(); 
-}
+      } else {
+        localStorage.removeItem('cargo_access');
+        gate.style.display = 'none';
+      }
     } catch(e){
       msg.textContent = 'Ошибка связи: ' + e.message;
     }
