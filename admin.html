@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Админка — Карго Калькулятор</title>
+<script src="sale-config.js"></script>
+<style>
+body{margin:0;background:#F2F0E9;color:#26251F;font:15px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:20px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:22px;color:#3F6B4C;margin:0 0 16px}
+.card{background:#FBFAF6;border:1px solid #E0DBCC;border-radius:4px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:700;color:#6B675B;margin:10px 0 4px}
+input,textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid #E0DBCC;border-radius:3px;font:14px inherit;background:#fff}
+textarea{min-height:70px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.btn{background:#3F6B4C;color:#fff;border:none;padding:11px 20px;border-radius:3px;font-weight:700;cursor:pointer}
+.btn.sec{background:#fff;color:#3F6B4C;border:1.5px solid #3F6B4C}
+.btn.dgr{background:#B4503C}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:9px 16px;border:1px solid #E0DBCC;border-radius:3px;cursor:pointer;background:#fff;font-weight:600}
+.tab.on{background:#3F6B4C;color:#fff;border-color:#3F6B4C}
+.tarif{border:1px dashed #E0DBCC;border-radius:4px;padding:12px;margin-bottom:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border:1px solid #E0DBCC;padding:7px;text-align:left}
+.msg{margin:10px 0;font-weight:600}
+.ok{color:#3F6B4C}.err{color:#B4503C}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Админка «Карго Калькулятор»</h1>
+
+<div id="loginBox" class="card">
+  <label>Пароль администратора</label>
+  <input type="password" id="pass" placeholder="Введите пароль">
+  <p class="msg err" id="loginErr"></p>
+  <button class="btn" onclick="login()">Войти</button>
+</div>
+
+<div id="ui" style="display:none">
+  <div class="tabs">
+    <div class="tab on" data-t="tariffs" onclick="tab('tariffs')">Тарифы и цены</div>
+    <div class="tab" data-t="contacts" onclick="tab('contacts')">Контакты и реквизиты</div>
+    <div class="tab" data-t="users" onclick="tab('users')">Пользователи</div>
+    <button class="btn sec" style="margin-left:auto" onclick="logout()">Выйти</button>
+  </div>
+
+  <div id="pane-tariffs">
+    <div id="tariffEditor"></div>
+    <button class="btn sec" onclick="addTariff()">＋ Добавить тариф</button>
+  </div>
+
+  <div id="pane-contacts" style="display:none">
+    <div class="card">
+      <div class="row">
+        <div><label>Email для заявок</label><input id="c_mail"></div>
+        <div><label>Телефон</label><input id="c_phone"></div>
+      </div>
+      <div class="row">
+        <div><label>Telegram</label><input id="c_tg"></div>
+        <div><label>Контактное лицо</label><input id="c_owner"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <div><label>Форма (ИП / ООО / самозанятый)</label><input id="r_type"></div>
+        <div><label>ФИО / название</label><input id="r_name"></div>
+      </div>
+      <div class="row3">
+        <div><label>ИНН</label><input id="r_inn"></div>
+        <div><label>ОГРНИП / ОГРН</label><input id="r_ogrnip"></div>
+        <div><label>Адрес</label><input id="r_address"></div>
+      </div>
+      <label>Юридическая строка в подвал</label>
+      <input id="s_legal">
+    </div>
+  </div>
+
+  <div id="pane-users" style="display:none">
+    <div class="card"><table id="usersTable"><tr><th>Email</th><th>Тариф</th><th>Действует до</th><th>Статус</th></tr></table></div>
+  </div>
+
+  <p class="msg" id="saveMsg"></p>
+  <button class="btn" onclick="saveAll()">💾 Сохранить изменения на сайте</button>
+</div>
+</div>
+
+<script>
+var API = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+var CFG = null;
+
+function tok(){ return localStorage.getItem('cargo_admin_token'); }
+function hdr(){ return { 'Content-Type':'application/json', 'Authorization':'Bearer ' + tok() }; }
+
+function login(){
+  document.getElementById('loginErr').textContent = '';
+  fetch(API + '/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ pass: document.getElementById('pass').value }) })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if (d.token){ localStorage.setItem('cargo_admin_token', d.token); start(); }
+    else document.getElementById('loginErr').textContent = d.error || 'Неверный пароль';
+  })
+  .catch(function(e){ document.getElementById('loginErr').textContent = 'Ошибка связи: ' + e.message; });
+}
+function logout(){ localStorage.removeItem('cargo_admin_token'); location.reload(); }
+
+function start(){
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('ui').style.display = 'block';
+  loadConfig(); loadUsers();
+}
+
+function loadConfig(){
+  fetch(API + '/admin/config', { headers: hdr() })
+  .then(function(r){ if (r.status === 401){ logout(); return null; } return r.json(); })
+  .then(function(d){
+    if (!d) return;
+    if (d && !d.error){ CFG = d; }
+    else {
+      var S = window.SALE || {};
+      CFG = { tariffs: S.tariffs || [], contacts: S.contacts || {}, requisites: S.requisites || {}, legal: S.legal || '' };
+    }
+    fillForms();
+  });
+}
+
+function fillForms(){
+  renderTariffs();
+  var C = CFG.contacts || {}, R = CFG.requisites || {};
+  document.getElementById('c_mail').value = C.mail || '';
+  document.getElementById('c_phone').value = C.phone || '';
+  document.getElementById('c_tg').value = C.tg || '';
+  document.getElementById('c_owner').value = C.ownerName || '';
+  document.getElementById('r_type').value = R.type || '';
+  document.getElementById('r_name').value = R.name || '';
+  document.getElementById('r_inn').value = R.inn || '';
+  document.getElementById('r_ogrnip').value = R.ogrnip || '';
+  document.getElementById('r_address').value = R.address || '';
+  document.getElementById('s_legal').value = CFG.legal || '';
+}
+
+function renderTariffs(){
+  var host = document.getElementById('tariffEditor');
+  host.innerHTML = (CFG.tariffs || []).map(function(t, i){
+    return '<div class="tarif">' +
+      '<div class="row3"><div><label>Название</label><input data-tf="name" data-i="' + i + '" value="' + (t.name||'').replace(/"/g,'&quot;') + '"></div>' +
+      '<div><label>Цена, ₽</label><input type="number" data-tf="price" data-i="' + i + '" value="' + (t.price||0) + '"></div>' +
+      '<div><label>Период</label><input data-tf="period" data-i="' + i + '" value="' + (t.period||'').replace(/"/g,'&quot;') + '"></div></div>' +
+      '<label>Описание (каждый пункт с новой строки)</label><textarea data-tf="desc" data-i="' + i + '">' + (t.desc||[]).join('\n') + '</textarea>' +
+      '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" style="width:auto" data-tf="hit" data-i="' + i + '"' + (t.hit?' checked':'') + '> Пометить как «выгоднее»</label>' +
+      '<button class="btn dgr" style="margin-top:8px" onclick="delTariff(' + i + ')">Удалить тариф</button></div>';
+  }).join('');
+}
+function addTariff(){ collectTariffs(); CFG.tariffs.push({ id:'t'+Date.now(), name:'Новый тариф', price:299, period:'30 дней', desc:['Пункт 1'], hit:false }); renderTariffs(); }
+function delTariff(i){ collectTariffs(); CFG.tariffs.splice(i,1); renderTariffs(); }
+
+function collectTariffs(){
+  (CFG.tariffs || []).forEach(function(t, i){
+    document.querySelectorAll('[data-tf][data-i="' + i + '"]').forEach(function(el){
+      var f = el.getAttribute('data-tf');
+      if (f === 'price') t.price = Number(el.value) || 0;
+      else if (f === 'hit') t.hit = el.checked;
+      else if (f === 'desc') t.desc = el.value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+      else t[f] = el.value;
+    });
+  });
+}
+
+function collectAll(){
+  collectTariffs();
+  CFG.contacts = { mail: document.getElementById('c_mail').value, phone: document.getElementById('c_phone').value, tg: document.getElementById('c_tg').value, ownerName: document.getElementById('c_owner').value };
+  CFG.requisites = { type: document.getElementById('r_type').value, name: document.getElementById('r_name').value, inn: document.getElementById('r_inn').value, ogrnip: document.getElementById('r_ogrnip').value, address: document.getElementById('r_address').value };
+  CFG.legal = document.getElementById('s_legal').value;
+}
+
+function saveAll(){
+  collectAll();
+  var msg = document.getElementById('saveMsg');
+  msg.className = 'msg'; msg.textContent = 'Сохраняю…';
+  fetch(API + '/admin/config', { method:'PUT', headers: hdr(), body: JSON.stringify({ config: CFG }) })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if (d.saved){ msg.className = 'msg ok'; msg.textContent = '✅ Сохранено. Главная страница уже показывает новые цены и тексты.'; }
+    else { msg.className = 'msg err'; msg.textContent = d.error || 'Ошибка сохранения'; }
+  })
+  .catch(function(e){ msg.className = 'msg err'; msg.textContent = 'Ошибка связи: ' + e.message; });
+}
+
+function loadUsers(){
+  fetch(API + '/admin/users', { headers: hdr() })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    var rows = (d.users || []).map(function(u){
+      var until = u.sub && u.sub.until ? new Date(u.sub.until).toLocaleDateString('ru-RU') : '—';
+      var active = u.sub && u.sub.active && u.sub.until > Date.now();
+      return '<tr><td>' + u.email + '</td><td>' + ((u.sub && u.sub.tariff) || '—') + '</td><td>' + until + '</td><td>' + (active ? '✅ активна' : 'нет подписки') + '</td></tr>';
+    }).join('');
+    document.getElementById('usersTable').innerHTML = '<tr><th>Email</th><th>Тариф</th><th>Действует до</th><th>Статус</th></tr>' + (rows || '<tr><td colspan="4">Пока нет пользователей</td></tr>');
+  });
+}
+
+function tab(t){
+  document.querySelectorAll('.tab').forEach(function(el){ el.classList.toggle('on', el.getAttribute('data-t') === t); });
+  ['tariffs','contacts','users'].forEach(function(p){ document.getElementById('pane-' + p).style.display = (p === t ? 'block' : 'none'); });
+  if (t === 'users') loadUsers();
+}
+
+if (tok()) start();
+</script>
+</body>
+</html>
