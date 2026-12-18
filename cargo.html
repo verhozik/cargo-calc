@@ -379,11 +379,9 @@
 <script>initApp();</script>
 <script src="nav.js"></script>
  <script src="analytics.js"></script> 
-  <style>
-/* ---- компактные плитки коробки ---- */
+ <style>
+/* Компактные современные плитки */
 #boxInfoWrap .tile,
-#boxInfoWrap [class*="tile"],
-#boxInfoWrap .card-tile,
 #modeBoxEdit .tile {
   padding: 10px 12px !important;
   min-height: auto !important;
@@ -430,17 +428,10 @@
   padding: 4px 6px !important;
   box-shadow: 0 0 0 2px var(--amber, #C08A2E) !important;
 }
-#boxInfoWrap .tile .info-icon,
-#boxInfoWrap .tile [class*="info"] {
-  font-size: 11px !important;
-  opacity: .5;
-}
-/* сетка плотнее */
 #boxInfoWrap [class*="grid"],
 #modeBoxEdit [class*="grid"] {
   gap: 8px !important;
 }
-/* toolbar компактнее */
 #boxInfoWrap [class*="toolbar"],
 #modeBoxEdit [class*="toolbar"] {
   gap: 6px !important;
@@ -452,15 +443,6 @@
   font-size: 12px !important;
   border-radius: 4px !important;
 }
-/* большая плитка "Габариты" — в 2 колонки внутри */
-#boxInfoWrap .tile[data-full],
-#boxInfoWrap .tile[style*="grid-column"],
-#modeBoxEdit .tile[data-full] {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr 1fr !important;
-  gap: 8px !important;
-}
 </style>
-
 </body>
 </html>
