@@ -343,5 +343,5 @@ footer a{color:var(--forest);text-decoration:none;margin-right:14px}
   };
 })();
 </script>
-<!-- ===== КОНЕЦ МОДУЛЯ АВТОРИЗАЦИИ ===== --></body>
+<!-- ===== КОНЕЦ МОДУЛЯ АВТОРИЗАЦИИ ===== --><script>document.addEventListener('click',function(e){var b=e.target.closest('[data-buy]');if(!b)return;e.preventDefault();e.stopPropagation();location.href='pay.html?tariff='+encodeURIComponent(b.getAttribute('data-buy'));},true);</script></body>
 </html>
