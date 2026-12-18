@@ -86,6 +86,12 @@ td,th{border:1px solid #E0DBCC;padding:7px;text-align:left}
       <label>Юридическая строка в подвал</label>
       <input id="s_legal">
     </div>
+    <div class="card">
+      <div style="font-weight:700;color:#3F6B4C;font-size:15px">Реферальная программа</div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" style="width:auto" id="ref_enabled"> Включена</label>
+      <label>Бонус пригласившему, дней за первую оплату друга</label>
+      <input type="number" id="ref_days" value="30">
+    </div>
   </div>
 
   <div id="pane-users" style="display:none">
@@ -111,7 +117,8 @@ function defaultConfig(){
     tariffs: (S.tariffs || []).map(function(t){ return { id:t.id, name:t.name, price:t.price, period:t.period, desc:(t.desc||[]).slice(), hit:!!t.hit }; }),
     contacts: S.contacts || {},
     requisites: S.requisites || {},
-    legal: S.legal || ''
+    legal: S.legal || '',
+    ref: S.ref || { enabled: true, days: 30 }
   };
 }
 
@@ -158,6 +165,9 @@ function fillForms(){
   document.getElementById('r_ogrnip').value = R.ogrnip || '';
   document.getElementById('r_address').value = R.address || '';
   document.getElementById('s_legal').value = CFG.legal || '';
+  var RF = CFG.ref || {};
+  document.getElementById('ref_enabled').checked = RF.enabled !== false;
+  document.getElementById('ref_days').value = RF.days || 30;
 }
 
 function renderTariffs(){
@@ -192,6 +202,7 @@ function collectAll(){
   CFG.contacts = { mail: document.getElementById('c_mail').value, phone: document.getElementById('c_phone').value, tg: document.getElementById('c_tg').value, ownerName: document.getElementById('c_owner').value };
   CFG.requisites = { type: document.getElementById('r_type').value, name: document.getElementById('r_name').value, inn: document.getElementById('r_inn').value, ogrnip: document.getElementById('r_ogrnip').value, address: document.getElementById('r_address').value };
   CFG.legal = document.getElementById('s_legal').value;
+  CFG.ref = { enabled: document.getElementById('ref_enabled').checked, days: Number(document.getElementById('ref_days').value) || 30 };
 }
 
 function saveAll(){
