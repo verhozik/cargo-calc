@@ -5,181 +5,684 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Мой кабинет — Карго Калькулятор</title>
 <style>
-body{margin:0;background:#F2F0E9;color:#26251F;font:15px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:20px}
-.wrap{max-width:560px;margin:0 auto}
-h1{font-size:22px;color:#3F6B4C;margin:0 0 16px}
-.card{background:#FBFAF6;border:1px solid #E0DBCC;border-radius:4px;padding:18px;margin-bottom:14px}
-label{display:block;font-size:12px;font-weight:700;color:#6B675B;margin:10px 0 4px}
-input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #E0DBCC;border-radius:3px;font:14px inherit;background:#fff}
-.btn{display:inline-block;background:#3F6B4C;color:#fff;border:none;padding:11px 20px;border-radius:3px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:10px}
-.btn.sec{background:#fff;color:#3F6B4C;border:1.5px solid #3F6B4C}
-.btn.dgr{background:#B4503C}
-.status{font-size:15px;font-weight:700}
-.ok{color:#3F6B4C}.no{color:#B4503C}
-.msg{margin-top:10px;font-weight:600;font-size:13px}
-a{color:#3F6B4C}
-.row{display:flex;gap:8px;align-items:center}
-.row input{flex:1}
-.row .btn{margin-top:0;white-space:nowrap}
+:root{
+--bg:#F2F0E9;--surface:#FBFAF6;--card:#fff;--ink:#26251F;--ink2:#6B675B;--ink3:#9B9689;--line:#E0DBCC;
+--green:#3F6B4C;--green-d:#2F5239;--green-s:#E4EDE5;--amber:#C08A2E;--amber-s:#F7EEDC;--clay:#B4503C;--clay-s:#F7E7E3;
+--steel:#3E6B8A;--steel-s:#E3EBF1;--teal:#2E7C6F;--plum:#7A4A6B;--moss:#6B8F3E;--scrim:rgba(38,37,31,.45);
+--grad:linear-gradient(135deg,#3F6B4C,#6B8F3E 55%,#C08A2E);--shadow:0 10px 30px rgba(38,37,31,.10);
+}
+[data-theme="dark"]{
+--bg:#141813;--surface:#1C211B;--card:#232922;--ink:#E8E5D9;--ink2:#9BA99B;--ink3:#6E7A6E;--line:#333A2F;
+--green:#7FB08A;--green-d:#9CC7A6;--green-s:#222C24;--amber:#D9A93F;--amber-s:#2E2A1D;--clay:#D0704C;--clay-s:#3A241C;
+--steel:#7FA6C4;--steel-s:#1E2830;--teal:#5FA89B;--plum:#B08AA0;--moss:#93B36A;--scrim:rgba(0,0,0,.62);
+--shadow:0 12px 34px rgba(0,0,0,.45);
+}
+[data-theme="dark"] #cnv{background:rgba(20,24,19,.92);border-bottom-color:#333A2F}
+[data-theme="dark"] #cnv a{color:#9BA99B}
+[data-theme="dark"] #cnv .cnv-brand{color:#9CC7A6}
+[data-theme="dark"] #cnv .cnv-acctwrap{background:#1C211B;border-color:#7FB08A}
+[data-theme="dark"] #cnv .cnv-acctpill{color:#9CC7A6}
+[data-theme="dark"] #cnv .cnv-acctmail{color:#9BA99B}
+[data-theme="dark"] #cnv .cnv-menu{background:#1C211B;border-color:#333A2F}
+[data-theme="dark"] #cnv .cnv-menu a,[data-theme="dark"] #cnv .cnv-menu button{color:#E8E5D9}
+[data-theme="dark"] #cnv .cnv-burger{background:#1C211B;border-color:#333A2F}
+[data-theme="dark"] #cnv .cnv-burger i{background:#9CC7A6}
+[data-motion="off"] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;transition:background .25s,color .25s}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(720px 340px at 8% -6%,rgba(63,107,76,.12),transparent 60%),radial-gradient(640px 320px at 94% 2%,rgba(192,138,46,.12),transparent 62%),radial-gradient(560px 420px at 50% 108%,rgba(62,107,138,.09),transparent 60%);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0)}to{transform:translate3d(2%,2%,0)}}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{scrollbar-width:thin;scrollbar-color:var(--green) var(--surface)}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--surface)}
+*::-webkit-scrollbar-thumb{background:var(--green);border:2px solid var(--surface);border-radius:6px}
+*::-webkit-scrollbar-thumb:hover{background:var(--amber)}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:10px 11px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--amber);outline-offset:1px}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--ink2);margin:10px 0 4px}
+.btn{border:none;border-radius:5px;padding:10px 16px;font-weight:700;color:#fff;background:var(--grad);transition:filter .15s,transform .1s;box-shadow:0 4px 14px rgba(63,107,76,.25)}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(1px)}
+.btn.sec{background:var(--card);color:var(--green-d);border:1.5px solid var(--green);box-shadow:none}
+.btn.amb{background:linear-gradient(135deg,var(--amber),#D9A93F);color:#241C08}
+.btn.dgr{background:var(--clay);box-shadow:none}
+.btn.sm{padding:7px 11px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge.ok{background:var(--green-s);color:var(--green-d)}
+.badge.warn{background:var(--amber-s);color:var(--amber)}
+.badge.bad{background:var(--clay-s);color:var(--clay)}
+.badge.info{background:var(--steel-s);color:var(--steel)}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 18px 70px}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* login */
+#loginView{display:none;min-height:70vh;align-items:center;justify-content:center;padding:20px 0}
+#loginView.on{display:flex}
+.login-card{position:relative;width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:30px;box-shadow:var(--shadow);animation:up .5s ease-out}
+.login-card::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;border-radius:10px 10px 0 0;background:var(--grad)}
+.login-card h1{margin:0 0 4px;font-size:23px;color:var(--green-d)}
+.login-card p{margin:0 0 14px;color:var(--ink2);font-size:13px}
+.ltabs{display:flex;gap:6px;margin-bottom:14px}
+.ltabs button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:9px;font-weight:700;color:var(--ink2)}
+.ltabs button.on{background:var(--green-s);color:var(--green-d);border-color:var(--green)}
+.passrow{position:relative}
+.passrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--ink2);font-size:12px;font-weight:700;padding:6px}
+.err{color:var(--clay);font-weight:600;font-size:13px;margin-top:10px;min-height:18px}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* layout */
+#appView{display:none}
+#appView.on{display:block}
+.hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px;animation:up .45s ease-out}
+.avatar{width:64px;height:64px;border-radius:16px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;box-shadow:0 8px 22px rgba(63,107,76,.35);flex:none}
+.hero h1{margin:0;font-size:24px;color:var(--green-d);letter-spacing:-.3px}
+.hero .meta{color:var(--ink2);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hero .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+.profile{position:sticky;top:70px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:var(--shadow);animation:up .45s ease-out both}
+.card h3{margin:0 0 12px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--green-d);display:flex;align-items:center;gap:8px}
+.card h3 .sp{margin-left:auto;display:flex;gap:6px}
+.ringwrap{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:110px;height:110px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .val b{font-size:26px;color:var(--green-d);font-variant-numeric:tabular-nums}
+.ring .val span{font-size:10px;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.kv:last-child{border-bottom:none}
+.kv b{color:var(--green-d);font-variant-numeric:tabular-nums;text-align:right}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;position:sticky;top:60px;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:8px 0}
+.subnav a{padding:8px 13px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink2);text-decoration:none;font-weight:700;font-size:12.5px;transition:all .15s}
+.subnav a:hover{color:var(--green-d);border-color:var(--green);background:var(--green-s)}
+section{scroll-margin-top:120px}
+section + section{margin-top:16px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input[type=search]{flex:1;min-width:170px}
+.toolbar select{width:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2);cursor:pointer;user-select:none}
+th:hover{color:var(--amber)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{transition:background .12s}
+tbody tr:hover td{background:var(--green-s)}
+.tblwrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:6px}
+.bulkbar{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--steel-s);border:1px solid var(--steel);border-radius:6px;padding:9px 12px;margin-bottom:12px}
+.bulkbar.on{display:flex}
+.bulkbar b{color:var(--steel)}
+.rename-input{padding:5px 7px;font-size:13px;width:180px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:6px;padding:12px 14px}
+.kpi:nth-child(2){border-top-color:var(--amber)}.kpi:nth-child(3){border-top-color:var(--steel)}.kpi:nth-child(4){border-top-color:var(--teal)}
+.kpi b{display:block;font-size:20px;color:var(--green-d);font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;color:var(--ink2)}
+.refrow{display:flex;gap:8px;align-items:center}
+.refrow input{flex:1;font-size:12.5px}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.share a,.share button{flex:1;min-width:110px;text-align:center;text-decoration:none;border:1.5px solid var(--green);color:var(--green-d);background:var(--card);border-radius:5px;padding:9px;font-weight:700;font-size:12.5px}
+.share a:hover,.share button:hover{background:var(--green-s)}
+.meter{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:var(--clay);transition:width .25s,background .25s}
+canvas.chart{width:100%;height:190px;display:block}
+.legend{display:flex;gap:9px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-top:8px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px}
+details{border:1px solid var(--line);border-radius:6px;background:var(--surface);margin-bottom:8px;overflow:hidden}
+details summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--green-d);list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::after{content:'+';font-size:16px;color:var(--amber)}
+details[open] summary::after{content:'–'}
+details .bd{padding:0 14px 12px;color:var(--ink2);font-size:13px}
+.note{padding:11px 13px;border-radius:6px;font-size:13px;font-weight:600;margin-bottom:12px}
+.note.warn{background:var(--amber-s);border:1px solid var(--amber);color:var(--amber)}
+.note.bad{background:var(--clay-s);border:1px solid var(--clay);color:var(--clay)}
+.note.ok{background:var(--green-s);border:1px solid var(--green);color:var(--green-d)}
+.tgl{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--ink2);padding:6px 0}
+.switch{position:relative;width:38px;height:20px;flex:none;display:inline-block}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch i{position:absolute;inset:0;background:var(--line);border-radius:20px;transition:.2s;cursor:pointer}
+.switch i::before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked + i{background:var(--green)}
+.switch input:checked + i::before{transform:translateX(18px)}
+#errBar{display:none;margin-bottom:14px;padding:11px 14px;border:1px solid var(--clay);background:var(--clay-s);color:var(--clay);border-radius:6px;font-weight:600;align-items:center;gap:10px}
+#errBar.on{display:flex}
+.modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:18px;background:var(--scrim);backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.modal .box{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:var(--shadow);animation:up .3s ease-out;max-height:88vh;overflow:auto}
+.modal h3{margin:0 0 10px;color:var(--green-d);font-size:17px}
+.modal .acts{display:flex;gap:8px;margin-top:16px}
+.modal .acts .btn{flex:1}
+#toasts{position:fixed;right:18px;bottom:18px;z-index:140;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);padding:11px 14px;border-radius:6px;border-left:3px solid var(--amber);box-shadow:var(--shadow);animation:up .3s ease-out;font-size:13px;max-width:340px}
+.toast button{border:1px solid currentColor;background:none;color:inherit;border-radius:4px;padding:5px 10px;font-weight:700;font-size:12px}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:960px){.cols{grid-template-columns:1fr}.profile{position:static}.grid2{grid-template-columns:1fr}.subnav{top:56px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Мой кабинет</h1>
 
-<div id="noAuth" class="card" style="display:none">
-  <p>Вы не вошли в систему.</p>
-  <a class="btn" href="index.html">Войти или зарегистрироваться</a>
+<div id="loginView">
+  <div class="login-card" id="loginCard">
+    <h1>Личный кабинет</h1>
+    <p>Подписка, данные, рефералы и безопасность — в одном месте.</p>
+    <div class="ltabs"><button id="ltLogin" class="on">Вход</button><button id="ltReg">Регистрация</button></div>
+    <label>Email</label><input id="liEmail" type="email" placeholder="you@mail.ru" autocomplete="email">
+    <label>Пароль</label>
+    <div class="passrow"><input id="liPass" type="password" placeholder="минимум 6 символов" autocomplete="current-password"><button type="button" id="liShow">показать</button></div>
+    <div id="liRegWrap" style="display:none"><label>Повторите пароль</label><input id="liPass2" type="password" placeholder="ещё раз"></div>
+    <div class="err" id="liErr"></div>
+    <button class="btn" id="liBtn" style="width:100%;margin-top:12px">Войти</button>
+    <p style="margin-top:12px;font-size:12px" id="liRefNote"></p>
+  </div>
 </div>
 
-<div id="ui" style="display:none">
-  <div class="card">
-    <label>Ваш email</label>
-    <div class="status" id="email"></div>
-    <label style="margin-top:14px">Подписка</label>
-    <div class="status" id="subStatus"></div>
-    <div id="subActions"></div>
-  </div>
-
-  <div class="card">
-    <div class="status">Реферальная программа</div>
-    <p style="font-size:13px;color:#6B675B;margin:8px 0">Приглашайте друзей по своей ссылке. После первой оплаты каждого приглашённого вы получите бонусные дни подписки.</p>
-    <label>Ваша реферальная ссылка</label>
-    <div class="row">
-      <input id="refLink" readonly>
-      <button class="btn sec" onclick="copyRef()">Копировать</button>
+<div id="appView">
+  <div class="hero">
+    <div class="avatar" id="avatar">?</div>
+    <div>
+      <h1 id="pEmail">—</h1>
+      <div class="meta"><span id="pSince"></span><span id="pBadge"></span></div>
     </div>
-    <p class="msg ok" id="refStats"></p>
-    <p class="msg" id="refCopyMsg"></p>
+    <div class="sp">
+      <button class="btn sec sm" id="themeBtn">Тёмная тема</button>
+      <button class="btn sec sm" id="motionBtn">Меньше анимации</button>
+      <button class="btn dgr sm" id="logoutBtn">Выйти</button>
+    </div>
   </div>
 
-  <div class="card">
-    <div class="status">Сменить пароль</div>
-    <label>Текущий пароль</label>
-    <input type="password" id="oldPass">
-    <label>Новый пароль (мин. 6 символов)</label>
-    <input type="password" id="newPass">
-    <button class="btn sec" onclick="changePass()">Сменить пароль</button>
-    <p class="msg" id="passMsg"></p>
-  </div>
+  <div id="errBar"><span id="errMsg"></span><button class="btn sm dgr" id="errRetry">Повторить</button></div>
 
-  <div class="card">
-    <div class="status">Мои данные</div>
-    <p style="font-size:13px;color:#6B675B;margin:8px 0">Скачать резервную копию коробок и расчётов (доступно при активной подписке).</p>
-    <button class="btn sec" onclick="downloadData()">⬇ Скачать мои данные</button>
-    <p class="msg" id="dataMsg"></p>
-  </div>
+  <div class="cols">
+    <aside class="profile">
+      <div class="card">
+        <h3>Подписка</h3>
+        <div class="ringwrap">
+          <div class="ring">
+            <svg width="110" height="110" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="var(--line)" stroke-width="9"/>
+              <circle id="ringFg" cx="55" cy="55" r="46" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/>
+              <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3F6B4C"/><stop offset=".6" stop-color="#6B8F3E"/><stop offset="1" stop-color="#C08A2E"/></linearGradient></defs>
+            </svg>
+            <div class="val"><b id="ringDays">0</b><span id="ringLabel">дней</span></div>
+          </div>
+          <div style="flex:1">
+            <div class="kv"><span>Тариф</span><b id="subPlan">—</b></div>
+            <div class="kv"><span>Действует до</span><b id="subUntil">—</b></div>
+            <div class="kv"><span>Автосписание</span><b id="subRenew">—</b></div>
+          </div>
+        </div>
+        <div id="trialNote"></div>
+        <div style="display:grid;gap:8px;margin-top:12px">
+          <button class="btn" id="btnPay">Оформить / продлить</button>
+          <button class="btn dgr" id="btnCancel" style="display:none">Отключить автосписание</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Рефералы</h3>
+        <div class="grid3" id="refKpis"></div>
+        <div class="refrow" style="margin-top:12px"><input id="refLink" readonly><button class="btn sec sm" id="refCopy">Копировать</button></div>
+        <div class="share">
+          <a id="refTg" target="_blank" rel="noopener">Telegram</a>
+          <a id="refWa" target="_blank" rel="noopener">WhatsApp</a>
+          <a id="refMail">Email</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Предпочтения</h3>
+        <div class="tgl"><span class="switch"><input type="checkbox" id="pollTgl" checked><i></i></span> Автообновление статуса подписки</div>
+        <div class="tgl"><span class="switch"><input type="checkbox" id="compactTgl"><i></i></span> Компактные таблицы</div>
+        <p style="font-size:12px;color:var(--ink3);margin:8px 0 0">Статус обновляется раз в минуту, пока вкладка открыта.</p>
+      </div>
+    </aside>
 
-  <button class="btn dgr" onclick="logout()">Выйти из аккаунта</button>
-  <p style="margin-top:14px;font-size:13px"><a href="cargo.html">← Вернуться в калькулятор</a></p>
+    <div>
+      <nav class="subnav">
+        <a href="#sec-data">Данные</a><a href="#sec-security">Безопасность</a><a href="#sec-help">Помощь</a>
+      </nav>
+
+      <section id="sec-data" class="card reveal">
+        <h3>Мои данные <span class="sp"><button class="btn sec sm" id="dRefresh">Обновить</button></span></h3>
+        <div id="dataNote"></div>
+        <div class="grid3" id="localKpis" style="margin-bottom:12px"></div>
+        <div class="toolbar">
+          <input type="search" id="dSearch" placeholder="Поиск по коробкам…">
+          <select id="dFilter"><option value="all">Все статусы</option><option value="paid">Оплачен</option><option value="warehouse">Склад</option><option value="transit">В пути</option><option value="received">Получен</option><option value="problem">Проблема</option></select>
+          <select id="dSort"><option value="new">Сначала новые</option><option value="name">По названию</option><option value="items">По товарам</option><option value="weight">По весу</option></select>
+          <button class="btn sec sm" id="dSelectAll">Выбрать все</button>
+          <button class="btn sec sm" id="dExport">⬇ Бэкап</button>
+          <button class="btn sec sm" id="dCsv">⬇ CSV</button>
+          <button class="btn sm" id="dSyncUp">На сервер ↑</button>
+          <button class="btn sm" id="dSyncDown">С сервера ↓</button>
+        </div>
+        <div class="bulkbar" id="dBulk"><b id="dBulkN"></b><button class="btn sm dgr" id="dBulkDel">Удалить выбранные</button><button class="btn sm sec" id="dBulkClear">Снять</button></div>
+        <div class="tblwrap"><table id="dTable"></table></div>
+        <div class="grid2" style="margin-top:14px">
+          <div><h3 style="margin-top:0">Вес по коробкам</h3><canvas class="chart" id="dataDonut"></canvas><div class="legend" id="dataLeg"></div></div>
+          <div>
+            <h3 style="margin-top:0">Восстановление из файла</h3>
+            <p style="font-size:13px;color:var(--ink2)">Загрузите ранее сохранённый бэкап (.json) — он заменит данные на сервере. Действие можно отменить.</p>
+            <input type="file" id="restoreFile" accept="application/json">
+            <div class="kv" style="margin-top:10px"><span>Сервер обновлён</span><b id="serverAt">—</b></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-security" class="card reveal">
+        <h3>Безопасность</h3>
+        <div class="grid2">
+          <div>
+            <label>Текущий пароль</label>
+            <div class="passrow"><input id="cpOld" type="password" autocomplete="current-password"><button type="button" data-show="cpOld">показать</button></div>
+            <label>Новый пароль</label>
+            <div class="passrow"><input id="cpNew" type="password" autocomplete="new-password"><button type="button" data-show="cpNew">показать</button></div>
+            <div class="meter"><i id="cpMeter"></i></div>
+            <div style="font-size:11px;color:var(--ink2);margin-top:4px" id="cpMeterTxt">Надёжность пароля</div>
+            <label>Повторите новый пароль</label>
+            <input id="newPass2" type="password" autocomplete="new-password">
+            <button class="btn" id="cpBtn" style="margin-top:12px">Сменить пароль</button>
+            <div class="err" id="cpMsg"></div>
+          </div>
+          <div>
+            <h3 style="margin-top:0">Сессии</h3>
+            <p style="font-size:13px;color:var(--ink2)">Смена пароля завершает все остальные сессии — на других устройствах потребуется войти заново.</p>
+            <div class="kv"><span>Текущее устройство</span><b id="sessDevice">—</b></div>
+            <div class="kv"><span>Вы вошли</span><b id="sessAt">—</b></div>
+            <button class="btn dgr" id="logoutAll" style="margin-top:12px;width:100%">Выйти на всех устройствах</button>
+            <p style="font-size:12px;color:var(--ink3);margin-top:8px">Для выхода везде смените пароль — это отзовёт прежние токены.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-help" class="card reveal">
+        <h3>Помощь и вопросы</h3>
+        <div class="grid3" style="margin-bottom:14px">
+          <a class="btn sec" id="supMail" style="text-decoration:none;text-align:center">Написать на email</a>
+          <a class="btn sec" id="supTg" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Telegram</a>
+          <a class="btn sec" id="supPhone" style="text-decoration:none;text-align:center">Позвонить</a>
+        </div>
+        <details><summary>Как работает пробный период?</summary><div class="bd">Первые 14 дней доступен полный функционал. Затем включается бесплатный тариф: одна коробка, без экспорта и печати. Подписка снимает все ограничения и добавляет синхронизацию между устройствами.</div></details>
+        <details><summary>Как отменить автосписание?</summary><div class="bd">В карточке подписки нажмите «Отключить автосписание». Доступ сохранится до конца оплаченного периода, данные не удаляются.</div></details>
+        <details><summary>Где хранятся мои данные?</summary><div class="bd">Расчёты хранятся в вашем браузере и, при активной подписке, синхронизируются с сервером в России. Бэкап можно скачать в разделе «Данные» и восстановить из файла.</div></details>
+        <details><summary>Как работает реферальная программа?</summary><div class="bd">Поделитесь ссылкой из карточки «Рефералы». После первой оплаты приглашённого вам начисляются бонусные дни подписки автоматически.</div></details>
+        <details><summary>Что делать, если оплата не прошла?</summary><div class="bd">Проверьте баланс и лимиты карты, попробуйте ещё раз или напишите в поддержку. Списания без вашего согласия не происходят: автосписание можно отключить в любой момент.</div></details>
+      </section>
+    </div>
+  </div>
 </div>
 </div>
 
+<div class="modal" id="payModal"><div class="box">
+  <h3>Оформление подписки</h3>
+  <label>Тариф</label><select id="payTariff"></select>
+  <label>Промокод</label>
+  <div class="refrow"><input id="payPromo" placeholder="например WELCOME10" style="text-transform:uppercase"><button class="btn sec sm" id="payApply">Применить</button></div>
+  <div class="note ok" id="paySummary" style="margin-top:12px"></div>
+  <div class="err" id="payMsg"></div>
+  <div class="acts"><button class="btn sec" id="payClose">Отмена</button><button class="btn" id="payGo">Перейти к оплате</button></div>
+</div></div>
+
+<div class="modal" id="cancelModal"><div class="box">
+  <h3>Отключить автосписание?</h3>
+  <p style="font-size:13px;color:var(--ink2)">Доступ сохранится до конца оплаченного периода. Данные и бэкапы останутся на месте.</p>
+  <div class="acts"><button class="btn sec" id="cancelNo">Оставить</button><button class="btn dgr" id="cancelYes">Отключить</button></div>
+</div></div>
+
+<div class="modal" id="restoreModal"><div class="box">
+  <h3>Восстановить из файла?</h3>
+  <p style="font-size:13px;color:var(--ink2)" id="restoreInfo"></p>
+  <div class="acts"><button class="btn sec" id="restoreNo">Отмена</button><button class="btn" id="restoreYes">Восстановить</button></div>
+</div></div>
+
+<div id="toasts"></div>
+<script src="nav.js"></script>
 <script>
-var API = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
-function tok(){ return localStorage.getItem('cargo_token'); }
-function hdr(){ return { 'Authorization': 'Bearer ' + tok() }; }
-
-if (!tok()) {
-  document.getElementById('noAuth').style.display = 'block';
-} else {
-  document.getElementById('ui').style.display = 'block';
-  loadMe();
+(function(){
+"use strict";
+var API='https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+var K={rates:'cargo_rates',history:'cargo_history',settings:'cargo_settings',cargo:'cargo_companies',boxes:'cargo_boxes',currentBox:'cargo_current_box',favorites:'cargo_favorites'};
+var PAL=['#3F6B4C','#C08A2E','#3E6B8A','#2E7C6F','#7A4A6B','#B4503C','#6B8F3E','#A6467A'];
+var ST={paid:'Оплачен',warehouse:'Склад',transit:'В пути',received:'Получен',problem:'Проблема'};
+var ME=null,CFG=null,BOXES=[],SEL={},EDIT=null,APPLIED='',POLL=null,RESTORE=null;
+var THEME=localStorage.getItem('cargo_acc_theme')||'light';
+var MOTION=localStorage.getItem('cargo_acc_motion')==='off';
+var COMPACT=localStorage.getItem('cargo_acc_compact')==='1';
+function $(id){return document.getElementById(id);}
+function N(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+function fmt(n){return (Math.round(N(n)*100)/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function dstr(ms){return ms?new Date(ms).toLocaleDateString('ru-RU'):'—';}
+function tok(){return localStorage.getItem('cargo_token');}
+function read(k,d){try{var r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch(e){return d;}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function applyPrefs(){
+  document.documentElement.setAttribute('data-theme',THEME);
+  document.documentElement.setAttribute('data-motion',MOTION?'off':'on');
+  $('themeBtn').textContent=THEME==='dark'?'Светлая тема':'Тёмная тема';
+  $('motionBtn').textContent=MOTION?'Больше анимации':'Меньше анимации';
+  document.querySelectorAll('.tblwrap table').forEach(function(t){t.style.fontSize=COMPACT?'12px':'13px';});
 }
-
-function loadMe(){
-  fetch(API + '/auth/me', { headers: hdr() })
-  .then(function(r){ return r.json(); })
-  .then(function(d){
-    if (d.error){ localStorage.removeItem('cargo_token'); document.getElementById('ui').style.display='none'; document.getElementById('noAuth').style.display='block'; return; }
-    document.getElementById('email').textContent = d.email;
-    var st = document.getElementById('subStatus');
-    var act = document.getElementById('subActions');
-    if (d.access && d.sub && d.sub.until) {
-      st.className = 'status ok';
-      st.textContent = 'Активна, тариф «' + (d.sub.tariff || '—') + '», до ' + new Date(d.sub.until).toLocaleDateString('ru-RU');
-      act.innerHTML = '<button class="btn dgr" onclick="cancelSub()">Отключить автосписание</button><p class="msg" id="subMsg"></p>';
-    } else {
-      st.className = 'status no';
-      st.textContent = 'Не активна';
-      act.innerHTML = '<a class="btn" href="index.html#price">Оформить подписку</a>';
-    }
-    if (d.refCode){
-      document.getElementById('refLink').value = location.origin + '/?ref=' + d.refCode;
-      document.getElementById('refStats').textContent = 'Приглашено: ' + (d.refCount || 0) + ' · Бонус-дней получено: ' + (d.refBonusDays || 0);
-    }
+applyPrefs();
+function toast(msg,undo){
+  var t=document.createElement('div');t.className='toast';t.innerHTML='<span>'+esc(msg)+'</span>';
+  if(undo){var b=document.createElement('button');b.textContent='Отменить';b.onclick=function(){undo();t.remove();};t.appendChild(b);}
+  $('toasts').appendChild(t);setTimeout(function(){if(t.parentNode)t.remove();},6500);
+}
+function api(path,opts){
+  opts=opts||{};
+  opts.headers=Object.assign({'Content-Type':'application/json','Authorization':'Bearer '+tok()},opts.headers||{});
+  return fetch(API+path,opts).then(function(r){
+    if(r.status===401){showLogin();throw new Error('Сессия истекла — войдите снова');}
+    return r.json().then(function(d){if(!r.ok){var e=new Error(d.error||('HTTP '+r.status));e.status=r.status;throw e;}return d;});
   });
 }
-
-function copyRef(){
-  var inp = document.getElementById('refLink');
-  var msg = document.getElementById('refCopyMsg');
-  inp.select();
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(inp.value).then(function(){ msg.className='msg ok'; msg.textContent='✅ Ссылка скопирована'; }, function(){ msg.className='msg'; msg.textContent='Выделите и скопируйте вручную'; });
-  } else {
-    try { document.execCommand('copy'); msg.className='msg ok'; msg.textContent='✅ Ссылка скопирована'; }
-    catch(e){ msg.className='msg'; msg.textContent='Выделите и скопируйте вручную'; }
-  }
-}
-
-function changePass(){
-  var msg = document.getElementById('passMsg');
-  msg.textContent = 'Сохраняю…';
-  fetch(API + '/auth/change-password', {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'Authorization': 'Bearer ' + tok() },
-    body: JSON.stringify({ pass: document.getElementById('oldPass').value, newPass: document.getElementById('newPass').value })
-  })
-  .then(function(r){ return r.json(); })
+function showLogin(){$('loginView').classList.add('on');$('appView').classList.remove('on');stopPoll();}
+function showApp(){$('loginView').classList.remove('on');$('appView').classList.add('on');}
+/* ---------- auth ---------- */
+var MODE='login';
+$('ltLogin').onclick=function(){MODE='login';this.classList.add('on');$('ltReg').classList.remove('on');$('liRegWrap').style.display='none';$('liBtn').textContent='Войти';};
+$('ltReg').onclick=function(){MODE='register';this.classList.add('on');$('ltLogin').classList.remove('on');$('liRegWrap').style.display='block';$('liBtn').textContent='Зарегистрироваться';};
+$('liShow').onclick=function(){var p=$('liPass');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'показать':'скрыть';};
+$('liBtn').onclick=doAuth;
+$('liPass').addEventListener('keydown',function(e){if(e.key==='Enter')doAuth();});
+function doAuth(){
+  $('liErr').textContent='';
+  var email=$('liEmail').value.trim(),pass=$('liPass').value;
+  if(MODE==='register'&&pass!==$('liPass2').value){$('liErr').textContent='Пароли не совпадают';return;}
+  var ref=localStorage.getItem('cargo_ref')||new URLSearchParams(location.search).get('ref')||'';
+  $('liBtn').disabled=true;
+  fetch(API+'/auth/'+MODE,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({email:email,password:pass,ref:ref})})
+  .then(function(r){return r.json();})
   .then(function(d){
-    if (d.changed){
-      localStorage.setItem('cargo_token', d.token);
-      msg.className = 'msg ok';
-      msg.textContent = '✅ Пароль изменён. Запомните новый пароль.';
-      document.getElementById('oldPass').value = '';
-      document.getElementById('newPass').value = '';
-    } else {
-      msg.className = 'msg no';
-      msg.textContent = d.error || 'Ошибка';
-    }
+    if(d.token){localStorage.setItem('cargo_token',d.token);localStorage.setItem('cargo_email',d.email);showApp();init();}
+    else{$('liErr').textContent=d.error||'Ошибка';$('loginCard').classList.add('shake');setTimeout(function(){$('loginCard').classList.remove('shake');},450);}
   })
-  .catch(function(e){ msg.className = 'msg no'; msg.textContent = 'Ошибка связи: ' + e.message; });
+  .catch(function(e){$('liErr').textContent='Ошибка связи: '+e.message;})
+  .then(function(){$('liBtn').disabled=false;});
 }
-
-function cancelSub(){
-  if (!confirm('Отключить автосписание? Доступ сохранится до конца оплаченного периода.')) return;
-  fetch(API + '/pay/cancel', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'Authorization': 'Bearer ' + tok() }, body: '{}' })
-  .then(function(r){ return r.json(); })
-  .then(function(d){
-    var m = document.getElementById('subMsg');
-    if (m){ m.className = 'msg ok'; m.textContent = '✅ Автосписание отключено.'; }
-    loadMe();
+$('logoutBtn').onclick=function(){localStorage.removeItem('cargo_token');localStorage.removeItem('cargo_email');localStorage.removeItem('cargo_access');showLogin();};
+$('logoutAll').onclick=function(){$('cpOld').focus();toast('Смените пароль ниже — это завершит все сессии');};
+/* ---------- init ---------- */
+function init(){
+  $('errBar').classList.remove('on');
+  Promise.all([api('/auth/me'),fetch(API+'/public/config').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})])
+  .then(function(res){
+    ME=res[0];CFG=res[1];
+    if(ME.access)localStorage.setItem('cargo_access','1');else localStorage.removeItem('cargo_access');
+    BOXES=read(K.boxes,[]);if(!Array.isArray(BOXES))BOXES=[];
+    renderAll();startPoll();
+  })
+  .catch(function(e){$('errMsg').textContent=e.message;$('errBar').classList.add('on');});
+}
+$('errRetry').onclick=init;
+function renderAll(){
+  $('pEmail').textContent=ME.email;
+  $('avatar').textContent=(ME.email||'?').slice(0,2).toUpperCase();
+  $('pSince').textContent='В сервисе с '+dstr(ME.createdAt||Date.now());
+  renderSub();renderRef();renderData();fillSupport();
+  $('sessDevice').textContent=(navigator.platform||'устройство');
+  $('sessAt').textContent=new Date().toLocaleString('ru-RU');
+  applyPrefs();
+  var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}});},{threshold:.08});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+}
+/* ---------- subscription ---------- */
+function trialInfo(){
+  var start=parseInt(localStorage.getItem('cargo_demo_start'),10);
+  if(!start||start<=0||start>Date.now()){start=Date.now();localStorage.setItem('cargo_demo_start',String(start));}
+  var passed=Math.floor((Date.now()-start)/864e5);
+  return{left:Math.max(0,14-passed),trial:passed<14};
+}
+function tariffDays(id){return id==='m12'?365:id==='life'?36500:30;}
+function tariffName(id){var t=CFG&&CFG.tariffs&&CFG.tariffs.find(function(x){return x.id===id;});return t?t.name:(id==='m12'?'Год':id==='life'?'Навсегда':'Месяц');}
+function renderSub(){
+  var sub=ME.sub||{},active=ME.access&&sub.until>Date.now();
+  var ti=trialInfo();
+  var days=active?Math.max(0,Math.ceil((sub.until-Date.now())/864e5)):(ti.trial?ti.left:0);
+  var total=active?tariffDays(sub.tariff):14;
+  var frac=Math.max(0,Math.min(1,days/total));
+  $('ringFg').style.strokeDashoffset=String(289*(1-frac));
+  $('ringDays').textContent=days;
+  $('ringLabel').textContent=active?'дней подписки':'дней trial';
+  $('subPlan').textContent=active?tariffName(sub.tariff):(ti.trial?'Trial':'Бесплатный');
+  $('subUntil').textContent=active?dstr(sub.until):'—';
+  $('subRenew').textContent=sub.rebillId?'включено':'выключено';
+  $('pBadge').innerHTML=active?'<span class="badge ok">подписка активна</span>':(ti.trial?'<span class="badge warn">trial</span>':'<span class="badge info">бесплатный тариф</span>');
+  $('btnCancel').style.display=sub.rebillId?'block':'none';
+  $('trialNote').innerHTML=active?'':(ti.trial?'<div class="note warn" style="margin-top:12px">Trial: осталось '+ti.left+' дн. полного доступа. Оформите подписку, чтобы снять ограничения.</div>':'<div class="note bad" style="margin-top:12px">Бесплатный тариф: 1 коробка, без экспорта и печати. Подписка снимает ограничения.</div>');
+}
+function startPoll(){stopPoll();if($('pollTgl').checked){POLL=setInterval(function(){api('/pay/status').then(function(d){ME.sub=d.sub;ME.access=d.access;if(d.access)localStorage.setItem('cargo_access','1');else localStorage.removeItem('cargo_access');renderSub();}).catch(function(){});},60000);}}
+function stopPoll(){if(POLL){clearInterval(POLL);POLL=null;}}
+$('pollTgl').onchange=function(){startPoll();toast(this.checked?'Автообновление включено':'Автообновление выключено');};
+$('compactTgl').checked=COMPACT;
+$('compactTgl').onchange=function(){COMPACT=this.checked;localStorage.setItem('cargo_acc_compact',COMPACT?'1':'0');applyPrefs();};
+$('themeBtn').onclick=function(){THEME=THEME==='dark'?'light':'dark';localStorage.setItem('cargo_acc_theme',THEME);applyPrefs();drawDonut();};
+$('motionBtn').onclick=function(){MOTION=!MOTION;localStorage.setItem('cargo_acc_motion',MOTION?'off':'on');applyPrefs();};
+/* pay modal */
+$('btnPay').onclick=function(){
+  var sel=$('payTariff');
+  var list=(CFG&&CFG.tariffs)||[{id:'m1',name:'Месяц',price:299,period:'30 дней'},{id:'m12',name:'Год',price:1990,period:'365 дней'},{id:'life',name:'Навсегда',price:3990,period:'бессрочно'}];
+  sel.innerHTML=list.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.name)+' — '+N(t.price).toLocaleString('ru-RU')+' ₽ / '+esc(t.period)+'</option>';}).join('');
+  APPLIED='';$('payPromo').value='';$('payMsg').textContent='';paySummary();
+  $('payModal').classList.add('on');
+};
+function paySummary(){
+  var id=$('payTariff').value;
+  var list=(CFG&&CFG.tariffs)||[];var t=list.find(function(x){return x.id===id;});
+  var base=t?N(t.price):(id==='m12'?1990:id==='life'?3990:299);
+  $('paySummary').innerHTML='К оплате: <b>'+fmt(base)+' ₽</b>'+(APPLIED?' · промокод '+esc(APPLIED)+' применён':'');
+  $('paySummary').dataset.base=base;
+}
+$('payTariff').onchange=function(){APPLIED='';paySummary();};
+$('payApply').onclick=function(){
+  var code=$('payPromo').value.trim();if(!code){APPLIED='';paySummary();return;}
+  api('/promo/check',{method:'POST',body:JSON.stringify({code:code,tariff:$('payTariff').value})})
+  .then(function(d){APPLIED=d.code;$('paySummary').innerHTML='Было '+fmt(d.priceRub)+' ₽ → <b>'+fmt(d.finalRub)+' ₽</b> · скидка '+fmt(d.discountRub)+' ₽';$('payMsg').textContent='';})
+  .catch(function(e){APPLIED='';paySummary();$('payMsg').textContent=e.message;});
+};
+$('payGo').onclick=function(){
+  $('payGo').disabled=true;$('payMsg').textContent='Создаю платёж…';
+  api('/pay/init',{method:'POST',body:JSON.stringify({tariff:$('payTariff').value,promo:APPLIED})})
+  .then(function(d){if(d.paymentUrl)location.href=d.paymentUrl;else $('payMsg').textContent='Нет ссылки оплаты';})
+  .catch(function(e){$('payMsg').textContent=e.message;})
+  .then(function(){$('payGo').disabled=false;});
+};
+$('payClose').onclick=function(){$('payModal').classList.remove('on');};
+$('btnCancel').onclick=function(){$('cancelModal').classList.add('on');};
+$('cancelNo').onclick=function(){$('cancelModal').classList.remove('on');};
+$('cancelYes').onclick=function(){
+  api('/pay/cancel',{method:'POST',body:'{}'})
+  .then(function(){ME.sub.rebillId='';ME.sub.active=false;renderSub();$('cancelModal').classList.remove('on');toast('Автосписание отключено');})
+  .catch(function(e){toast('Ошибка: '+e.message);});
+};
+/* ---------- referrals ---------- */
+function renderRef(){
+  var link=location.origin+'/?ref='+(ME.refCode||'');
+  $('refLink').value=link;
+  var txt='Карго Калькулятор — себестоимость товара из Китая за 10 секунд. Попробуй: '+link;
+  $('refTg').href='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Карго Калькулятор — себестоимость товара из Китая за 10 секунд');
+  $('refWa').href='https://wa.me/?text='+encodeURIComponent(txt);
+  $('refMail').href='mailto:?subject='+encodeURIComponent('Карго Калькулятор')+'&body='+encodeURIComponent(txt);
+  $('refKpis').innerHTML='<div class="kpi"><b>'+N(ME.refCount)+'</b><span>приглашено</span></div><div class="kpi"><b>'+N(ME.refBonusDays)+'</b><span>бонус-дней</span></div><div class="kpi"><b>'+(ME.referredBy?'да':'нет')+'</b><span>пришли по ссылке</span></div>';
+}
+$('refCopy').onclick=function(){copy($('refLink').value);};
+function copy(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Скопировано');},function(){fallbackCopy(txt);});}
+  else fallbackCopy(txt);
+}
+function fallbackCopy(txt){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Скопировано');}catch(e){toast('Не удалось скопировать');}ta.remove();}
+/* ---------- data ---------- */
+function boxStats(b){
+  var tracks=(b.tracks||[]).length,items=0,w=0;
+  (b.tracks||[]).forEach(function(t){(t.items||[]).forEach(function(i){items+=Math.max(1,parseInt(i.qty)||1);w+=N(i.weightTotal);});});
+  return{tracks:tracks,items:items,w:w};
+}
+function localPayload(){var o={};Object.keys(K).forEach(function(k){var r=localStorage.getItem(K[k]);if(r!==null){try{o[K[k]]=JSON.parse(r);}catch(e){}}});return o;}
+function renderData(){
+  var access=ME.access;
+  $('dataNote').innerHTML=access?'<div class="note ok">Синхронизация активна. Локальные изменения можно отправить на сервер.</div>':'<div class="note warn">Синхронизация и бэкап с сервера доступны при активной подписке. Локальные данные остаются в браузере.</div>';
+  $('dSyncUp').disabled=!access;$('dSyncDown').disabled=!access;
+  var ti=0,tw=0,tb=BOXES.length;BOXES.forEach(function(b){var s=boxStats(b);ti+=s.items;tw+=s.w;});
+  $('localKpis').innerHTML='<div class="kpi"><b>'+tb+'</b><span>коробок</span></div><div class="kpi"><b>'+ti+'</b><span>товаров</span></div><div class="kpi"><b>'+fmt(tw)+'</b><span>кг всего</span></div><div class="kpi"><b>'+dstr(read('cargo_sync_at',0))+'</b><span>последняя синхронизация</span></div>';
+  renderTable();drawDonut();
+  if(access){api('/data').then(function(d){$('serverAt').textContent=dstr(d.updatedAt);}).catch(function(){$('serverAt').textContent='—';});}
+  else $('serverAt').textContent='нужна подписка';
+}
+function renderTable(){
+  var q=$('dSearch').value.toLowerCase().trim(),f=$('dFilter').value,s=$('dSort').value;
+  var list=BOXES.map(function(b,i){return{b:b,i:i,s:boxStats(b)};}).filter(function(x){
+    if(f!=='all'&&(x.b.status||'paid')!==f)return false;
+    if(q&&String(x.b.name||'').toLowerCase().indexOf(q)<0)return false;
+    return true;
   });
+  list.sort(function(a,b){
+    if(s==='name')return String(a.b.name).localeCompare(String(b.b.name),'ru');
+    if(s==='items')return b.s.items-a.s.items;
+    if(s==='weight')return b.s.w-a.s.w;
+    return N(b.b.id)-N(a.b.id);
+  });
+  $('dTable').innerHTML='<tr><th></th><th>Коробка</th><th>Статус</th><th class="num">Треков</th><th class="num">Товаров</th><th class="num">Вес кг</th><th>Действия</th></tr>'
+   +list.map(function(x){
+     var b=x.b,i=x.i;
+     var nameCell=EDIT===i?'<input class="rename-input" data-ren="'+i+'" value="'+esc(b.name)+'">':'<b>'+esc(b.name||'Без названия')+'</b>';
+     return '<tr><td><input type="checkbox" data-sel="'+i+'"'+(SEL[i]?' checked':'')+' style="width:15px;height:15px;accent-color:var(--green)"></td><td>'+nameCell+'</td><td><span class="badge '+((b.status||'paid')==='problem'?'bad':(b.status||'paid')==='received'?'ok':'info')+'">'+esc(ST[b.status||'paid']||'Оплачен')+'</span></td><td class="num">'+x.s.tracks+'</td><td class="num">'+x.s.items+'</td><td class="num">'+fmt(x.s.w)+'</td><td><button class="btn sec sm" data-open="'+i+'">Открыть</button> <button class="btn sec sm" data-edit="'+i+'">Имя</button> <button class="btn dgr sm" data-del="'+i+'">✕</button></td></tr>';
+   }).join('')||'<tr><td colspan="7"><div style="padding:22px;text-align:center;color:var(--ink3)">Коробок нет — создайте в калькуляторе</div></td></tr>';
+  $('dTable').querySelectorAll('[data-sel]').forEach(function(cb){cb.onchange=function(){var i=+cb.getAttribute('data-sel');if(cb.checked)SEL[i]=true;else delete SEL[i];bulk();};});
+  $('dTable').querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){delBoxes([+b.getAttribute('data-del')]);};});
+  $('dTable').querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){EDIT=+b.getAttribute('data-edit');renderTable();var inp=$('dTable').querySelector('[data-ren]');if(inp){inp.focus();inp.select();
+    inp.onkeydown=function(e){if(e.key==='Enter')inp.blur();if(e.key==='Escape'){EDIT=null;renderTable();}};
+    inp.onblur=function(){var i=+inp.getAttribute('data-ren');BOXES[i].name=inp.value.trim()||BOXES[i].name;write(K.boxes,BOXES);EDIT=null;renderTable();drawDonut();toast('Название обновлено');};
+  }};});
+  $('dTable').querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){location.href='cargo.html';};});
+  bulk();
 }
-
-function downloadData(){
-  var msg = document.getElementById('dataMsg');
-  msg.textContent = 'Скачиваю…';
-  fetch(API + '/data', { headers: hdr() })
-  .then(function(r){ if (!r.ok) throw new Error(r.status === 402 ? 'доступно при активной подписке' : 'ошибка ' + r.status); return r.json(); })
-  .then(function(d){
-    var blob = new Blob([JSON.stringify(d.data || {}, null, 2)], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'cargo-backup-' + new Date().toISOString().slice(0,10) + '.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    msg.className = 'msg ok'; msg.textContent = '✅ Файл сохранён.';
-  })
-  .catch(function(e){ msg.className = 'msg no'; msg.textContent = e.message; });
+function bulk(){var n=Object.keys(SEL).length;$('dBulk').classList.toggle('on',n>0);$('dBulkN').textContent='Выбрано: '+n;}
+function delBoxes(idx){
+  var snap=JSON.parse(JSON.stringify(BOXES));
+  var names=idx.map(function(i){return BOXES[i]&&BOXES[i].name;});
+  idx.slice().sort(function(a,b){return b-a;}).forEach(function(i){BOXES.splice(i,1);});
+  SEL={};write(K.boxes,BOXES);renderTable();drawDonut();renderDataKpisOnly();
+  toast('Удалено коробок: '+idx.length,function(){BOXES=snap;write(K.boxes,BOXES);renderTable();drawDonut();renderDataKpisOnly();});
 }
-
-function logout(){
-  localStorage.removeItem('cargo_token');
-  localStorage.removeItem('cargo_email');
-  location.reload();
+function renderDataKpisOnly(){var ti=0,tw=0;BOXES.forEach(function(b){var s=boxStats(b);ti+=s.items;tw+=s.w;});$('localKpis').innerHTML='<div class="kpi"><b>'+BOXES.length+'</b><span>коробок</span></div><div class="kpi"><b>'+ti+'</b><span>товаров</span></div><div class="kpi"><b>'+fmt(tw)+'</b><span>кг всего</span></div><div class="kpi"><b>'+dstr(read('cargo_sync_at',0))+'</b><span>последняя синхронизация</span></div>';}
+$('dSearch').oninput=renderTable;$('dFilter').onchange=renderTable;$('dSort').onchange=renderTable;
+$('dSelectAll').onclick=function(){var all=Object.keys(SEL).length>0;SEL={};if(!all){BOXES.forEach(function(b,i){SEL[i]=true;});}renderTable();};
+$('dBulkClear').onclick=function(){SEL={};renderTable();};
+$('dBulkDel').onclick=function(){delBoxes(Object.keys(SEL).map(Number));};
+$('dExport').onclick=function(){download('cargo-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(localPayload(),null,2));toast('Бэкап скачан');};
+$('dCsv').onclick=function(){
+  var rows=BOXES.map(function(b){var s=boxStats(b);return [b.name,ST[b.status||'paid']||'Оплачен',s.tracks,s.items,fmt(s.w),dstr(b.date)];});
+  download('cargo-boxes.csv','\uFEFF'+'Коробка;Статус;Треков;Товаров;Вес кг;Дата\n'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n'),'text/csv;charset=utf-8');
+  toast('CSV скачан');
+};
+function download(name,text,mime){var b=new Blob([text],{type:mime||'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+$('dRefresh').onclick=function(){BOXES=read(K.boxes,[]);if(!Array.isArray(BOXES))BOXES=[];SEL={};renderData();toast('Локальные данные обновлены');};
+$('dSyncUp').onclick=function(){
+  api('/data').then(function(cur){
+    var prev=cur.data;
+    return api('/data',{method:'PUT',body:JSON.stringify({data:localPayload()})}).then(function(){
+      write('cargo_sync_at',Date.now());renderData();
+      toast('Отправлено на сервер',function(){api('/data',{method:'PUT',body:JSON.stringify({data:prev})}).then(function(){toast('Отменено');renderData();});});
+    });
+  }).catch(function(e){toast('Ошибка: '+e.message);});
+};
+$('dSyncDown').onclick=function(){
+  api('/data').then(function(d){
+    if(!d.data){toast('На сервере пока нет данных');return;}
+    var snap=localPayload();
+    Object.keys(d.data).forEach(function(k){write(k,d.data[k]);});
+    write('cargo_sync_at',Date.now());
+    BOXES=read(K.boxes,[]);SEL={};renderData();
+    toast('Загружено с сервера',function(){Object.keys(snap).forEach(function(k){write(k,snap[k]);});BOXES=read(K.boxes,[]);renderData();});
+  }).catch(function(e){toast('Ошибка: '+e.message);});
+};
+$('restoreFile').onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(String(r.result));
+      if(!d||typeof d!=='object')throw new Error('не объект');
+      RESTORE=d;
+      $('restoreInfo').textContent='Файл «'+f.name+'» содержит разделов: '+Object.keys(d).length+'. Данные на сервере будут заменены.';
+      $('restoreModal').classList.add('on');
+    }catch(e){toast('Файл не похож на бэкап: '+e.message);}
+  };
+  r.readAsText(f);this.value='';
+};
+$('restoreNo').onclick=function(){RESTORE=null;$('restoreModal').classList.remove('on');};
+$('restoreYes').onclick=function(){
+  if(!RESTORE)return;
+  api('/data').then(function(cur){
+    var prev=cur.data;
+    return api('/data',{method:'PUT',body:JSON.stringify({data:RESTORE})}).then(function(){
+      Object.keys(RESTORE).forEach(function(k){write(k,RESTORE[k]);});
+      write('cargo_sync_at',Date.now());BOXES=read(K.boxes,[]);SEL={};RESTORE=null;
+      $('restoreModal').classList.remove('on');renderData();
+      toast('Восстановлено из файла',function(){api('/data',{method:'PUT',body:JSON.stringify({data:prev})}).then(function(){Object.keys(prev||{}).forEach(function(k){write(k,prev[k]);});BOXES=read(K.boxes,[]);renderData();});});
+    });
+  }).catch(function(e){toast('Ошибка: '+e.message);$('restoreModal').classList.remove('on');});
+};
+function drawDonut(){
+  var c=$('dataDonut');if(!c)return;var dpr=Math.min(2,window.devicePixelRatio||1);var w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  c.width=w*dpr;c.height=h*dpr;var g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  var data=BOXES.map(function(b){return{name:b.name||'Без названия',w:boxStats(b).w};}).filter(function(x){return x.w>0;}).sort(function(a,b){return b.w-a.w;});
+  var top=data.slice(0,6),other=data.slice(6).reduce(function(s,x){return s+x.w;},0);
+  if(other>0)top.push({name:'Остальные',w:other});
+  var tot=top.reduce(function(s,x){return s+x.w;},0);
+  var ink=getComputedStyle(document.documentElement).getPropertyValue('--ink2').trim();
+  if(!tot){g.fillStyle=ink;g.font='13px sans-serif';g.textAlign='center';g.fillText('Нет данных о весе',w/2,h/2);$('dataLeg').innerHTML='';return;}
+  var cx=w/2,cy=h/2,R=Math.min(w,h)/2-8,r0=R*.62,a=-Math.PI/2;
+  top.forEach(function(x,i){
+    var a2=a+(x.w/tot)*Math.PI*2;
+    g.beginPath();g.arc(cx,cy,R,a,a2);g.arc(cx,cy,r0,a2,a,true);g.closePath();g.fillStyle=PAL[i%PAL.length];g.fill();a=a2;
+  });
+  g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--green-d').trim();g.font='700 15px sans-serif';g.textAlign='center';g.fillText(fmt(tot)+' кг',cx,cy);
+  g.fillStyle=ink;g.font='11px sans-serif';g.fillText('общий вес',cx,cy+15);
+  $('dataLeg').innerHTML=top.map(function(x,i){return '<span><i style="background:'+PAL[i%PAL.length]+'"></i>'+esc(x.name)+': '+fmt(x.w)+' кг</span>';}).join('');
 }
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(drawDonut,150);});
+/* ---------- security ---------- */
+document.querySelectorAll('[data-show]').forEach(function(b){b.onclick=function(){var p=$(b.getAttribute('data-show'));p.type=p.type==='password'?'text':'password';b.textContent=p.type==='password'?'показать':'скрыть';};});
+$('cpNew').addEventListener('input',function(){
+  var v=this.value,s=0;
+  if(v.length>=6)s++;if(v.length>=10)s++;if(/[A-ZА-Я]/.test(v)&&/[a-zа-я]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-zА-Яа-я0-9]/.test(v))s++;
+  var pct=Math.min(100,s*20),col=s<=1?'var(--clay)':s<=3?'var(--amber)':'var(--green)';
+  $('cpMeter').style.width=pct+'%';$('cpMeter').style.background=col;
+  $('cpMeterTxt').textContent=['','очень слабый','слабый','средний','хороший','отличный'][s]||'надёжность пароля';
+});
+window.changePass=function(){
+  var old=$('cpOld').value,nw=$('cpNew').value,cf=$('newPass2').value;
+  $('cpMsg').textContent='';
+  if(nw.length<6){$('cpMsg').textContent='Новый пароль минимум 6 символов';return;}
+  if(nw!==cf){$('cpMsg').textContent='Пароли не совпадают';return;}
+  $('cpBtn').disabled=true;
+  api('/auth/change-password',{method:'POST',body:JSON.stringify({pass:old,newPass:nw})})
+  .then(function(d){localStorage.setItem('cargo_token',d.token);$('cpOld').value='';$('cpNew').value='';$('newPass2').value='';$('cpMeter').style.width='0';$('cpMsg').style.color='var(--green-d)';$('cpMsg').textContent='Пароль изменён, остальные сессии завершены.';toast('Пароль обновлён');})
+  .catch(function(e){$('cpMsg').style.color='';$('cpMsg').textContent=e.message;})
+  .then(function(){$('cpBtn').disabled=false;});
+};
+$('cpBtn').onclick=window.changePass;
+/* ---------- support ---------- */
+function fillSupport(){
+  var C=(CFG&&CFG.contacts)||{};
+  $('supMail').href='mailto:'+(C.mail||'');$('supMail').textContent=C.mail||'Email';
+  $('supTg').href=C.tg&&C.tg.indexOf('http')===0?C.tg:'https://t.me/'+String(C.tg||'').replace('@','');
+  $('supTg').textContent=C.tg||'Telegram';
+  $('supPhone').href='tel:'+String(C.phone||'').replace(/[^+\d]/g,'');$('supPhone').textContent=C.phone||'Телефон';
+}
+/* ---------- keyboard / modals ---------- */
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){$('payModal').classList.remove('on');$('cancelModal').classList.remove('on');$('restoreModal').classList.remove('on');}
+});
+[$('payModal'),$('cancelModal'),$('restoreModal')].forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('on');});});
+/* ---------- boot ---------- */
+var refParam=new URLSearchParams(location.search).get('ref');
+if(refParam){localStorage.setItem('cargo_ref',refParam);$('liRefNote').textContent='Вы пришли по реферальной ссылке — бонус получит пригласивший после первой оплаты.';}
+if(tok()){showApp();init();}else{showLogin();}
+})();
 </script>
-  <script src="nav.js"></script>
 </body>
 </html>
