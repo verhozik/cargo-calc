@@ -379,6 +379,88 @@
 <script>initApp();</script>
 <script src="nav.js"></script>
  <script src="analytics.js"></script> 
+  <style>
+/* ---- компактные плитки коробки ---- */
+#boxInfoWrap .tile,
+#boxInfoWrap [class*="tile"],
+#boxInfoWrap .card-tile,
+#modeBoxEdit .tile {
+  padding: 10px 12px !important;
+  min-height: auto !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--line, #E0DBCC) !important;
+  background: var(--surface, #FBFAF6) !important;
+  box-shadow: 0 1px 3px rgba(38,37,31,.04) !important;
+  transition: transform .15s, box-shadow .15s;
+}
+#boxInfoWrap .tile:hover,
+#modeBoxEdit .tile:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(38,37,31,.08);
+}
+#boxInfoWrap .tile h4,
+#boxInfoWrap .tile [class*="title"],
+#boxInfoWrap .tile [class*="label"],
+#modeBoxEdit .tile h4 {
+  font-size: 10px !important;
+  letter-spacing: .5px !important;
+  text-transform: uppercase !important;
+  color: var(--ink3, #9B9689) !important;
+  margin: 0 0 4px !important;
+  font-weight: 600 !important;
+}
+#boxInfoWrap .tile .value,
+#boxInfoWrap .tile [class*="value"],
+#boxInfoWrap .tile input,
+#boxInfoWrap .tile select,
+#modeBoxEdit .tile .value {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--green-d, #2F5239) !important;
+  padding: 4px 0 !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  width: 100% !important;
+}
+#boxInfoWrap .tile input:focus,
+#boxInfoWrap .tile select:focus {
+  background: var(--card, #fff) !important;
+  border-radius: 4px !important;
+  padding: 4px 6px !important;
+  box-shadow: 0 0 0 2px var(--amber, #C08A2E) !important;
+}
+#boxInfoWrap .tile .info-icon,
+#boxInfoWrap .tile [class*="info"] {
+  font-size: 11px !important;
+  opacity: .5;
+}
+/* сетка плотнее */
+#boxInfoWrap [class*="grid"],
+#modeBoxEdit [class*="grid"] {
+  gap: 8px !important;
+}
+/* toolbar компактнее */
+#boxInfoWrap [class*="toolbar"],
+#modeBoxEdit [class*="toolbar"] {
+  gap: 6px !important;
+  margin-bottom: 10px !important;
+}
+#boxInfoWrap [class*="toolbar"] button,
+#modeBoxEdit [class*="toolbar"] button {
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  border-radius: 4px !important;
+}
+/* большая плитка "Габариты" — в 2 колонки внутри */
+#boxInfoWrap .tile[data-full],
+#boxInfoWrap .tile[style*="grid-column"],
+#modeBoxEdit .tile[data-full] {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1fr !important;
+  gap: 8px !important;
+}
+</style>
 
 </body>
 </html>
