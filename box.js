@@ -9,17 +9,13 @@ function sv(id,v){ const e=document.getElementById(id); if(e) e.value=(v===undef
 function itemWeightTotal(i){ return parseFloat(i.weightTotal)||0; }
 
 function createNewBox() {
-  // Проверка демо-лимитов: после 14 дней trial — только 1 коробка
-  if (!isPaidUser() && !getTrialInfo().isTrial) {
-    var boxes = load(K.boxes, []);
-    if (boxes.length >= 1) {
-      alert('На бесплатном тарифе доступна только 1 коробка. Оформите подписку (299₽/мес) для неограниченной работы.');
-      return;
-    }
-  }
-
   const def = load(K.rates, {});
   const boxes = load(K.boxes, []);
+  // Проверка демо-лимита: после 14 дней trial — только 1 коробка
+  if (typeof isFreeTierLocked === 'function' && isFreeTierLocked() && boxes.length >= 1) {
+    alert('На бесплатном тарифе доступна только 1 коробка. Оформите подписку (299₽/мес) для неограниченной работы.');
+    return;
+  }
   boxes.push({ id: Date.now(), name: 'Коробка ' + new Date().toLocaleDateString('ru-RU'), schema: SCHEMA,
     cargoId:null, cellCode:'', tariff:null, status:'paid', date:new Date().toISOString().slice(0,10), arrival:'',
     rateCNY:def.cny||'12.5', rateUSDT:def.usdt||'92.0', rateUSD:def.usd||'90.0',
@@ -122,6 +118,7 @@ function saveCurrentBox() {
 function backToBoxes(){ saveCurrentBox(); currentBoxId=null; switchMode('boxes'); }
 function deleteCurrentBox(){ if(!confirm('Удалить коробку со всеми треками и товарами?')) return; save(K.boxes, load(K.boxes,[]).filter(b=>b.id!==currentBoxId)); currentBoxId=null; switchMode('boxes'); }
 function copyCurrentBox(){
+    if (typeof isFreeTierLocked === 'function' && isFreeTierLocked()) { alert('Копирование коробок доступно в подписке (299₽/мес).'); return; }
   saveCurrentBox();
   const boxes = load(K.boxes, []);
   const src = boxes.find(b => b.id === currentBoxId); if(!src) return;
