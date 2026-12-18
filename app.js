@@ -7,17 +7,20 @@ const TRIAL_DAYS = 14;
 
 /* ---- демо-лимиты: проверка и визуальные баннеры ---- */
 function getTrialInfo(){
-  var demoStart = localStorage.getItem('cargo_demo_start');
-  if (!demoStart){
-    demoStart = Date.now().toString();
-    localStorage.setItem('cargo_demo_start', demoStart);
+  var nowMs = Date.now();
+  var raw = localStorage.getItem('cargo_demo_start');
+  var start = parseInt(raw, 10);
+  // Повреждённое/тестовое значение (0, мусор, будущее) считаем первым запуском сейчас
+  if (!raw || !isFinite(start) || start <= 0 || start > nowMs){
+    start = nowMs;
+    localStorage.setItem('cargo_demo_start', String(start));
   }
-  var daysPassed = Math.floor((Date.now() - parseInt(demoStart)) / (1000 * 60 * 60 * 24));
+  var daysPassed = Math.floor((nowMs - start) / (1000 * 60 * 60 * 24));
   return {
     isTrial: daysPassed < TRIAL_DAYS,
     daysPassed: daysPassed,
     daysLeft: Math.max(0, TRIAL_DAYS - daysPassed),
-    demoStart: demoStart
+    demoStart: String(start)
   };
 }
 
@@ -43,35 +46,48 @@ function checkDemoLimits(){
 }
 
 function showTrialCounter(daysLeft){
-  if (document.getElementById('trialCounterBar')) return;
-  var bar = document.createElement('div');
-  bar.id = 'trialCounterBar';
-  bar.style.cssText = 'position:sticky;top:0;z-index:300;background:#E4EDE5;color:#2F5239;border:1px solid #3F6B4C;border-radius:3px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.45';
+  var old = document.getElementById('freeTierBar'); if (old) old.remove();
+  var bar = document.getElementById('trialCounterBar');
+  if (!bar){
+    bar = document.createElement('div');
+    bar.id = 'trialCounterBar';
+    bar.style.cssText = 'position:sticky;top:0;z-index:300;background:#E4EDE5;color:#2F5239;border:1px solid #3F6B4C;border-radius:3px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.45';
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
   bar.innerHTML = '<b>Trial:</b> осталось ' + daysLeft + ' дн. полного доступа. <a href="index.html#price" style="color:#2F5239;font-weight:600;">Оформить подписку →</a>';
-  document.body.insertBefore(bar, document.body.firstChild);
 }
 
 function showFreeTierLimits(){
-  if (document.getElementById('freeTierBar')) return;
-  var bar = document.createElement('div');
-  bar.id = 'freeTierBar';
-  bar.style.cssText = 'position:sticky;top:0;z-index:300;background:#FFF4E5;color:#B4503C;border:1px solid #B4503C;border-radius:3px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.45';
+  var old = document.getElementById('trialCounterBar'); if (old) old.remove();
+  var bar = document.getElementById('freeTierBar');
+  if (!bar){
+    bar = document.createElement('div');
+    bar.id = 'freeTierBar';
+    bar.style.cssText = 'position:sticky;top:0;z-index:300;background:#FFF4E5;color:#B4503C;border:1px solid #B4503C;border-radius:3px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.45';
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
   bar.innerHTML = '<b>Бесплатный тариф:</b> 1 коробка, без экспорта/печати. <a href="index.html#price" style="color:#B4503C;font-weight:600;">Подписка 299₽/мес →</a>';
-  document.body.insertBefore(bar, document.body.firstChild);
 }
 
 /* Визуальные замочки на заблокированных функциях после trial */
 function addLockIcons(){
   if (isPaidUser()) return;
   var info = getTrialInfo();
-  if (info.isTrial) return; // в trial замочков нет
-
+  if (info.isTrial){
+    // trial активен — снимаем ранее поставленные замочки
+    document.querySelectorAll('[data-locked="1"]').forEach(function(btn){
+      btn.dataset.locked = '';
+      btn.style.opacity = '';
+      btn.style.cursor = '';
+    });
+    return;
+  }
   var blockedKeywords = ['экспорт', 'импорт', 'печать', 'этикетк', 'резервн', 'бэкап', 'backup'];
   var buttons = document.querySelectorAll('button, .btn, [onclick]');
   buttons.forEach(function(btn){
     var text = (btn.textContent || '').toLowerCase();
     var isBlocked = blockedKeywords.some(function(kw){ return text.indexOf(kw) > -1; });
-    if (isBlocked && !btn.dataset.locked){
+    if (isBlocked && btn.dataset.locked !== '1'){
       btn.dataset.locked = '1';
       btn.style.opacity = '0.4';
       btn.style.cursor = 'not-allowed';
