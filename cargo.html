@@ -379,70 +379,44 @@
 <script>initApp();</script>
 <script src="nav.js"></script>
  <script src="analytics.js"></script> 
- <style>
-/* Компактные современные плитки */
-#boxInfoWrap .tile,
-#modeBoxEdit .tile {
-  padding: 10px 12px !important;
-  min-height: auto !important;
-  border-radius: 6px !important;
-  border: 1px solid var(--line, #E0DBCC) !important;
-  background: var(--surface, #FBFAF6) !important;
-  box-shadow: 0 1px 3px rgba(38,37,31,.04) !important;
-  transition: transform .15s, box-shadow .15s;
+<style>
+/* ===== компактный инфо-блок коробки: бьём по ТЕГАМ, не по классам ===== */
+#boxInfoWrap, #modeBoxEdit .card { font-size:14px; }
+
+/* заголовки: мелкие, капсом, серые — вместо кричащих больших */
+#boxInfoWrap label, #modeBoxEdit .card > label {
+  font-size:10.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase;
+  color:var(--text3,#9B9689); margin:0 0 3px; display:flex; align-items:center; gap:5px;
 }
-#boxInfoWrap .tile:hover,
-#modeBoxEdit .tile:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(38,37,31,.08);
+/* иконки внутри заголовков — уменьшить */
+#boxInfoWrap label .ic, #modeBoxEdit .card > label .ic { width:13px; height:13px; opacity:.7; }
+
+/* поля и селекты: плотнее, числовым шрифтом, без лишних рамок */
+#boxInfoWrap input, #boxInfoWrap select,
+#modeBoxEdit .card input, #modeBoxEdit .card select {
+  font-size:14px; font-weight:700; color:var(--accent,#3F6B4C);
+  padding:6px 8px; margin:0; border-radius:5px; font-variant-numeric:tabular-nums;
 }
-#boxInfoWrap .tile h4,
-#boxInfoWrap .tile [class*="title"],
-#boxInfoWrap .tile [class*="label"],
-#modeBoxEdit .tile h4 {
-  font-size: 10px !important;
-  letter-spacing: .5px !important;
-  text-transform: uppercase !important;
-  color: var(--ink3, #9B9689) !important;
-  margin: 0 0 4px !important;
-  font-weight: 600 !important;
+#boxInfoWrap input:focus, #boxInfoWrap select:focus {
+  outline:none; box-shadow:0 0 0 2px var(--amber,#C08A2E);
 }
-#boxInfoWrap .tile .value,
-#boxInfoWrap .tile [class*="value"],
-#boxInfoWrap .tile input,
-#boxInfoWrap .tile select,
-#modeBoxEdit .tile .value {
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  color: var(--green-d, #2F5239) !important;
-  padding: 4px 0 !important;
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  width: 100% !important;
+
+/* подсказки — тише и меньше */
+#boxInfoWrap .field-hint, #modeBoxEdit .field-hint {
+  font-size:11px; color:var(--text3,#9B9689); margin:4px 0 0; line-height:1.35;
 }
-#boxInfoWrap .tile input:focus,
-#boxInfoWrap .tile select:focus {
-  background: var(--card, #fff) !important;
-  border-radius: 4px !important;
-  padding: 4px 6px !important;
-  box-shadow: 0 0 0 2px var(--amber, #C08A2E) !important;
-}
-#boxInfoWrap [class*="grid"],
-#modeBoxEdit [class*="grid"] {
-  gap: 8px !important;
-}
-#boxInfoWrap [class*="toolbar"],
-#modeBoxEdit [class*="toolbar"] {
-  gap: 6px !important;
-  margin-bottom: 10px !important;
-}
-#boxInfoWrap [class*="toolbar"] button,
-#modeBoxEdit [class*="toolbar"] button {
-  padding: 6px 10px !important;
-  font-size: 12px !important;
-  border-radius: 4px !important;
-}
+
+/* сетки строк — плотнее */
+#boxInfoWrap .two-col, #boxInfoWrap .rate-row, #modeBoxEdit .two-col { gap:8px; }
+#boxInfoWrap .rate-block label, #boxInfoWrap .two-col label { font-size:10px; }
+#boxInfoWrap .box-delivery-row { gap:6px; padding:4px 0; }
+#boxInfoWrap .box-delivery-row label { font-size:10.5px; min-width:64px; }
+#boxInfoWrap .box-delivery-row input { flex:1; min-width:0; }
+#boxInfoWrap .box-delivery-row select { width:60px; flex:none; }
+
+/* карточки секции редактирования — меньше воздуха */
+#modeBoxEdit .card { padding:12px 14px; }
+#modeBoxEdit .card + .card { margin-top:10px; }
 </style>
 </body>
 </html>
