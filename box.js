@@ -9,6 +9,15 @@ function sv(id,v){ const e=document.getElementById(id); if(e) e.value=(v===undef
 function itemWeightTotal(i){ return parseFloat(i.weightTotal)||0; }
 
 function createNewBox() {
+  // Проверка демо-лимитов: после 14 дней trial — только 1 коробка
+  if (!isPaidUser() && !getTrialInfo().isTrial) {
+    var boxes = load(K.boxes, []);
+    if (boxes.length >= 1) {
+      alert('На бесплатном тарифе доступна только 1 коробка. Оформите подписку (299₽/мес) для неограниченной работы.');
+      return;
+    }
+  }
+
   const def = load(K.rates, {});
   const boxes = load(K.boxes, []);
   boxes.push({ id: Date.now(), name: 'Коробка ' + new Date().toLocaleDateString('ru-RU'), schema: SCHEMA,
