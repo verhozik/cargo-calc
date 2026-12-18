@@ -343,5 +343,7 @@ footer a{color:var(--forest);text-decoration:none;margin-right:14px}
   };
 })();
 </script>
-<!-- ===== КОНЕЦ МОДУЛЯ АВТОРИЗАЦИИ ===== --><script>document.addEventListener('click',function(e){var b=e.target.closest('[data-buy]');if(!b)return;e.preventDefault();e.stopPropagation();location.href='pay.html?tariff='+encodeURIComponent(b.getAttribute('data-buy'));},true);</script></body>
+<!-- ===== КОНЕЦ МОДУЛЯ АВТОРИЗАЦИИ ===== --><script>document.addEventListener('click',function(e){var b=e.target.closest('[data-buy]');if(!b)return;e.preventDefault();e.stopPropagation();location.href='pay.html?tariff='+encodeURIComponent(b.getAttribute('data-buy'));},true);</script>
+<script>(function(){var r=new URLSearchParams(location.search).get('ref');if(r)localStorage.setItem('cargo_ref',r.trim());var of=window.fetch;window.fetch=function(u,o){try{if(typeof u==='string'&&u.indexOf('/auth/register')>-1&&o&&o.body){var b=JSON.parse(o.body);if(!b.ref){var rr=localStorage.getItem('cargo_ref');if(rr){b.ref=rr;o=Object.assign({},o,{body:JSON.stringify(b)});}}}catch(e){}return of.apply(this,arguments);};})();</script>
+</body>
 </html>
