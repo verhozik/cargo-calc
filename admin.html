@@ -94,6 +94,16 @@ var CFG = null;
 function tok(){ return localStorage.getItem('cargo_admin_token'); }
 function hdr(){ return { 'Content-Type':'application/json', 'Authorization':'Bearer ' + tok() }; }
 
+function defaultConfig(){
+  var S = window.SALE || {};
+  return {
+    tariffs: (S.tariffs || []).map(function(t){ return { id:t.id, name:t.name, price:t.price, period:t.period, desc:(t.desc||[]).slice(), hit:!!t.hit }; }),
+    contacts: S.contacts || {},
+    requisites: S.requisites || {},
+    legal: S.legal || ''
+  };
+}
+
 function login(){
   document.getElementById('loginErr').textContent = '';
   fetch(API + '/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ pass: document.getElementById('pass').value }) })
@@ -114,16 +124,14 @@ function start(){
 
 function loadConfig(){
   fetch(API + '/admin/config', { headers: hdr() })
-  .then(function(r){ if (r.status === 401){ logout(); return null; } return r.json(); })
+  .then(function(r){ if (r.status === 401){ logout(); return undefined; } return r.json(); })
   .then(function(d){
-    if (!d) return;
-    if (d && !d.error){ CFG = d; }
-    else {
-      var S = window.SALE || {};
-      CFG = { tariffs: S.tariffs || [], contacts: S.contacts || {}, requisites: S.requisites || {}, legal: S.legal || '' };
-    }
+    if (d === undefined) return;
+    if (d && !d.error && Array.isArray(d.tariffs) && d.tariffs.length){ CFG = d; }
+    else { CFG = defaultConfig(); }
     fillForms();
-  });
+  })
+  .catch(function(){ CFG = defaultConfig(); fillForms(); });
 }
 
 function fillForms(){
@@ -145,9 +153,9 @@ function renderTariffs(){
   var host = document.getElementById('tariffEditor');
   host.innerHTML = (CFG.tariffs || []).map(function(t, i){
     return '<div class="tarif">' +
-      '<div class="row3"><div><label>Название</label><input data-tf="name" data-i="' + i + '" value="' + (t.name||'').replace(/"/g,'&quot;') + '"></div>' +
+      '<div class="row3"><div><label>Название</label><input data-tf="name" data-i="' + i + '" value="' + String(t.name||'').replace(/"/g,'&quot;') + '"></div>' +
       '<div><label>Цена, ₽</label><input type="number" data-tf="price" data-i="' + i + '" value="' + (t.price||0) + '"></div>' +
-      '<div><label>Период</label><input data-tf="period" data-i="' + i + '" value="' + (t.period||'').replace(/"/g,'&quot;') + '"></div></div>' +
+      '<div><label>Период</label><input data-tf="period" data-i="' + i + '" value="' + String(t.period||'').replace(/"/g,'&quot;') + '"></div></div>' +
       '<label>Описание (каждый пункт с новой строки)</label><textarea data-tf="desc" data-i="' + i + '">' + (t.desc||[]).join('\n') + '</textarea>' +
       '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" style="width:auto" data-tf="hit" data-i="' + i + '"' + (t.hit?' checked':'') + '> Пометить как «выгоднее»</label>' +
       '<button class="btn dgr" style="margin-top:8px" onclick="delTariff(' + i + ')">Удалить тариф</button></div>';
