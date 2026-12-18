@@ -1,10 +1,91 @@
-/* ===== app.js: база, хранилище, безопасные миграции, навигация ===== */
+/* ===== app.js: база, хранилище, безопасные миграции, навигация, демо-лимиты ===== */
 const K = { rates:'cargo_rates', history:'cargo_history', settings:'cargo_settings', cargo:'cargo_companies', boxes:'cargo_boxes', currentBox:'cargo_current_box', favorites:'cargo_favorites' };
 const SCHEMA = 4;
 const RESCUE_PREFIX = 'cargo_rescue_';
+const API_URL = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+const TRIAL_DAYS = 14;
 
+/* ---- демо-лимиты: проверка и визуальные баннеры ---- */
+function getTrialInfo(){
+  var demoStart = localStorage.getItem('cargo_demo_start');
+  if (!demoStart){
+    demoStart = Date.now().toString();
+    localStorage.setItem('cargo_demo_start', demoStart);
+  }
+  var daysPassed = Math.floor((Date.now() - parseInt(demoStart)) / (1000 * 60 * 60 * 24));
+  return {
+    isTrial: daysPassed < TRIAL_DAYS,
+    daysPassed: daysPassed,
+    daysLeft: Math.max(0, TRIAL_DAYS - daysPassed),
+    demoStart: demoStart
+  };
+}
+
+function isPaidUser(){
+  return !!localStorage.getItem('cargo_token');
+}
+
+function checkDemoLimits(){
+  if (isPaidUser()) return; // у подписчиков нет лимитов
+  var info = getTrialInfo();
+  if (info.isTrial){
+    showTrialCounter(info.daysLeft);
+  } else {
+    showFreeTierLimits();
+  }
+}
+
+function showTrialCounter(daysLeft){
+  if (document.getElementById('trialCounterBar')) return;
+  var bar = document.createElement('div');
+  bar.id = 'trialCounterBar';
+  bar.style.cssText = 'position:sticky;top:0;z-index:300;background:#E4EDE5;color:#2F5239;border:1px solid #3F6B4C;border-radius:3px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.45';
+  bar.innerHTML = '<b>Trial:</b> осталось ' + daysLeft + ' дн. полного доступа. <a href="index.html#price" style="color:#2F5239;font-weight:600;">Оформить подписку →</a>';
+  document.body.insertBefore(bar, document.body.firstChild);
+}
+
+function showFreeTierLimits(){
+  if (document.getElementById('freeTierBar')) return;
+  var bar = document.createElement('div');
+  bar.id = 'freeTierBar';
+  bar.style.cssText = 'position:sticky;top:0;z-index:300;background:#FFF4E5;color:#B4503C;border:1px solid #B4503C;border-radius:3px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.45';
+  bar.innerHTML = '<b>Бесплатный тариф:</b> 1 коробка, без экспорта/печати. <a href="index.html#price" style="color:#B4503C;font-weight:600;">Подписка 299₽/мес →</a>';
+  document.body.insertBefore(bar, document.body.firstChild);
+}
+
+/* Визуальные замочки на заблокированных функциях после trial */
+function addLockIcons(){
+  if (isPaidUser()) return;
+  var info = getTrialInfo();
+  if (info.isTrial) return; // в trial замочков нет
+
+  var blockedKeywords = ['экспорт', 'импорт', 'печать', 'этикетк', 'резервн', 'бэкап', 'backup'];
+  var buttons = document.querySelectorAll('button, .btn, [onclick]');
+  buttons.forEach(function(btn){
+    var text = (btn.textContent || '').toLowerCase();
+    var isBlocked = blockedKeywords.some(function(kw){ return text.indexOf(kw) > -1; });
+    if (isBlocked && !btn.dataset.locked){
+      btn.dataset.locked = '1';
+      btn.style.opacity = '0.4';
+      btn.style.cursor = 'not-allowed';
+      var originalOnclick = btn.onclick;
+      btn.onclick = function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        alert('Эта функция доступна в подписке (299₽/мес). Оформите подписку для неограниченной работы.');
+      };
+    }
+  });
+}
+
+/* ---- сохранение с проверкой лимитов и синхронизацией ---- */
 const save = (k,d) => { 
-  try { localStorage.setItem(k, JSON.stringify(d)); syncToServer(); return true; } 
+  try { 
+    localStorage.setItem(k, JSON.stringify(d)); 
+    checkDemoLimits();
+    syncToServer(); 
+    return true; 
+  } 
   catch(e) { alert('Не удалось сохранить: '+e.message); return false; } 
 };
 
@@ -18,12 +99,14 @@ function syncToServer(){
       if (raw !== null) data[key] = JSON.parse(raw);
     });
   } catch(e){ return; }
-  fetch('https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net/data', {
+  fetch(API_URL + '/data', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
     body: JSON.stringify({ data: data })
   }).catch(function(){});
-}const load = (k,def) => { try { const d = localStorage.getItem(k); return d ? JSON.parse(d) : def; } catch(e) { return def; } };
+}
+
+const load = (k,def) => { try { const d = localStorage.getItem(k); return d ? JSON.parse(d) : def; } catch(e) { return def; } };
 const round2 = n => Math.round(n*100)/100;
 const round4 = n => Math.round(n*10000)/10000;
 const money2 = x => String(round2(x));
@@ -241,8 +324,12 @@ function toggleImportText(){
   if (show) t.focus();
 }
 
-/* ---- экспорт / импорт ---- */
+/* ---- экспорт / импорт (с проверкой trial) ---- */
 function exportAllData(){
+  if (!isPaidUser() && !getTrialInfo().isTrial){
+    alert('Экспорт данных недоступен на бесплатном тарифе. Оформите подписку (299₽/мес).');
+    return;
+  }
   const data = {}; Object.keys(K).forEach(k => data[K[k]] = load(K[k], null));
   Object.keys(data).forEach(k => { if (data[k] === null) delete data[k]; });
   const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
@@ -272,6 +359,11 @@ function applyImported(data){
   return { count:n, boxes: Array.isArray(norm[K.boxes]) ? norm[K.boxes].length : 0 };
 }
 function importAllData(e){
+  if (!isPaidUser() && !getTrialInfo().isTrial){
+    alert('Импорт данных недоступен на бесплатном тарифе. Оформите подписку (299₽/мес).');
+    e.target.value = '';
+    return;
+  }
   const f = e.target.files && e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = ev => {
@@ -290,6 +382,10 @@ function importAllData(e){
   r.readAsText(f);
 }
 function importFromText(){
+  if (!isPaidUser() && !getTrialInfo().isTrial){
+    alert('Импорт данных недоступен на бесплатном тарифе. Оформите подписку (299₽/мес).');
+    return;
+  }
   const t = document.getElementById('importText');
   const raw = t ? t.value.trim() : '';
   if (!raw){ alert('Вставь текст бэкапа в поле выше'); return; }
@@ -307,6 +403,7 @@ function clearAllData(){
   if (!confirm('Удалить ВСЁ? Сначала сделай экспорт.')) return;
   rescueSnapshot('перед полной очисткой');
   Object.values(K).forEach(k => localStorage.removeItem(k));
+  localStorage.removeItem('cargo_demo_start');
   alert('✅ Удалено. Резервная копия сохранена — её можно вернуть через recovery.html');
   location.reload();
 }
@@ -346,11 +443,14 @@ function initApp(){
     renderBoxesList();
     if (typeof syncToServer === 'function') syncToServer();
     if (typeof renderCargoList === 'function') renderCargoList();
+    checkDemoLimits();
+    setTimeout(addLockIcons, 1000);
+    setInterval(addLockIcons, 5000);
   } catch(e){ showFatal(e.message); console.error(e); }
   function loadFromServer(){
     var token = localStorage.getItem('cargo_token');
     if (!token) return;
-    fetch('https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net/data', {
+    fetch(API_URL + '/data', {
       method: 'GET',
       headers: { 'Authorization': 'Bearer ' + token }
     })
