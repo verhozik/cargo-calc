@@ -3,6 +3,7 @@ window.SALE = {
   passHash: "0",
   allowDemo: true,
   demoBoxLimit: 2,
+    admins: ["verhozik@gmail.com"],
   contacts: {
     tg: "https://t.me/verhozik",
     mail: "iverhozina@mail.ru",
