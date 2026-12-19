@@ -1,0 +1,188 @@
+/* cart.css — стиль корзины: первая версия, компактные поля, без скруглений.
+   Скоуп: body:has(#cq) — активен только на экране корзины. */
+
+body:has(#cq) .toolbar,
+body:has(#cq) .card,
+body:has(#cq) .kpi,
+body:has(#cq) .bulkbar,
+body:has(#cq) .btn,
+body:has(#cq) .badge,
+body:has(#cq) input,
+body:has(#cq) select,
+body:has(#cq) textarea,
+body:has(#cq) .empty,
+.ct-item,.ct-op,.ct-head-row,.ct-url,
+#drawer:has(#ciName) input,#drawer:has(#ciName) textarea,#drawer:has(#ciName) .btn,
+#drawer:has(#ofSup) input,#drawer:has(#ofSup) textarea,#drawer:has(#ofSup) .btn,
+#drawer:has(#rcState) input,#drawer:has(#rcState) select,#drawer:has(#rcState) textarea,#drawer:has(#rcState) .btn,
+#drawer:has(#buyerText) textarea,#drawer:has(#buyerText) .btn{
+  border-radius:0!important;
+}
+
+/* ---- панель управления корзиной ---- */
+body:has(#cq) .toolbar{
+  gap:6px;padding:7px 9px;margin-bottom:10px;
+  border:1px solid var(--line);border-left:3px solid var(--steel);
+  background:var(--card);box-shadow:0 1px 3px rgba(38,37,31,.07);
+  top:calc(var(--nav-h) + 6px);
+}
+body:has(#cq) .toolbar input[type=search]{
+  padding:5px 8px;font-size:12px;min-width:150px;height:28px;
+  border:1px solid var(--line);background:var(--surface);
+}
+body:has(#cq) .toolbar select{
+  padding:5px 7px;font-size:11.5px;height:28px;
+  border:1px solid var(--line);background:var(--surface);font-weight:600;
+}
+body:has(#cq) .toolbar .mini{
+  width:70px;padding:4px 6px;font-size:11.5px;height:26px;text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+body:has(#cq) .toolbar .tg{font-size:10.5px;gap:4px;letter-spacing:.2px;text-transform:uppercase;color:var(--ink3)}
+body:has(#cq) .toolbar .tg input[type=checkbox]{width:14px;height:14px}
+body:has(#cq) .toolbar .btn{padding:5px 9px;font-size:11px;height:28px}
+
+/* ---- показатели ---- */
+body:has(#cq) .kpis{gap:6px;margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+body:has(#cq) .kpi{
+  padding:7px 9px;border:1px solid var(--line);border-top:2px solid var(--green);
+  background:var(--card);box-shadow:none;animation:none;
+}
+body:has(#cq) .kpi b{font-size:16px;letter-spacing:-.2px;line-height:1.2}
+body:has(#cq) .kpi span{font-size:9.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink3)}
+
+/* ---- массовые действия ---- */
+body:has(#cq) .bulkbar{padding:6px 9px;gap:6px;margin-bottom:8px;border:1px solid var(--steel);border-left:3px solid var(--steel);background:var(--steel-s)}
+body:has(#cq) .bulkbar b{font-size:11.5px}
+body:has(#cq) .bulkbar .btn{padding:4px 8px;font-size:11px}
+
+/* ---- карточка позиции ---- */
+.ct-item{
+  border:1px solid var(--line);border-left:3px solid var(--steel);
+  background:var(--card);padding:8px 9px;margin-bottom:8px;box-shadow:none;animation:none;
+  transition:border-color .14s;
+}
+.ct-item:hover{border-color:var(--steel);border-left-color:var(--green)}
+.ct-item.drag{opacity:.35;border-style:dashed}
+.ct-head{gap:6px;margin-bottom:6px;align-items:center}
+.ct-head .grip{cursor:grab;color:var(--ink3);padding:0 3px;font-size:13px;line-height:1}
+.ct-head .grip:hover{color:var(--green)}
+.ct-head input[type=checkbox]{width:14px;height:14px;flex:none}
+.ct-head .nm{
+  flex:1;min-width:140px;font-weight:700;font-size:13px;color:var(--green-d);
+  border:1px solid transparent;background:transparent;padding:3px 5px;height:26px;
+}
+.ct-head .nm:hover{border-color:var(--line)}
+.ct-head .nm:focus{border-color:var(--green);background:var(--surface);box-shadow:none}
+.ct-meta{gap:4px;font-size:10px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink3);font-weight:700}
+.ct-meta input{
+  width:58px;padding:3px 5px;font-size:11.5px;height:24px;text-align:right;
+  border:1px solid var(--line);background:var(--surface);font-variant-numeric:tabular-nums;
+}
+.ct-meta input:focus{border-color:var(--green);box-shadow:none;background:var(--card)}
+
+/* ---- бейджи ---- */
+body:has(#cq) .badge{
+  padding:2px 6px;font-size:10px;letter-spacing:.2px;font-weight:700;
+  border:1px solid transparent;line-height:1.35;
+}
+body:has(#cq) .badge.best{background:var(--amber);color:#241C08;border-color:var(--amber)}
+body:has(#cq) .badge.ok{background:var(--green-s);color:var(--green-d);border-color:var(--green)}
+body:has(#cq) .badge.bad{background:var(--clay-s);color:var(--clay);border-color:var(--clay)}
+body:has(#cq) .badge.warn{background:var(--amber-s);color:var(--amber);border-color:var(--amber)}
+body:has(#cq) .badge.info{background:var(--steel-s);color:var(--steel);border-color:var(--steel)}
+
+/* ---- кнопки корзины ---- */
+body:has(#cq) .btn{padding:5px 9px;font-size:11px;font-weight:700;box-shadow:none;line-height:1.35}
+body:has(#cq) .btn.sm{padding:4px 7px;font-size:10.5px}
+body:has(#cq) .topline .btn{padding:7px 12px;font-size:12px}
+body:has(#cq) .btn.sec{border:1px solid var(--green)}
+body:has(#cq) .btn:hover{filter:brightness(1.06)}
+body:has(#cq) .btn:active{transform:none;filter:brightness(.94)}
+
+/* ---- строки предложений ---- */
+.ct-head-row{
+  display:grid;grid-template-columns:18px 1.2fr 72px 72px 72px 96px 54px;gap:5px;
+  padding:0 6px 3px;font-size:9px;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--ink3);font-weight:700;
+}
+.ct-op{
+  display:grid;grid-template-columns:18px 1.2fr 72px 72px 72px 96px 54px;gap:5px;
+  align-items:center;padding:5px 6px;margin-bottom:4px;
+  border:1px solid var(--line);background:var(--surface);
+  transition:border-color .14s,background .14s;
+}
+.ct-op:hover{border-color:var(--track-border,#8A8B6C)}
+.ct-op.best{border-color:var(--amber);border-left:3px solid var(--amber);background:var(--amber-s);padding-left:4px}
+.ct-op .star{color:var(--amber);font-size:12px;text-align:center;line-height:1}
+.ct-op input{
+  padding:3px 5px;font-size:11.5px;height:24px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+}
+.ct-op input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+.ct-op input:focus{border-color:var(--green);box-shadow:none;background:var(--card)}
+.ct-op input::placeholder{color:var(--ink3);font-size:11px}
+.ct-op .land{
+  text-align:right;font-weight:800;font-size:12px;color:var(--green-d);
+  font-variant-numeric:tabular-nums;line-height:1.2;
+}
+.ct-op .land small{display:block;font-weight:600;font-size:9.5px;color:var(--ink3)}
+.ct-op .acts{display:flex;gap:2px;justify-content:flex-end}
+.ct-op .acts .btn{padding:3px 6px;font-size:10.5px;min-width:22px}
+.ct-url{font-size:10px;margin:-1px 0 5px 23px;line-height:1.3}
+.ct-url a{color:var(--steel);word-break:break-all;text-decoration:none;border-bottom:1px dotted var(--steel)}
+.ct-url a:hover{color:var(--green-d);border-bottom-color:var(--green-d)}
+.ct-item > .btn.sec{margin-top:2px}
+
+/* ---- пустое состояние ---- */
+body:has(#cq) .empty{
+  padding:22px;border:1px dashed var(--line);background:var(--surface);
+  font-size:12px;color:var(--ink3);
+}
+body:has(#cq) .note{padding:7px 9px;font-size:11.5px;border-left-width:3px}
+body:has(#cq) .topline h1{font-size:18px}
+body:has(#cq) .topline{margin-bottom:10px;gap:8px}
+
+/* ---- компактный режим корзины ---- */
+body.ct-compact .ct-item{padding:6px 7px;margin-bottom:6px}
+body.ct-compact .ct-head{margin-bottom:4px}
+body.ct-compact .ct-head-row{display:none}
+body.ct-compact .ct-op{padding:3px 5px;margin-bottom:3px;gap:4px}
+body.ct-compact .ct-op input{height:22px;padding:2px 4px;font-size:11px}
+body.ct-compact .ct-meta input{height:22px}
+body.ct-compact .ct-url{display:none}
+body.ct-compact .ct-op .land{font-size:11.5px}
+body.ct-compact .ct-op .land small{display:none}
+
+/* ---- панели корзины: тоже прямые и плотные ---- */
+#drawer:has(#ciName) .bd,#drawer:has(#ofSup) .bd,#drawer:has(#rcState) .bd,#drawer:has(#buyerText) .bd{padding:12px}
+#drawer:has(#ciName) input,#drawer:has(#ofSup) input,#drawer:has(#rcState) input,#drawer:has(#rcState) select,
+#drawer:has(#ciName) textarea,#drawer:has(#ofSup) textarea,#drawer:has(#rcState) textarea,#drawer:has(#buyerText) textarea{
+  padding:5px 7px;font-size:12.5px;border:1px solid var(--line);background:var(--surface);
+}
+#drawer:has(#ciName) input:focus,#drawer:has(#ofSup) input:focus,#drawer:has(#rcState) input:focus,
+#drawer:has(#rcState) select:focus,#drawer:has(#ciName) textarea:focus,#drawer:has(#ofSup) textarea:focus,
+#drawer:has(#rcState) textarea:focus,#drawer:has(#buyerText) textarea:focus{border-color:var(--green);box-shadow:none;background:var(--card)}
+#drawer:has(#ciName) .btn,#drawer:has(#ofSup) .btn,#drawer:has(#rcState) .btn,#drawer:has(#buyerText) .btn{padding:7px 12px;font-size:12px}
+#drawer:has(#ciName) .srow,#drawer:has(#ofSup) .srow{padding:4px 0;font-size:12px}
+#drawer:has(#ofSup) #ofCalc{border:1px solid var(--line);border-left:3px solid var(--green);background:var(--surface);padding:6px 8px}
+#drawer:has(#buyerText) textarea{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+
+/* ---- мобильная раскладка строк ---- */
+@media(max-width:860px){
+  .ct-head-row{display:none}
+  .ct-op{grid-template-columns:18px 1fr 1fr;gap:4px;padding:6px}
+  .ct-op .star{grid-row:1}
+  .ct-op input[data-co="supplier"]{grid-column:2/4}
+  .ct-op .land{grid-column:2/4;text-align:left}
+  .ct-op .acts{grid-column:3/4;justify-content:flex-end}
+  .ct-head .nm{min-width:100%;order:-1}
+  body:has(#cq) .toolbar{position:static}
+  body:has(#cq) .toolbar .mini{width:62px}
+}
+@media(max-width:480px){
+  .ct-op{grid-template-columns:16px 1fr}
+  .ct-op input[data-co="supplier"],.ct-op .land,.ct-op .acts{grid-column:2/3}
+  .ct-op .acts{justify-content:flex-start}
+  body:has(#cq) .kpis{grid-template-columns:1fr 1fr}
+}
