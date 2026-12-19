@@ -75,7 +75,7 @@
   if (IS_ADMIN) links.push(["admin.html", "Админка", "admin.html"]);
 
   var bar = document.createElement("header"); bar.id = "cnv";
-  var html = '<a class="cnv-brand" href="cargo.html"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>Карго калькулятор</a>';
+  var html = '<a class="cnv-brand" href="cargo.html"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>Карго</a>';
   html += '<nav class="cnv-links">';
   links.forEach(function (l) {
     var on = (PAGE === l[2]) || (PAGE === "pay.html" && l[0] === "index.html#price");
@@ -87,7 +87,7 @@
     html += '<div class="cnv-acctwrap' + (PAGE === "account.html" ? " on" : "") + '">';
     html += '<a class="cnv-acctpill" href="account.html" title="Личный кабинет">' + PERSON + '<span class="cnv-acctlabel">Кабинет</span><span class="cnv-acctmail">' + (EMAIL || "Аккаунт") + '</span></a>';
     html += '<button class="cnv-caret" id="cnvCaret" aria-label="Меню аккаунта">' + CARET + '</button>';
-    html += '<div class="cnv-menu" id="cnvMenu"><a href="account.html">Личный кабинет</a><a href="pay.html">Оформить подписку</a><button class="dgr" id="cnvOut">Выйти</button></div>';
+    html += '<div class="cnv-menu" id="cnvMenu"><a href="account.html">Личный кабинет</a><a href="pay.html">Оформить подписку</a>' + (IS_ADMIN ? '<a href="admin.html">Админка</a>' : '') + '<button class="dgr" id="cnvOut">Выйти</button></div>';
     html += '</div>';
   } else {
     html += '<div class="cnv-acctwrap' + (PAGE === "account.html" ? " on" : "") + '"><a class="cnv-acctpill" href="account.html" title="Войти в кабинет">' + PERSON + '<span class="cnv-acctlabel">Кабинет</span><span class="cnv-acctmail">Войти</span></a></div>';
@@ -105,7 +105,10 @@
     document.addEventListener("click", function () { menu.classList.remove("on"); });
     menu.addEventListener("click", function (e) { e.stopPropagation(); });
     document.getElementById("cnvOut").addEventListener("click", function () {
-      localStorage.removeItem("cargo_token"); localStorage.removeItem("cargo_email"); localStorage.removeItem("cargo_access");
+      localStorage.removeItem("cargo_token");
+      localStorage.removeItem("cargo_email");
+      localStorage.removeItem("cargo_access");
+      localStorage.removeItem("cargo_admin_token");
       location.href = "index.html";
     });
   }
