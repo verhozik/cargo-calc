@@ -8,840 +8,767 @@
 <meta name="theme-color" content="#3F6B4C">
 <style>
 :root{
---bg:#F2F0E9;--surface:#FBFAF6;--card:#fff;--ink:#26251F;--ink2:#6B675B;--ink3:#9B9689;--line:#E0DBCC;
---green:#3F6B4C;--green-d:#2F5239;--green-s:#E4EDE5;--amber:#C08A2E;--amber-s:#F7EEDC;--clay:#B4503C;--clay-s:#F7E7E3;
---steel:#3E6B8A;--steel-s:#E3EBF1;--teal:#2E7C6F;--plum:#7A4A6B;--moss:#6B8F3E;--scrim:rgba(38,37,31,.45);
---grad:linear-gradient(135deg,#3F6B4C,#6B8F3E 55%,#C08A2E);--shadow:0 10px 30px rgba(38,37,31,.10);
+  --bg:#F2F0E9;--surface:#FBFAF6;--card:#fff;--ink:#26251F;--ink2:#6B675B;--ink3:#9B9689;--line:#E0DBCC;
+  --green:#3F6B4C;--green-d:#2F5239;--green-s:#E4EDE5;--amber:#C08A2E;--amber-s:#F7EEDC;--clay:#B4503C;--clay-s:#F7E7E3;
+  --steel:#3E6B8A;--steel-s:#E3EBF1;--teal:#2E7C6F;--plum:#7A4A6B;--moss:#6B8F3E;--scrim:rgba(38,37,31,.45);
+  --grad:linear-gradient(135deg,#3F6B4C,#6B8F3E 55%,#C08A2E);--shadow:0 8px 24px rgba(38,37,31,.08);
+  --r:10px;--r-sm:7px;--nav-h:56px;
 }
-[data-theme="dark"]{
---bg:#141813;--surface:#1C211B;--card:#232922;--ink:#E8E5D9;--ink2:#9BA99B;--ink3:#6E7A6E;--line:#333A2F;
---green:#7FB08A;--green-d:#9CC7A6;--green-s:#222C24;--amber:#D9A93F;--amber-s:#2E2A1D;--clay:#D0704C;--clay-s:#3A241C;
---steel:#7FA6C4;--steel-s:#1E2830;--teal:#5FA89B;--plum:#B08AA0;--moss:#93B36A;--scrim:rgba(0,0,0,.62);
---shadow:0 12px 34px rgba(0,0,0,.45);
+body.dark{
+  --bg:#141813;--surface:#1C211B;--card:#232922;--ink:#E8E5D9;--ink2:#9BA99B;--ink3:#6E7A6E;--line:#333A2F;
+  --green:#7FB08A;--green-d:#9CC7A6;--green-s:#222C24;--amber:#D9A93F;--amber-s:#2E2A1D;--clay:#D0704C;--clay-s:#3A241C;
+  --steel:#7FA6C4;--steel-s:#1E2830;--teal:#5FA89B;--plum:#B08AA0;--moss:#93B36A;--scrim:rgba(0,0,0,.62);
+  --shadow:0 10px 28px rgba(0,0,0,.4);
 }
+body.dark #cnv{background:rgba(20,24,19,.94);border-bottom-color:#333A2F}
+body.dark #cnv a{color:#9BA99B}
+body.dark #cnv .cnv-brand{color:#9CC7A6}
+body.dark #cnv .cnv-acctwrap{background:#1C211B;border-color:#7FB08A}
+body.dark #cnv .cnv-acctpill{color:#9CC7A6}
+body.dark #cnv .cnv-acctmail{color:#9BA99B}
+body.dark #cnv .cnv-menu{background:#1C211B;border-color:#333A2F}
+body.dark #cnv .cnv-menu a,body.dark #cnv .cnv-menu button{color:#E8E5D9}
+body.dark #cnv .cnv-burger{background:#1C211B;border-color:#333A2F}
+body.dark #cnv .cnv-burger i{background:#9CC7A6}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;transition:background .25s,color .25s}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(720px 340px at 8% -6%,rgba(63,107,76,.12),transparent 60%),radial-gradient(640px 320px at 94% 2%,rgba(192,138,46,.12),transparent 62%),radial-gradient(560px 420px at 50% 108%,rgba(62,107,138,.09),transparent 60%);animation:drift 26s ease-in-out infinite alternate}
-@keyframes drift{from{transform:translate3d(-2%,-1%,0)}to{transform:translate3d(2%,2%,0)}}
-body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;padding-top:var(--nav-h);transition:background .25s,color .25s}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(700px 320px at 6% -6%,rgba(63,107,76,.10),transparent 60%),radial-gradient(620px 300px at 96% 0%,rgba(192,138,46,.10),transparent 62%),radial-gradient(560px 400px at 50% 108%,rgba(62,107,138,.08),transparent 60%)}
 *{scrollbar-width:thin;scrollbar-color:var(--green) var(--surface)}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:var(--surface)}
 *::-webkit-scrollbar-thumb{background:var(--green);border:2px solid var(--surface);border-radius:6px}
 *::-webkit-scrollbar-thumb:hover{background:var(--amber)}
 button{font:inherit;cursor:pointer}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:10px 11px;width:100%}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--amber);outline-offset:1px}
-a{color:var(--green-d);text-decoration:none}
-a:hover{text-decoration:underline}
-@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-.btn{border:none;border-radius:5px;padding:11px 20px;font-weight:700;color:#fff;background:var(--grad);transition:filter .15s,transform .1s;box-shadow:0 4px 14px rgba(63,107,76,.25);display:inline-block;text-align:center}
-.btn:hover{filter:brightness(1.08);text-decoration:none} .btn:active{transform:translateY(1px)}
-.btn.ghost{background:transparent;color:var(--green-d);border:1.5px solid var(--green);box-shadow:none}
-.btn.ghost:hover{background:var(--green-s)}
-.btn.sm{padding:8px 14px;font-size:13px}
-.btn-secondary{background:var(--card);color:var(--green-d);border:1.5px solid var(--green);box-shadow:none}
-.btn-secondary:hover{background:var(--green-s)}
-.btn-danger{background:var(--clay);color:#fff}
-.btn-danger:hover{filter:brightness(1.1)}
-.btn-track{background:var(--green);color:#fff;width:100%;padding:12px;border-radius:5px;border:none;font-weight:700;font-size:14px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn-track:hover{filter:brightness(1.1)}
-
-.topbar{height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(251,250,246,.92)}
-[data-theme="dark"] .topbar{background:rgba(28,33,27,.92)}
-.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;color:var(--green-d);text-decoration:none}
-.logo svg{width:28px;height:28px;stroke:var(--green);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.topbar-right{margin-left:auto;display:flex;align-items:center;gap:16px}
-.trial-pill{background:var(--green-s);color:var(--green-d);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700}
-
-.app-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 64px);position:relative;z-index:1}
-.sidebar{background:var(--surface);border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto}
-.sb-section{margin-bottom:20px}
-.sb-title{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);padding:0 12px;margin-bottom:8px;font-weight:700}
-.sb-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;color:var(--ink2);cursor:pointer;font-size:14px;font-weight:600;transition:all .15s;text-decoration:none;border:none;background:none;width:100%;text-align:left}
-.sb-item:hover{background:var(--green-s);color:var(--green-d)}
-.sb-item.active{background:var(--green);color:#fff}
-.sb-item svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.sb-item .cnt{margin-left:auto;font-size:11px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 8px;color:var(--ink2)}
-.sb-item.active .cnt{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3);color:#fff}
-
-.main{padding:28px;overflow-y:auto}
-.page-head{margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.page-title{font-size:26px;font-weight:800;color:var(--green-d);margin:0;letter-spacing:-.3px}
-.page-sub{color:var(--ink2);font-size:13px;margin-top:4px}
-
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:var(--shadow);animation:up .45s ease-out both;margin-bottom:16px}
-.card h3{margin:0 0 16px;font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:var(--green-d);display:flex;align-items:center;gap:8px;font-weight:700}
-.card h3 svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-.full{grid-column:1/-1}
-.field{display:flex;flex-direction:column;gap:5px}
-.field label{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink2)}
-.field label svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;vertical-align:-2px;margin-right:3px}
-.field input,.field select,.field textarea{padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;transition:all .15s}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-s);outline:none}
-.field .hint{font-size:11px;color:var(--ink3);margin-top:3px;font-style:italic}
-.input-row{display:flex;gap:8px;align-items:stretch}
-.input-row input,.input-row select{flex:1}
-.input-row .addon{padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--ink2);font-size:13px;font-weight:700;display:flex;align-items:center;white-space:nowrap}
-
-.mode{display:none}
-.mode.active{display:block;animation:up .4s ease-out}
-
-.boxes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.box-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:8px;padding:16px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
-.box-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(38,37,31,.12)}
-.box-card .box-name{font-weight:700;font-size:15px;color:var(--green-d);margin-bottom:4px}
-.box-card .box-meta{font-size:12px;color:var(--ink2)}
-.box-card .box-total{font-size:18px;font-weight:800;color:var(--green);margin-top:8px;font-variant-numeric:tabular-nums}
-.empty-state{text-align:center;padding:40px 20px;color:var(--ink3)}
-.empty-state svg{width:48px;height:48px;stroke:currentColor;fill:none;stroke-width:1.5;margin-bottom:12px;opacity:.5}
-
-.track-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:12px;overflow:hidden}
-.track-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);cursor:pointer}
-.track-head:hover{background:var(--green-s)}
-.track-title{flex:1;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--green-d);font-size:14px}
-.track-title svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
-.track-head-actions{display:flex;gap:6px}
-.dot-btn{background:none;border:none;color:var(--ink2);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:4px}
-.dot-btn:hover{background:var(--green-s);color:var(--green-d)}
-.track-fields{padding:16px}
-.track-fields label{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink2);margin-bottom:5px;display:block}
-.track-fields input,.track-fields select{padding:9px 11px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;width:100%}
-.track-fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.track-items{padding:16px;border-top:1px solid var(--line)}
-.track-items-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--green-d);margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.track-items-head svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
-.track-items-list{display:flex;flex-direction:column;gap:10px}
-.track-items-actions{margin-top:12px}
-
-.item-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;position:relative}
-.item-card.defect{border-color:var(--clay);background:var(--clay-s)}
-.item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.defect-badge{font-size:11px;color:var(--clay);font-weight:700;display:none}
-.item-card.defect .defect-badge{display:inline-flex;align-items:center;gap:4px}
-.photos-gallery{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.photo-thumb{position:relative;width:56px;height:56px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
-.photo-thumb img{width:100%;height:100%;object-fit:cover}
-.del-photo{position:absolute;top:2px;right:2px;background:var(--clay);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.add-photo-btn,.add-camera-btn{width:56px;height:56px;border:2px dashed var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--ink3);cursor:pointer;background:var(--surface);transition:all .15s}
-.add-photo-btn:hover,.add-camera-btn:hover{border-color:var(--green);color:var(--green)}
-.add-photo-btn svg,.add-camera-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
-.itemName{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;margin-bottom:10px}
-.item-details{display:flex;flex-direction:column;gap:8px}
-.price-row{display:flex;gap:8px;align-items:stretch}
-.currency-field{flex:1;position:relative}
-.currency-field input{width:100%;padding:9px 32px 9px 11px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:700}
-.currency-field input:focus{border-color:var(--amber);outline:none}
-.cur-sym{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:12px;font-weight:700;pointer-events:none}
-.cur-sym.small{font-size:10px}
-.field-hint{font-size:11px;color:var(--ink3);margin:4px 0 0;font-style:italic}
-.qty-row,.margin-row,.note-row,.custom-rate-row,.mp-row{display:flex;flex-direction:column;gap:5px}
-.qty-row label,.margin-row label,.note-row label,.custom-rate-row label{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink2)}
-.qty-row input,.margin-row input,.note-row textarea,.custom-rate-row input,.mp-row input{padding:9px 11px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
-.note-row textarea{min-height:60px;resize:vertical}
-.mp-row{flex-direction:row;align-items:center;gap:8px}
-.mp-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex:none}
-.mp-row input{flex:1}
-.mp-link-actions{display:flex;gap:4px}
-.btn-tiny{padding:5px 8px;border:none;border-radius:4px;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
-.btn-info{background:var(--steel-s);color:var(--steel)}
-.btn-danger-tiny{background:var(--clay-s);color:var(--clay)}
-.item-live{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--ink2)}
-.opt-hidden{display:none!important}
-
-.cargo-item{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
-.cargo-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.cargo-name{font-weight:700;color:var(--green-d);display:flex;align-items:center;gap:8px}
-.cargo-name svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
-.cargo-details{font-size:12px;color:var(--ink2);margin-bottom:6px;display:flex;align-items:center;gap:6px}
-.cargo-details svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
-.tariff-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
-.tariff-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:5px}
-.tariff-info{display:flex;align-items:center;gap:8px;flex:1}
-.tariff-name{font-size:12px;font-weight:700;color:var(--green-d);display:flex;align-items:center;gap:5px}
-.tariff-name svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
-.tariff-price{font-size:13px;font-weight:700;color:var(--green)}
-.cargo-form{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;margin-top:12px}
-.cargo-form h3{margin:0 0 14px;color:var(--green-d);font-size:16px;display:flex;align-items:center;gap:8px}
-.cargo-form label{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink2);margin:10px 0 5px;display:block}
-.cargo-form input,.cargo-form textarea,.cargo-form select{padding:9px 11px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);font-size:14px;width:100%}
-.cargo-form textarea{min-height:70px;resize:vertical}
-.tariff-form-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
-.tariff-form-row input,.tariff-form-row select{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:5px;background:var(--card);font-size:13px}
-
-.fav-item,.history-item{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
-.fav-item img{width:48px;height:48px;border-radius:6px;object-fit:cover}
-.fav-item-info{flex:1;min-width:0}
-.fav-item-name{font-weight:700;color:var(--green-d);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fav-item-meta{font-size:11px;color:var(--ink2)}
-.fav-item-actions{display:flex;gap:6px}
-
-.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.toggle-row:last-child{border-bottom:none}
-.toggle-row span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
-.toggle-row svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
-.toggle-row input[type="number"]{width:90px;padding:7px 9px;font-size:13px}
-.switch{position:relative;width:40px;height:22px;display:inline-block}
-.switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;inset:0;background:var(--line);border-radius:22px;cursor:pointer;transition:.25s}
-.slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s}
-.switch input:checked + .slider{background:var(--green)}
-.switch input:checked + .slider:before{transform:translateX(18px)}
-
-.dd-wrap{position:relative;display:inline-block}
-.dropdown{position:absolute;top:100%;right:0;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px rgba(38,37,31,.15);min-width:200px;z-index:100;display:none;padding:6px}
-.dropdown.open{display:block;animation:up .2s ease-out}
-.dropdown.left{right:auto;left:0}
-.dd-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:4px;cursor:pointer;font-size:13px;color:var(--ink);border:none;background:none;width:100%;text-align:left}
-.dd-item:hover{background:var(--green-s);color:var(--green-d)}
-.dd-item.danger{color:var(--clay)}
-.dd-item.danger:hover{background:var(--clay-s)}
-.dd-sep{height:1px;background:var(--line);margin:6px 0}
-
-.search-bar{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
-.search-bar svg{width:18px;height:18px;stroke:var(--ink3);fill:none;stroke-width:1.8;flex:none}
-.search-bar input{border:none;background:transparent;padding:8px;font-size:14px;flex:1}
-.search-bar input:focus{outline:none}
-.search-results{margin-top:8px}
-.search-result-item{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:pointer;display:flex;gap:10px;align-items:center}
-.search-result-item:hover{border-color:var(--green);background:var(--green-s)}
-.search-result-photo{width:40px;height:40px;border-radius:5px;object-fit:cover}
-.search-result-info{flex:1;min-width:0}
-.search-result-name{font-weight:700;color:var(--green-d);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.search-result-meta{font-size:11px;color:var(--ink2);margin-top:2px}
-.search-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;margin-right:4px}
-.search-badge.box{background:var(--green-s);color:var(--green-d)}
-.search-badge.track{background:var(--amber-s);color:var(--amber)}
-.search-result-price{font-weight:700;color:var(--green);font-size:13px;white-space:nowrap}
-
-.scroll-btns{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:50}
-.scroll-btns button{width:42px;height:42px;border-radius:50%;border:none;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(63,107,76,.35);display:flex;align-items:center;justify-content:center;transition:all .15s}
-.scroll-btns button:hover{background:var(--green-d);transform:translateY(-2px)}
-.scroll-btns button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
-
-.modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;background:var(--scrim);backdrop-filter:blur(4px)}
-.modal.active{display:flex;animation:fade .25s ease-out}
-.modal-content{background:var(--card);border-radius:10px;padding:24px;max-width:500px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:up .3s ease-out}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.modal-head h2{margin:0;font-size:18px;color:var(--green-d);display:flex;align-items:center;gap:8px}
-.modal-head h2 svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
-.modal-close{background:none;border:none;color:var(--ink2);cursor:pointer;padding:6px;border-radius:4px}
-.modal-close:hover{background:var(--green-s);color:var(--green-d)}
-.modal-close svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
-.radio-group{display:flex;flex-direction:column;gap:10px;margin:14px 0}
-.radio-group label{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
-.radio-group input{width:auto;margin:0}
-
-.pv{background:rgba(0,0,0,.92)}
-.pv img{max-width:90vw;max-height:90vh;object-fit:contain}
-.pv-close{position:absolute;top:20px;right:20px;background:rgba(255,255,255,.15);border:none;color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.pv-close:hover{background:rgba(255,255,255,.3)}
-.pv-close svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
-.pv-prev,.pv-next{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);border:none;color:#fff;width:48px;height:48px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px}
-.pv-prev{left:20px}.pv-next{right:20px}
-.pv-prev:hover,.pv-next:hover{background:rgba(255,255,255,.3)}
-.pv-counter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:6px 14px;border-radius:20px;font-size:13px}
-
-.pdf-loader{position:fixed;inset:0;z-index:300;background:var(--scrim);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;font-weight:600}
-.pdf-loader.on{display:flex}
-.spinner{width:40px;height:40px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-@media(max-width:900px){
-.app-layout{grid-template-columns:1fr}
-.sidebar{position:fixed;left:0;top:64px;bottom:0;width:240px;transform:translateX(-100%);transition:transform .25s;z-index:30;box-shadow:var(--shadow)}
-.sidebar.open{transform:none}
-.form-grid,.form-grid-3{grid-template-columns:1fr}
-.track-fields-grid{grid-template-columns:1fr}
-}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-s)}
+label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink3);margin:0 0 3px}
+.btn{border:none;border-radius:var(--r-sm);padding:9px 14px;font-weight:700;color:#fff;background:var(--grad);transition:filter .15s,transform .1s;box-shadow:0 3px 10px rgba(63,107,76,.22)}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(1px)}
+.btn.sec{background:var(--card);color:var(--green-d);border:1.5px solid var(--green);box-shadow:none}
+.btn.amb{background:linear-gradient(135deg,var(--amber),#D9A93F);color:#241C08}
+.btn.dgr{background:var(--clay);box-shadow:none}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.badge.ok{background:var(--green-s);color:var(--green-d)} .badge.warn{background:var(--amber-s);color:var(--amber)}
+.badge.bad{background:var(--clay-s);color:var(--clay)} .badge.info{background:var(--steel-s);color:var(--steel)}
+#gate{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#gate .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px;max-width:420px;width:100%;text-align:center;box-shadow:var(--shadow)}
+#gate h2{margin:0 0 10px;color:var(--green-d)}
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:228px 1fr;min-height:calc(100vh - var(--nav-h))}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h));overflow:auto;display:flex;flex-direction:column;gap:4px}
+.side .brand{font-weight:800;color:var(--green-d);padding:4px 10px 12px;font-size:15px}
+.nav{display:flex;align-items:center;gap:9px;width:100%;border:none;background:none;color:var(--ink2);padding:10px 11px;border-radius:var(--r-sm);font-weight:600;text-align:left;position:relative}
+.nav:hover{background:var(--green-s);color:var(--green-d)}
+.nav.on{background:var(--green-s);color:var(--green-d)}
+.nav.on::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--grad)}
+.nav .cnt{margin-left:auto;font-size:11px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1px 8px}
+.side .foot{margin-top:auto;display:grid;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
+.main{padding:18px 20px 60px;min-width:0}
+.topline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.topline h1{margin:0;font-size:21px;color:var(--green-d);letter-spacing:-.3px}
+.topline .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:var(--r);padding:10px 12px;margin-bottom:14px;position:sticky;top:calc(var(--nav-h) + 8px);z-index:30;box-shadow:var(--shadow)}
+.toolbar input[type=search]{flex:1;min-width:170px}
+.toolbar select{width:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);animation:up .3s ease-out both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.boxcard{cursor:pointer;transition:border-color .15s,transform .15s}
+.boxcard:hover{border-color:var(--green);transform:translateY(-2px)}
+.boxcard h3{margin:0 0 4px;font-size:15px;color:var(--green-d);display:flex;align-items:center;gap:7px}
+.boxcard .meta{font-size:11.5px;color:var(--ink2)}
+.boxcard .sum{font-size:17px;font-weight:800;color:var(--green-d);margin-top:8px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.editor{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
+.summary{position:sticky;top:calc(var(--nav-h) + 70px)}
+.summary .tot{font-size:26px;font-weight:800;color:var(--green-d);letter-spacing:-.5px}
+.srow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.srow b{font-variant-numeric:tabular-nums}
+.srow:last-child{border:none}
+.track{border:1px solid var(--line);border-left:3px solid var(--moss);border-radius:var(--r);background:var(--surface);margin-bottom:12px;overflow:hidden}
+.track.drag{opacity:.4}
+.thead{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card);cursor:pointer;flex-wrap:wrap}
+.thead .code{font-weight:800;color:var(--green-d);flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thead .sub{font-weight:800;color:var(--green-d);font-variant-numeric:tabular-nums}
+.tbody{padding:12px;border-top:1px solid var(--line)}
+.tfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);padding:10px;position:relative;transition:border-color .15s}
+.item:hover{border-color:var(--moss)}
+.item.defect{opacity:.75;border-color:var(--clay)}
+.item .nm{font-weight:700;border:none;background:transparent;padding:2px 0;font-size:13.5px;margin-bottom:6px}
+.item .nm:focus{background:var(--surface);box-shadow:0 0 0 2px var(--green-s);border-radius:4px}
+.irow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.irow input{padding:6px 8px;font-size:13px}
+.irow .cur{flex:0 0 34px;text-align:center;color:var(--ink3);font-weight:700;font-size:12px}
+.live{margin-top:6px;background:var(--green-s);border-radius:var(--r-sm);padding:6px 8px;font-size:12px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.live b{color:var(--green-d);font-size:13.5px}
+.live .marg{font-weight:700}
+.thumbs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.thumbs img{width:42px;height:42px;object-fit:cover;border-radius:5px;border:1px solid var(--line);cursor:pointer}
+.check{position:absolute;top:8px;right:8px;width:16px;height:16px;accent-color:var(--green)}
+.bulkbar{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--steel-s);border:1px solid var(--steel);border-radius:var(--r);padding:8px 12px;margin-bottom:12px}
+.bulkbar.on{display:flex}
+.bulkbar b{color:var(--steel)}
+.note{padding:9px 12px;border-radius:var(--r-sm);font-size:12.5px;font-weight:600;margin-bottom:12px}
+.note.warn{background:var(--amber-s);border:1px solid var(--amber);color:var(--amber)}
+.note.bad{background:var(--clay-s);border:1px solid var(--clay);color:var(--clay)}
+.note.ok{background:var(--green-s);border:1px solid var(--green);color:var(--green-d)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:var(--r);padding:11px 13px}
+.kpi:nth-child(2){border-top-color:var(--amber)} .kpi:nth-child(3){border-top-color:var(--steel)} .kpi:nth-child(4){border-top-color:var(--teal)} .kpi:nth-child(5){border-top-color:var(--plum)} .kpi:nth-child(6){border-top-color:var(--clay)}
+.kpi b{display:block;font-size:19px;color:var(--green-d);font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;color:var(--ink2)}
+canvas.chart{width:100%;height:200px;display:block}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2);cursor:pointer}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tblwrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:var(--r)}
+.empty{padding:30px;text-align:center;color:var(--ink3)}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:600;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:var(--r-sm);border-left:3px solid var(--amber);box-shadow:var(--shadow);font-size:13px;max-width:340px;animation:up .25s ease-out}
+.toast button{border:1px solid currentColor;background:none;color:inherit;border-radius:5px;padding:4px 9px;font-weight:700;font-size:12px}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);border-left:1px solid var(--line);z-index:520;transform:translateX(103%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-14px 0 40px rgba(0,0,0,.25)}
+#drawer.on{transform:none}
+#drawer .hd{display:flex;align-items:center;gap:8px;padding:13px 15px;border-bottom:1px solid var(--line);background:var(--surface)}
+#drawer .hd h3{margin:0;flex:1;font-size:15px;color:var(--green-d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drawer .bd{padding:15px;overflow:auto;flex:1}
+#scrim{position:fixed;inset:0;background:var(--scrim);z-index:510;display:none}
+#scrim.on{display:block}
+.hint{font-size:11px;color:var(--ink3);margin-top:4px}
+.exrow{display:grid;grid-template-columns:1fr 90px 70px 110px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.exrow input,.exrow select{padding:6px 8px;font-size:12.5px}
+.cartrow{display:grid;grid-template-columns:1fr 70px 90px 90px 30px;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:var(--r-sm);margin-bottom:6px;background:var(--card)}
+.cartrow input{padding:5px 7px;font-size:12.5px}
+body.compact{font-size:13px}
+body.compact .card{padding:10px}
+body.compact .item{padding:7px}
+body.compact input,body.compact select,body.compact textarea{padding:6px 8px;font-size:13px}
+body.compact .btn{padding:7px 11px;font-size:13px}
+@media(max-width:1000px){.editor{grid-template-columns:1fr}.summary{position:static}}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--line)}.side .brand{width:100%}.side .foot{margin-top:0;border:none;display:flex;flex-wrap:wrap}.nav{width:auto}.exrow{grid-template-columns:1fr 1fr}.cartrow{grid-template-columns:1fr 1fr}}
+@media print{.side,.toolbar,.topline .sp,#cnv,#toasts,.summary .btn{display:none!important}body{padding:0;background:#fff}.card,.track,.item{box-shadow:none;border-color:#ccc}}
 </style>
 </head>
 <body>
+<div id="gate"><div class="box"><h2>Карго Калькулятор</h2><p id="gateMsg" style="color:var(--ink2)">Проверка доступа…</p><div id="gateActions" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn" href="index.html">Войти / Регистрация</a><button class="btn sec" id="gateDemo">Демо-режим</button></div></div></div>
 
-<div id="accessGate" style="position:fixed;inset:0;background:var(--bg);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:var(--card);border-radius:10px;max-width:440px;width:100%;padding:32px;box-shadow:var(--shadow);text-align:center">
-    <h2 style="margin:0 0 12px;color:var(--green-d);font-size:22px">Карго Калькулятор</h2>
-    <p id="gateMessage" style="color:var(--ink2);margin:0 0 20px;font-size:15px">Проверка доступа…</p>
-    <div id="gateLoginBlock" style="display:none">
-      <p style="color:var(--ink2);margin:0 0 16px;font-size:14px">Войдите, чтобы продолжить работу</p>
-      <a href="index.html" class="btn">Войти / Регистрация</a>
-    </div>
-    <div id="gatePayBlock" style="display:none">
-      <p style="color:var(--ink2);margin:0 0 16px;font-size:14px">Для доступа нужна активная подписка</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <a href="index.html#price" class="btn">Оформить подписку</a>
-        <button onclick="logoutFromGate()" class="btn ghost">Выйти</button>
-      </div>
-    </div>
-  </div>
-</div>
-<script>
-(function(){
-  var API_URL='https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
-  var gate=document.getElementById('accessGate');
-  var msg=document.getElementById('gateMessage');
-  var loginBlock=document.getElementById('gateLoginBlock');
-  var payBlock=document.getElementById('gatePayBlock');
-  function showLogin(){msg.style.display='none';loginBlock.style.display='block';payBlock.style.display='none';}
-  function showPay(){msg.style.display='none';loginBlock.style.display='none';payBlock.style.display='block';}
-  window.logoutFromGate=function(){localStorage.removeItem('cargo_token');localStorage.removeItem('cargo_email');location.href='index.html';};
-  var isDemo=window.location.search.indexOf('demo=1')>-1;
-  if(isDemo){gate.style.display='none';return;}
-  async function checkAccess(){
-    var token=localStorage.getItem('cargo_token');
-    if(!token){showLogin();return;}
-    try{
-      var r=await fetch(API_URL+'/auth/me',{method:'GET',headers:{'Authorization':'Bearer '+token}});
-      var d=await r.json();
-      if(d.error||!d.email){localStorage.removeItem('cargo_token');showLogin();return;}
-      if(d.access){localStorage.setItem('cargo_access','1');gate.style.display='none';loadServerData(token);}
-      else{localStorage.removeItem('cargo_access');gate.style.display='none';}
-    }catch(e){msg.textContent='Ошибка связи: '+e.message;}
-  }
-  async function loadServerData(token){
-    try{
-      var r=await fetch(API_URL+'/data',{method:'GET',headers:{'Authorization':'Bearer '+token}});
-      if(r.ok){var d=await r.json();if(d.data)localStorage.setItem('cargo_data',JSON.stringify(d.data));}
-    }catch(e){console.log('Не удалось загрузить данные:',e.message);}
-  }
-  checkAccess();
-})();
-</script>
-
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
-<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></symbol>
-<symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 7h12l1.2 13H4.8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></symbol>
-<symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v10H2z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></symbol>
-<symbol id="i-truck2" viewBox="0 0 24 24"><path d="M3 7h10v9H3z"/><path d="M13 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></symbol>
-<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
-<symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
-<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
-<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
-<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.1L12 17l-5.6 3 1.2-6.1L3 9.6l6.3-.8z"/></symbol>
-<symbol id="i-move" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><line x1="4" y1="12" x2="20" y2="12"/></symbol>
-<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></symbol>
-<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></symbol>
-<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
-<symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></symbol>
-<symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
-<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
-<symbol id="i-chev-u" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
-<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L22 20H2z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.5" r=".4"/></symbol>
-<symbol id="i-scale" viewBox="0 0 24 24"><path d="M9 6h6l3.5 14h-13z"/><circle cx="12" cy="4" r="1.6"/></symbol>
-<symbol id="i-coins" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/></symbol>
-<symbol id="i-chart" viewBox="0 0 24 24"><line x1="5" y1="20" x2="5" y2="11"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></symbol>
-<symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></symbol>
-<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2.5h8l4 4v15H6z"/><path d="M14 2.5v4h4"/><path d="M9 12h6M9 16h6"/></symbol>
-<symbol id="i-clip" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5a3 3 0 0 1 6 0"/><path d="M9 10h6M9 14h6"/></symbol>
-<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><rect x="8" y="13" width="8" height="6"/></symbol>
-<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="M11 12.5L20 3.5"/><path d="M16.5 7l3 3"/></symbol>
-<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 3h8.5L21 12.5 12.5 21 3 11.5z"/><circle cx="8" cy="8" r="1.4"/></symbol>
-<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.5 7-11.5a7 7 0 1 0-14 0c0 5 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.5"/></symbol>
-<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a13 13 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A19 19 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
-<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
-<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".4"/></symbol>
-<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></symbol>
-<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></symbol>
-<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 14V3"/><path d="M7 8l5-5 5 5"/><path d="M4 20h16"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
-<symbol id="i-percent" viewBox="0 0 24 24"><line x1="5.5" y1="18.5" x2="18.5" y2="5.5"/><circle cx="7.5" cy="7.5" r="2.2"/><circle cx="16.5" cy="16.5" r="2.2"/></symbol>
-<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5z"/><path d="M13.5 7l3.5 3.5"/></symbol>
-<symbol id="i-hash" viewBox="0 0 24 24"><line x1="9" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="15" y2="20"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></symbol>
-<symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
-<symbol id="i-link" viewBox="0 0 24 24"><path d="M9.5 14.5l5-5"/><path d="M11 6.5l1.5-1.5a4 4 0 0 1 5.7 5.7L16.5 12"/><path d="M13 17.5L11.5 19a4 4 0 0 1-5.7-5.7L7.5 12"/></symbol>
-<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.5"/><path d="M5.5 4h12l-2.2 4 2.2 4h-12"/></symbol>
-<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v3"/><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="16.5" cy="13" r="1.2"/></symbol>
-<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
-<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="2"/><path d="M6 18H2v-7h20v7h-4"/></symbol>
-<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></symbol>
-<symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"/></symbol>
-<symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
-</svg>
-
-<header class="topbar">
-  <a href="index.html" class="logo">
-    <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
-    Карго Калькулятор
-  </a>
-  <div class="topbar-right">
-    <span class="trial-pill" id="trialPill">Пробный период: 14 дн.</span>
-  </div>
-</header>
-
-<div class="app-layout">
-  <aside class="sidebar" id="sidebar">
-    <div class="sb-section">
-      <div class="sb-title">Работа</div>
-      <button class="sb-item active" data-mode="boxes" onclick="switchMode('boxes')">
-        <svg><use href="#i-box"/></svg>Коробки<span class="cnt" id="sbBoxesCnt">0</span>
-      </button>
-      <button class="sb-item" data-mode="A" onclick="switchMode('A')">
-        <svg><use href="#i-bag"/></svg>Товар
-      </button>
-      <button class="sb-item" data-mode="G" onclick="switchMode('G')">
-        <svg><use href="#i-truck"/></svg>Карго
-      </button>
-    </div>
-    <div class="sb-section">
-      <div class="sb-title">Данные</div>
-      <button class="sb-item" data-mode="H" onclick="switchMode('H')">
-        <svg><use href="#i-clock"/></svg>История
-      </button>
-      <button class="sb-item" data-mode="F" onclick="switchMode('F')">
-        <svg><use href="#i-star"/></svg>Избранное
-      </button>
-      <button class="sb-item" data-mode="Cart" onclick="switchMode('Cart')">
-        <svg><use href="#i-bag"/></svg>Корзина<span class="cnt" id="sbCartCnt">0</span>
-      </button>
-    </div>
-    <div class="sb-section">
-      <div class="sb-title">Ещё</div>
-      <button class="sb-item" data-mode="C" onclick="switchMode('C')">
-        <svg><use href="#i-sliders"/></svg>Настройки
-      </button>
-      <button class="sb-item" data-mode="Analytics" onclick="switchMode('Analytics')">
-        <svg><use href="#i-chart"/></svg>Аналитика
-      </button>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">Карго Калькулятор</div>
+    <button class="nav on" data-view="boxes">Коробки <span class="cnt" id="cntBoxes">0</span></button>
+    <button class="nav" data-view="goods">Товар</button>
+    <button class="nav" data-view="cart">Корзина <span class="cnt" id="cntCart">0</span></button>
+    <button class="nav" data-view="cargo">Карго-компании <span class="cnt" id="cntCargo">0</span></button>
+    <button class="nav" data-view="analytics">Аналитика</button>
+    <button class="nav" data-view="history">История <span class="cnt" id="cntHist">0</span></button>
+    <button class="nav" data-view="fav">Избранное <span class="cnt" id="cntFav">0</span></button>
+    <button class="nav" data-view="settings">Настройки</button>
+    <div class="foot">
+      <button class="btn sec sm" id="themeBtn">Тёмная тема</button>
+      <a class="btn sec sm" href="account.html" style="text-decoration:none;text-align:center">Кабинет</a>
+      <a class="btn sec sm" href="index.html" style="text-decoration:none;text-align:center">Главная</a>
     </div>
   </aside>
-
-  <main class="main">
-    <div class="search-bar">
-      <svg><use href="#i-search"/></svg>
-      <input type="text" id="globalSearchInput" placeholder="Поиск по всем товарам, заметкам, трекам…" oninput="globalSearch()">
-    </div>
-    <div id="globalSearchResults" class="search-results"></div>
-
-    <div id="modeboxes" class="mode active">
-      <div class="page-head">
-        <div>
-          <h1 class="page-title">Коробки</h1>
-          <div class="page-sub">Все ваши заказы и упаковки</div>
-        </div>
-        <button class="btn" onclick="createNewBox()">
-          <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-plus"/></svg>
-          Новая коробка
-        </button>
-      </div>
-      <div id="boxesList" class="boxes-grid"></div>
-    </div>
-
-    <div id="modeBoxEdit" class="mode">
-      <div class="page-head">
-        <div>
-          <button class="btn ghost sm" onclick="backToBoxes()" style="margin-bottom:8px">
-            <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;transform:rotate(180deg);vertical-align:-2px"><use href="#i-chev-r"/></svg>
-            Назад к коробкам
-          </button>
-          <h1 class="page-title" id="editBoxTitle">Редактирование коробки</h1>
-          <div class="page-sub">Параметры, треки и товары</div>
-        </div>
-        <div class="dd-wrap">
-          <button class="dot-btn" onclick="boxMenu(this)" style="font-size:22px">⋮</button>
-          <div class="dropdown left"></div>
-        </div>
-      </div>
-
-      <div id="boxInfoWrap">
-        <div class="card">
-          <h3><svg><use href="#i-box"/></svg>Основное</h3>
-          <div class="form-grid">
-            <div class="field full">
-              <label><svg><use href="#i-pencil"/></svg>Название коробки</label>
-              <input type="text" id="boxName" placeholder="Заказ №15">
-            </div>
-            <div class="field">
-              <label><svg><use href="#i-truck"/></svg>Карго-компания</label>
-              <select id="boxCargo" onchange="onBoxCargoChange()"></select>
-            </div>
-            <div class="field">
-              <label><svg><use href="#i-key"/></svg>Номер ячейки</label>
-              <input type="text" id="boxCellCode" placeholder="Например: A-123">
-            </div>
-            <div class="field">
-              <label><svg><use href="#i-tag"/></svg>Тариф карго (за 1 кг)</label>
-              <select id="boxTariff" onchange="onBoxTariffChange()"><option value="">— Не выбран —</option></select>
-              <div class="hint">Тариф за кг заменяет строку «Карго», если она не заполнена. ТК и прочие расходы учитываются всегда.</div>
-            </div>
-            <div class="field">
-              <label><svg><use href="#i-flag"/></svg>Статус</label>
-              <select id="boxStatus">
-                <option value="paid">Оплачен</option>
-                <option value="warehouse">На складе в Китае</option>
-                <option value="transit">В пути</option>
-                <option value="received">Получен</option>
-                <option value="problem">Проблема</option>
-              </select>
-            </div>
-            <div class="field">
-              <label><svg><use href="#i-cal"/></svg>Дата заказа</label>
-              <input type="date" id="boxDate">
-            </div>
-            <div class="field">
-              <label><svg><use href="#i-check"/></svg>Дата прибытия</label>
-              <input type="date" id="boxArrival">
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3><svg><use href="#i-coins"/></svg>Курсы для этой коробки</h3>
-          <div class="form-grid-3">
-            <div class="field">
-              <label>¥ → ₽</label>
-              <input type="number" id="boxRateCNY" placeholder="12.5" step="0.01">
-            </div>
-            <div class="field">
-              <label>₮ → ₽</label>
-              <input type="number" id="boxRateUSDT" placeholder="92.0" step="0.01">
-            </div>
-            <div class="field">
-              <label>$ → ₽</label>
-              <input type="number" id="boxRateUSD" placeholder="90.0" step="0.01">
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3><svg><use href="#i-scale"/></svg>Общие параметры коробки</h3>
-          <div class="form-grid">
-            <div class="field">
-              <label>Полный вес (кг)</label>
-              <input type="number" id="boxTotalWeight" placeholder="0.00" step="0.01" oninput="onBoxWeightChange(this)">
-            </div>
-            <div class="field">
-              <label>Треков ожидаем</label>
-              <input type="number" id="boxTracksCount" placeholder="0" step="1" min="0">
-            </div>
-          </div>
-        </div>
-
-        <div class="card opt-hidden" id="boxCommissionCard">
-          <h3><svg><use href="#i-percent"/></svg>Комиссия и объёмный тариф</h3>
-          <div class="form-grid">
-            <div class="field">
-              <label>Комиссия посредника (%)</label>
-              <input type="number" id="boxCommission" placeholder="из настроек" step="0.1">
-            </div>
-            <div class="field">
-              <label>Порог плотности (кг/м³)</label>
-              <input type="number" id="boxDensityThreshold" placeholder="100" step="1">
-            </div>
-            <div class="field">
-              <label>Тариф за 1 м³</label>
-              <input type="number" id="boxTariffM3" placeholder="0.00" step="0.01">
-            </div>
-            <div class="field">
-              <label>Валюта тарифа м³</label>
-              <select id="boxTariffM3Cur"><option value="USD">$</option><option value="CNY">¥</option><option value="RUB">₽</option><option value="USDT">₮</option></select>
-            </div>
-          </div>
-          <div class="hint">Комиссия пустая = берётся из настроек. Тариф за м³ нужен для расчёта доставки по объёму или по плотности.</div>
-        </div>
-
-        <div class="card">
-          <h3><svg><use href="#i-wallet"/></svg>Общие расходы на перевозку</h3>
-          <div class="field full" style="margin-bottom:12px">
-            <label>Карго</label>
-            <div class="input-row">
-              <input type="number" id="boxCargoTotal" placeholder="0" step="0.01">
-              <select id="boxCargoTotalCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select>
-              <button class="btn-secondary sm" onclick="toggleCargoSub()" title="Развернуть расходы карго">
-                <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><use href="#i-chev-d"/></svg>
-              </button>
-            </div>
-          </div>
-          <div id="cargoSubWrap" class="opt-hidden" style="padding:10px 0 0 12px;border-left:3px solid var(--line);margin:10px 0 0 6px">
-            <div class="form-grid">
-              <div class="field"><label>Доставка</label><div class="input-row"><input type="number" id="boxCargoDel" placeholder="0" step="0.01"><select id="boxCargoDelCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
-              <div class="field"><label>Упаковка</label><div class="input-row"><input type="number" id="boxCargoPack" placeholder="0" step="0.01"><select id="boxCargoPackCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
-              <div class="field"><label>Страховка</label><div class="input-row"><input type="number" id="boxCargoIns" placeholder="0" step="0.01"><select id="boxCargoInsCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
-              <div class="field"><label>Перевалка</label><div class="input-row"><input type="number" id="boxCargoTrans" placeholder="0" step="0.01"><select id="boxCargoTransCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
-              <div class="field"><label>Другое</label><div class="input-row"><input type="number" id="boxCargoOther" placeholder="0" step="0.01"><select id="boxCargoOtherCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
-            </div>
-            <div class="hint">В расчёт берётся большее: сумма в строке «Карго» или сумма подпунктов. Поле «Доставка» подставляется само, если есть вес коробки и тариф.</div>
-          </div>
-          <div class="form-grid" style="margin-top:14px">
-            <div class="field">
-              <label><svg><use href="#i-truck2"/></svg>ТК</label>
-              <div class="input-row"><input type="number" id="boxDeliveryTK" placeholder="0" step="0.01"><select id="boxCurrencyTK"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-            </div>
-            <div class="field">
-              <label><svg><use href="#i-clip"/></svg>Прочее</label>
-              <div class="input-row"><input type="number" id="boxDeliveryExtra" placeholder="0" step="0.01"><select id="boxCurrencyExtra"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3><svg><use href="#i-box"/></svg>Треки (упаковки)</h3>
-          <div class="hint" style="margin-bottom:12px">Цена и вес товара — общие за всё количество. Расчёт обновляется автоматически.</div>
-          <input type="text" id="searchBox" placeholder="Поиск внутри этой коробки…" oninput="filterItems()" style="margin-bottom:12px">
-          <div id="tracksList"></div>
-          <button class="btn-track" onclick="addTrack()">
-            <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><use href="#i-plus"/></svg>
-            Добавить трек (упаковку)
-          </button>
-          <div id="results"></div>
-        </div>
-      </div>
-    </div>
-
-    <div id="modeA" class="mode">
-      <div class="page-head">
-        <div>
-          <h1 class="page-title">Быстрый расчёт товара</h1>
-          <div class="page-sub">Один товар — мгновенная себестоимость</div>
-        </div>
-      </div>
-      <div class="card">
-        <h3><svg><use href="#i-coins"/></svg>Параметры товара</h3>
-        <div class="form-grid">
-          <div class="field">
-            <label>Цена товара (общая)</label>
-            <div class="input-row"><input type="number" id="priceA" placeholder="0.00" step="0.01"><span class="addon">¥</span></div>
-          </div>
-          <div class="field">
-            <label>Вес (кг)</label>
-            <div class="input-row"><input type="number" id="weightA" placeholder="0.00" step="0.01"><span class="addon">кг</span></div>
-          </div>
-          <div class="field">
-            <label>Тариф доставки (¥ за 1 кг)</label>
-            <input type="number" id="rateA" placeholder="0.00" step="0.01">
-          </div>
-          <div class="field">
-            <label>Курс ¥ → ₽</label>
-            <input type="number" id="rateA_cny" placeholder="12.5" step="0.01">
-          </div>
-        </div>
-        <button class="btn" onclick="calcA()" style="margin-top:16px">
-          <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-chart"/></svg>
-          Рассчитать
-        </button>
-        <div id="resultsA" style="margin-top:16px"></div>
-      </div>
-    </div>
-
-    <div id="modeG" class="mode">
-      <div class="page-head">
-        <div>
-          <h1 class="page-title">Карго-компании</h1>
-          <div class="page-sub">Ваши перевозчики и их тарифы</div>
-        </div>
-        <button class="btn" onclick="showCargoForm()">
-          <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-plus"/></svg>
-          Добавить карго
-        </button>
-      </div>
-      <div class="card">
-        <div id="cargoList"></div>
-      </div>
-      <div id="cargoFormContainer"></div>
-    </div>
-
-    <div id="modeH" class="mode">
-      <div class="page-head">
-        <div>
-          <h1 class="page-title">История расчётов</h1>
-          <div class="page-sub">Сохранённые версии коробок</div>
-        </div>
-      </div>
-      <div class="card">
-        <div id="historyList"></div>
-      </div>
-    </div>
-
-    <div id="modeF" class="mode">
-      <div class="page-head">
-        <div>
-          <h1 class="page-title">Избранные товары</h1>
-          <div class="page-sub">Товары, добавленные в избранное из меню</div>
-        </div>
-      </div>
-      <div class="card">
-        <div id="favList"></div>
-      </div>
-    </div>
-
-    <div id="modeC" class="mode">
-      <div class="page-head">
-        <div>
-          <h1 class="page-title">Настройки</h1>
-          <div class="page-sub">Параметры по умолчанию и данные</div>
-        </div>
-      </div>
-      <div class="card">
-        <h3><svg><use href="#i-sliders"/></svg>Настройки</h3>
-        <div class="toggle-row"><span><svg><use href="#i-moon"/></svg>Тёмная тема</span><label class="switch"><input type="checkbox" id="darkToggle" onchange="toggleDark()"><span class="slider"></span></label></div>
-        <div class="toggle-row"><span><svg><use href="#i-search"/></svg>Компактный режим (ПК)</span><label class="switch"><input type="checkbox" id="compactToggle" onchange="toggleCompact()"><span class="slider"></span></label></div>
-        <div class="toggle-row"><span><svg><use href="#i-percent"/></svg>Комиссия по умолчанию (%)</span><input type="number" id="commissionRate" placeholder="0" step="0.1" style="width:90px"></div>
-        <div class="toggle-row"><span><svg><use href="#i-coins"/></svg>Курс по умолчанию ¥ → ₽</span><input type="number" id="defaultRateCNY" placeholder="12.5" step="0.01" style="width:100px"></div>
-        <div class="toggle-row"><span><svg><use href="#i-coins"/></svg>Курс по умолчанию ₮ → ₽</span><input type="number" id="defaultRateUSDT" placeholder="92.0" step="0.01" style="width:100px"></div>
-        <div class="toggle-row"><span><svg><use href="#i-coins"/></svg>Курс по умолчанию $ → ₽</span><input type="number" id="defaultRateUSD" placeholder="90.0" step="0.01" style="width:100px"></div>
-      </div>
-      <div class="card">
-        <h3><svg><use href="#i-save"/></svg>Данные</h3>
-        <div style="display:grid;gap:10px">
-          <button class="btn-secondary" onclick="exportAllData()">
-            <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-down"/></svg>
-            Экспорт (резерв)
-          </button>
-          <button class="btn-secondary" onclick="document.getElementById('importFile').click()">
-            <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-up"/></svg>
-            Импорт из файла
-          </button>
-          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllData(event)">
-          <button class="btn-secondary" onclick="toggleImportText()">
-            <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-clip"/></svg>
-            Импорт текстом (если файл не работает)
-          </button>
-          <textarea id="importText" placeholder="Вставь сюда содержимое файла бэкапа (.json) полностью" style="display:none;margin-top:8px;min-height:120px"></textarea>
-          <button class="btn-secondary" id="applyTextBtn" style="display:none;margin-top:6px" onclick="importFromText()">
-            <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-check"/></svg>
-            Применить вставленный текст
-          </button>
-          <button class="btn-danger" style="width:100%;margin-top:10px;padding:11px" onclick="clearAllData()">
-            <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-trash"/></svg>
-            Удалить всё
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div id="modesearch" class="mode">
-      <div class="card"><p class="field-hint">Поиск переехал в строку сверху.</p></div>
-    </div>
-  </main>
+  <main class="main" id="main"></main>
 </div>
 
-<div class="scroll-btns">
-  <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Наверх"><svg><use href="#i-chev-u"/></svg></button>
-  <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})" title="Вниз"><svg><use href="#i-chev-d"/></svg></button>
-</div>
+<div id="scrim"></div>
+<aside id="drawer"><div class="hd"><h3 id="dTitle"></h3><button class="btn sec sm" id="dClose">✕</button></div><div class="bd" id="dBody"></div></aside>
+<div id="toasts"></div>
+<input type="file" id="importFile" accept="application/json" style="display:none">
 
-<div id="photoModal" class="modal pv" onclick="if(event.target===this)closePhotoModal()">
-  <button class="pv-close" onclick="closePhotoModal()"><svg><use href="#i-x"/></svg></button>
-  <button class="pv-prev" onclick="pvStep(-1)">‹</button>
-  <img id="modalPhoto" src="">
-  <button class="pv-next" onclick="pvStep(1)">›</button>
-  <div class="pv-counter" id="pvCounter"></div>
-</div>
-
-<div id="massRateModal" class="modal" onclick="if(event.target===this)closeMassRateModal()">
-  <div class="modal-content">
-    <div class="modal-head"><h2><svg><use href="#i-refresh"/></svg>Обновление курсов</h2><button class="modal-close" onclick="closeMassRateModal()"><svg><use href="#i-x"/></svg></button></div>
-    <div class="radio-group">
-      <label><input type="radio" name="massRateMode" value="all" checked> Ко всем товарам</label>
-      <label><input type="radio" name="massRateMode" value="custom"> Только со своим курсом</label>
-      <label><input type="radio" name="massRateMode" value="no-custom"> Только без своего курса</label>
-    </div>
-    <button class="btn" onclick="applyMassRate()">
-      <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-check"/></svg>
-      Применить
-    </button>
-    <button class="btn-secondary" onclick="closeMassRateModal()" style="width:100%;margin-top:8px;padding:11px">Отмена</button>
-  </div>
-</div>
-
-<div id="moveModal" class="modal" onclick="if(event.target===this)closeMoveModal()"><div class="modal-content"><div id="moveModalContent"></div></div></div>
-<div id="boxMoveModal" class="modal" onclick="if(event.target===this)closeBoxMoveModal()"><div class="modal-content"><div id="boxMoveContent"></div></div></div>
-<div id="favoritesModal" class="modal" onclick="if(event.target===this)closeFavoritesModal()"><div class="modal-content"><div id="favoritesModalContent"></div></div></div>
-<div id="historyViewModal" class="modal" onclick="if(event.target===this)closeHistoryView()"><div class="modal-content"><div id="historyViewContent"></div></div></div>
-
-<div id="pdfLoader" class="pdf-loader"><div class="spinner"></div><div>Генерирую…</div></div>
-<div id="pdfRenderArea"></div>
-
-<script src="icons.js"></script>
-<script src="money.js"></script>
-<script src="engine.js"></script>
-<script src="app.js"></script>
-<script src="box.js"></script>
-<script src="calc.js"></script>
-<script src="modal.js"></script>
-<script src="export.js"></script>
-<script src="labels.js"></script>
-<script src="cart.js"></script>
-<script src="cart-extra.js"></script>
-<script src="check.js"></script>
-<script>initApp();</script>
 <script src="nav.js"></script>
-<script src="analytics.js"></script>
-
 <script>
 (function(){
-  var orig=window.switchMode;
-  window.switchMode=function(m){
-    orig(m);
-    document.querySelectorAll('.sb-item').forEach(function(el){
-      el.classList.toggle('active',el.getAttribute('data-mode')===m);
-    });
-    if(m==='boxes'){
-      var boxes=load(K.boxes,[]);
-      var cnt=Array.isArray(boxes)?boxes.length:0;
-      var el=document.getElementById('sbBoxesCnt');
-      if(el)el.textContent=cnt;
-    }
-  };
-  document.addEventListener('click',function(e){
-    if(e.target.closest('.cnv-burger')){
-      document.getElementById('sidebar').classList.toggle('open');
-    }
-  });
-})();
-</script>
-
-<style>
-/* ===== скрываем всё, что создаёт calc.js для плиток ===== */
-#boxTiles,#uxTileBar,#uxHidden,.ux-toolbar,.ux-i,#uxTip,.uxt-t,.ux-namebar,.ux-sum,.ux-logobox,#saveChip,#upToast{display:none!important}
-
-/* ===== карточки под своими заголовками ===== */
-#modeBoxEdit .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(38,37,31,.06)}
-#modeBoxEdit .card>h3{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--green-d);margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--green-s)}
-#modeBoxEdit .card>h3 svg{width:16px;height:16px;stroke:var(--green);fill:none;stroke-width:1.8}
-
-/* ===== поля ===== */
-#modeBoxEdit label{font-size:11px;font-weight:600;color:var(--ink2);margin:0 0 4px;display:block}
-#modeBoxEdit label svg{width:12px;height:12px;stroke:var(--ink3);fill:none;stroke-width:1.8;vertical-align:-1px;margin-right:3px}
-#modeBoxEdit input,#modeBoxEdit select,#modeBoxEdit textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;box-sizing:border-box}
-#modeBoxEdit input:focus,#modeBoxEdit select:focus,#modeBoxEdit textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-s);outline:none}
-
-/* ===== курсы: один блок, три колонки ===== */
-#modeBoxEdit .form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:6px}
-
-/* ===== двухколоночные группы ===== */
-#modeBoxEdit .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-#modeBoxEdit .form-grid>.field{display:flex;flex-direction:column;gap:4px}
-
-/* ===== расходы ===== */
-#modeBoxEdit #cargoSubWrap{padding:10px 0 0 12px;border-left:3px solid var(--line);margin:10px 0 0 6px}
-
-/* ===== подсказки ===== */
-#modeBoxEdit .hint,#modeBoxEdit .field-hint{font-size:11px;color:var(--ink3);font-style:italic;margin:8px 0 0;padding-left:12px;border-left:2px solid var(--amber-s)}
-
-/* ===== адаптив ===== */
-@media(max-width:700px){
-  #modeBoxEdit .form-grid-3,#modeBoxEdit .form-grid{grid-template-columns:1fr}
+"use strict";
+var API='https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+var K={rates:'cargo_rates',history:'cargo_history',settings:'cargo_settings',cargo:'cargo_companies',boxes:'cargo_boxes',currentBox:'cargo_current_box',favorites:'cargo_favorites',cart:'cargo_cart'};
+var DAY=864e5,TRIAL=14;
+var S={boxes:[],companies:[],settings:{},favorites:[],history:[],cart:[],view:'boxes',boxId:null,q:'',status:'all',sort:'new',sel:{},views:[],open:{}};
+var UNDO=null,syncTimer=null,chartRAF=0;
+function $(id){return document.getElementById(id);}
+function N(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function fmt(n){return (Math.round(N(n)*100)/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function read(k,d){try{var r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch(e){return d;}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function tok(){return localStorage.getItem('cargo_token');}
+function access(){return localStorage.getItem('cargo_access')==='1';}
+function trial(){var st=N(localStorage.getItem('cargo_demo_start'));if(!st||st>Date.now()){st=Date.now();localStorage.setItem('cargo_demo_start',String(st));}var p=Math.floor((Date.now()-st)/DAY);return{left:Math.max(0,TRIAL-p),active:p<TRIAL};}
+function locked(){return !access()&&!trial().active;}
+function toast(msg,undo){var t=document.createElement('div');t.className='toast';t.innerHTML='<span>'+esc(msg)+'</span>';if(undo){var b=document.createElement('button');b.textContent='Отменить';b.onclick=function(){undo();t.remove();};t.appendChild(b);} $('toasts').appendChild(t);setTimeout(function(){if(t.parentNode)t.remove();},6500);}
+function snap(){UNDO=JSON.stringify(S.boxes);}
+function undo(){if(UNDO===null)return;S.boxes=JSON.parse(UNDO);UNDO=null;persist();render();toast('Действие отменено');}
+function persist(){write(K.boxes,S.boxes);write(K.cargo,S.companies);write(K.favorites,S.favorites);write(K.history,S.history);write(K.cart,S.cart);write(K.settings,S.settings);scheduleSync();}
+function scheduleSync(){if(!tok()||!access())return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){var data={};Object.keys(K).forEach(function(k){var r=localStorage.getItem(K[k]);if(r!==null){try{data[K[k]]=JSON.parse(r);}catch(e){}}});fetch(API+'/data',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok()},body:JSON.stringify({data:data})}).catch(function(){});},900);}
+function rates(b){var d=S.settings;return{cny:N(b&&b.rateCNY)||N(d.rateCNY)||12.5,usdt:N(b&&b.rateUSDT)||N(d.rateUSDT)||92,usd:N(b&&b.rateUSD)||N(d.rateUSD)||90};}
+function rub(a,c,r){a=N(a);if(c==='RUB')return a;if(c==='CNY')return a*r.cny;if(c==='USDT')return a*r.usdt;if(c==='USD')return a*r.usd;return 0;}
+function company(id){return S.companies.find(function(c){return c&&c.id===id;})||null;}
+function allocK(totalK,weights){
+  var sum=weights.reduce(function(a,b){return a+b;},0);
+  if(sum<=0||totalK<=0)return weights.map(function(){return 0;});
+  var raw=weights.map(function(w){return totalK*w/sum;});
+  var base=raw.map(Math.floor);
+  var rem=totalK-base.reduce(function(a,b){return a+b;},0);
+  var order=raw.map(function(v,i){return[i,v-base[i]];}).sort(function(a,b){return b[1]-a[1];});
+  for(var i=0;i<rem;i++)base[order[i%order.length][0]]++;
+  return base;
 }
-</style>
-
-<script>
-(function(){
-  function fix(){
-    var bar=document.getElementById('trialCounterBar');
-    if(bar)bar.innerHTML=bar.innerHTML.replace(/Trial:/g,'Пробный период:');
-    var pill=document.getElementById('trialPill');
-    if(pill)pill.textContent=pill.textContent.replace(/Trial/g,'Пробный период');
+function compute(b){
+  var r=rates(b),tracks=[],problems=[];
+  var totalW=0,totalQ=0,volSum=0;
+  (b.tracks||[]).forEach(function(t){
+    var tw=N(t.weight),china=rub(t.chinaDelivery,'CNY',r),vol=(N(t.length)*N(t.width)*N(t.height))/1e6;
+    var iw=0,iq=0,list=[];
+    (t.items||[]).forEach(function(it){
+      var q=Math.max(1,parseInt(it.qty)||1),w=N(it.weightTotal);
+      var g=N(it.priceRUB)||N(it.priceCNY)*(N(it.customRate)||r.cny);
+      iw+=w;iq+=q;list.push({it:it,t:t,q:q,w:w,g:g});
+    });
+    var eff=Math.max(tw,iw);
+    tracks.push({t:t,china:china,vol:vol,eff:eff,iw:iw,iq:iq,list:list});
+    totalW+=eff;totalQ+=iq;volSum+=vol;
+  });
+  var boxVol=(N(b.boxL)*N(b.boxW)*N(b.boxH))/1e6;
+  var volAll=volSum+boxVol;
+  var boxW=Math.max(N(b.totalWeight),totalW);
+  var line=rub(b.cargoTotal,b.cargoTotalCur||'CNY',r);
+  var sub=rub(b.cargoDel,b.cargoDelCur,r)+rub(b.cargoPack,b.cargoPackCur,r)+rub(b.cargoIns,b.cargoInsCur,r)+rub(b.cargoTrans,b.cargoTransCur,r)+rub(b.cargoOther,b.cargoOtherCur,r);
+  var cargo=Math.max(line,sub),prelim=false,mode='sborny';
+  var comp=company(b.cargoId);
+  if(!cargo&&b.tariff&&N(b.tariff.amount)>0){
+    prelim=true;mode=(comp&&comp.shipMode)||'sborny';
+    var norm=N(comp&&comp.volNorm)||200,thr=N(b.densityThreshold)||N(comp&&comp.densityThreshold)||100;
+    if(mode==='oversize'&&volAll>0&&(boxW/volAll)<thr&&N(b.tariffM3)>0)cargo=volAll*rub(b.tariffM3,b.tariffM3Cur||'USD',r);
+    else{var charge=mode==='oversize'?boxW:Math.max(boxW,volAll*norm);cargo=charge*rub(b.tariff.amount,b.tariff.currency||'CNY',r);}
+    if(comp&&N(comp.minCharge)>0)cargo=Math.max(cargo,N(comp.minCharge));
   }
-  fix();
-  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});
+  var extra=(b.extraCosts||[]).reduce(function(a,x){return a+rub(x.amount,x.cur,r);},0);
+  var pool=cargo+rub(b.deliveryTK,b.currencyTK,r)+rub(b.deliveryExtra,b.currencyExtra,r)+extra;
+  var pct=(N(b.commission)||N(S.settings.commission)||0)/100;
+  var commBase=b.commBase||'goods_delivery';
+  var noQ=0;tracks.forEach(function(tr){tr.list.forEach(function(x){if(x.w<=0)noQ+=x.q;});});
+  var avgW=totalQ-noQ>0?totalW/(totalQ-noQ):0;
+  var base=Math.max(boxW,totalW+noQ*avgW);
+  var poolK=Math.round(pool*100);
+  var weights=[];tracks.forEach(function(tr){tr.list.forEach(function(x){weights.push(x.w>0?x.w:(noQ>0?(x.q/noQ)*(base-totalW):0));});});
+  var poolShares=allocK(poolK,weights);
+  var out=[],tOut=[],idx=0;
+  var sumGoods=0,sumChina=0,sumCargo=0,sumComm=0,sumTotal=0,defectLoss=0,qty=0;
+  var defectMode=b.defectMode||'separate';
+  tracks.forEach(function(tr){
+    var chinaK=Math.round(tr.china*100);
+    var cw=tr.list.map(function(x){return tr.iw>0?x.w:(tr.iq>0?x.q:0);});
+    var chinaShares=allocK(chinaK,cw);
+    var tGoods=0,tChina=0,tCargo=0,tComm=0,tTotal=0;
+    tr.list.forEach(function(x,ii){
+      var dK=poolShares[idx++];
+      var cK=chinaShares[ii];
+      var baseK=commBase==='goods'?Math.round(x.g*100):Math.round(x.g*100)+cK+dK;
+      var cmK=Math.round(baseK*pct);
+      if(N(b.commFixed)>0)cmK+=Math.round(N(b.commFixed)*100);
+      if(N(b.commMin)>0)cmK=Math.max(cmK,Math.round(N(b.commMin)*100));
+      var gK=Math.round(x.g*100);
+      var totK=gK+cK+dK+cmK;
+      var rec={it:x.it,t:tr.t,q:x.q,w:x.w,goods:x.g,china:cK/100,cargo:dK/100,comm:cmK/100,total:totK/100,per:totK/100/x.q,margin:N(x.it.targetPrice)*x.q-totK/100,defect:!!x.it.defect};
+      out.push(rec);
+      if(rec.defect){defectLoss+=rec.total;}
+      else{sumGoods+=x.g;sumChina+=rec.china;sumCargo+=rec.cargo;sumComm+=rec.comm;sumTotal+=rec.total;qty+=x.q;tGoods+=x.g;tChina+=rec.china;tCargo+=rec.cargo;tComm+=rec.comm;tTotal+=rec.total;}
+      if(!rec.defect&&x.w<=0)problems.push({text:'Без веса: '+(x.it.name||'товар'),tid:tr.t.id,ii:ii,field:'weightTotal'});
+      if(!rec.defect&&x.g<=0)problems.push({text:'Без цены: '+(x.it.name||'товар'),tid:tr.t.id,ii:ii,field:'priceCNY'});
+    });
+    tOut.push({t:tr.t,goods:tGoods,china:tChina,cargo:tCargo,comm:tComm,total:tTotal,eff:tr.eff,vol:tr.vol});
+  });
+  if(defectMode==='spread'&&defectLoss>0&&sumTotal>0){
+    var addK=Math.round(defectLoss*100);
+    var live=out.filter(function(x){return !x.defect;});
+    var sh=allocK(addK,live.map(function(x){return x.total;}));
+    live.forEach(function(x,i){x.total+=sh[i]/100;x.per=x.total/x.q;x.margin=N(x.it.targetPrice)*x.q-x.total;sumTotal+=sh[i]/100;});
+  }
+  if(!r.cny)problems.push({text:'Не задан курс ¥',field:'rateCNY'});
+  if(N(b.tracksCount)>(b.tracks||[]).length)problems.push({text:'Не хватает треков: '+(N(b.tracksCount)-(b.tracks||[]).length)});
+  return{items:out,tracks:tOut,problems:problems,totals:{goods:sumGoods,china:sumChina,cargo:sumCargo,comm:sumComm,total:sumTotal,weight:boxW,qty:qty,vol:volAll,defectLoss:defectMode==='separate'?defectLoss:0},prelim:prelim,mode:mode,pool:pool,rates:r};
+}
+function boxById(id){return S.boxes.find(function(b){return b&&b.id===id;})||null;}
+function newBox(){
+  if(locked()&&S.boxes.length>=1){toast('На бесплатном тарифе доступна 1 коробка. Оформите подписку.');return;}
+  var d=S.settings;
+  var b={id:Date.now(),name:'Коробка '+new Date().toLocaleDateString('ru-RU'),status:'paid',date:new Date().toISOString().slice(0,10),arrival:'',cargoId:null,cellCode:'',tariff:null,rateCNY:d.rateCNY||'12.5',rateUSDT:d.rateUSDT||'92',rateUSD:d.rateUSD||'90',totalWeight:'',tracksCount:'',commission:'',densityThreshold:'',tariffM3:'',tariffM3Cur:'USD',cargoTotal:'',cargoTotalCur:'CNY',cargoDel:'',cargoDelCur:'CNY',cargoPack:'',cargoPackCur:'CNY',cargoIns:'',cargoInsCur:'CNY',cargoTrans:'',cargoTransCur:'CNY',cargoOther:'',cargoOtherCur:'CNY',deliveryTK:'',currencyTK:'CNY',deliveryExtra:'',currencyExtra:'CNY',boxL:'',boxW:'',boxH:'',commBase:'goods_delivery',commFixed:'',commMin:'',defectMode:'separate',extraCosts:[],tracks:[]};
+  S.boxes.push(b);persist();S.boxId=b.id;S.view='editor';render();
+}
+function newTrack(b){b.tracks.push({id:Date.now()+Math.random(),trackCode:'',weight:'',chinaDelivery:'',length:'',width:'',height:'',items:[]});persist();render();}
+function newItem(t){t.items.push({name:'',priceCNY:'',priceRUB:'',qty:1,weightTotal:'',customRate:'',targetPrice:'',note:'',marketplaceUrl:'',defect:false,photos:[]});persist();render();}
+/* ---------- views ---------- */
+function render(){
+  $('cntBoxes').textContent=S.boxes.length;$('cntCargo').textContent=S.companies.length;$('cntHist').textContent=S.history.length;$('cntFav').textContent=S.favorites.length;$('cntCart').textContent=S.cart.length;
+  document.querySelectorAll('.nav').forEach(function(n){n.classList.toggle('on',n.getAttribute('data-view')===S.view||(S.view==='editor'&&n.getAttribute('data-view')==='boxes'));});
+  var m=$('main');
+  if(S.view==='boxes')m.innerHTML=vBoxes();
+  else if(S.view==='editor')m.innerHTML=vEditor();
+  else if(S.view==='goods')m.innerHTML=vGoods();
+  else if(S.view==='cart')m.innerHTML=vCart();
+  else if(S.view==='cargo')m.innerHTML=vCargo();
+  else if(S.view==='analytics')m.innerHTML=vAnalytics();
+  else if(S.view==='history')m.innerHTML=vHistory();
+  else if(S.view==='fav')m.innerHTML=vFav();
+  else m.innerHTML=vSettings();
+  if(S.view==='editor')updateLive();
+  if(S.view==='analytics')drawChart();
+}
+function statusBadge(s){var map={paid:['info','Оплачен'],warehouse:['warn','Склад'],transit:['warn','В пути'],received:['ok','Получен'],problem:['bad','Проблема']};var x=map[s]||map.paid;return '<span class="badge '+x[0]+'">'+x[1]+'</span>';}
+function vBoxes(){
+  var list=S.boxes.filter(function(b){
+    if(S.status!=='all'&&(b.status||'paid')!==S.status)return false;
+    if(S.q){var hay=(b.name||'')+' '+(b.cellCode||'');(b.tracks||[]).forEach(function(t){hay+=' '+(t.trackCode||'');(t.items||[]).forEach(function(i){hay+=' '+(i.name||'');});});if(hay.toLowerCase().indexOf(S.q)<0)return false;}
+    return true;
+  });
+  list.sort(function(a,b){if(S.sort==='name')return String(a.name).localeCompare(String(b.name),'ru');if(S.sort==='sum')return compute(b).totals.total-compute(a).totals.total;return N(b.id)-N(a.id);});
+  var h='<div class="topline"><h1>Коробки</h1><div class="sp"><button class="btn" data-act="newbox">＋ Новая коробка</button><button class="btn sec" data-act="searchall">Поиск по товарам</button><button class="btn sec" data-act="export">Экспорт</button><button class="btn sec" data-act="import">Импорт</button></div></div>';
+  h+='<div class="toolbar"><input type="search" id="q" placeholder="Поиск по коробкам, трекам, товарам…" value="'+esc(S.q)+'"><select id="fStatus"><option value="all">Все статусы</option><option value="paid">Оплачен</option><option value="warehouse">Склад</option><option value="transit">В пути</option><option value="received">Получен</option><option value="problem">Проблема</option></select><select id="fSort"><option value="new">Сначала новые</option><option value="name">По названию</option><option value="sum">По сумме</option></select><button class="btn sec sm" data-act="saveview">Сохранить вид</button></div>';
+  if(S.views.length)h+='<div class="toolbar" style="position:static">'+S.views.map(function(v,i){return '<button class="btn sec sm" data-act="loadview" data-i="'+i+'">'+esc(v.name)+'</button><button class="btn dgr sm" data-act="delview" data-i="'+i+'">✕</button>';}).join('')+'</div>';
+  if(locked())h+='<div class="note warn">Бесплатный тариф: 1 коробка, без экспорта. <a href="index.html#price" style="color:inherit">Подписка →</a></div>';
+  else if(!access())h+='<div class="note ok">Trial: осталось '+trial().left+' дн. полного доступа. <a href="index.html#price" style="color:inherit">Оформить подписку →</a></div>';
+  h+='<div class="grid">'+(list.map(function(b){var c=compute(b);var comp=company(b.cargoId);return '<div class="card boxcard" data-act="open" data-id="'+b.id+'"><h3><span class="dot" style="background:'+({paid:'var(--steel)',warehouse:'var(--amber)',transit:'var(--moss)',received:'var(--green)',problem:'var(--clay)'}[b.status||'paid'])+'"></span>'+esc(b.name)+'</h3><div class="meta">'+esc(comp?comp.name:'Карго не выбрано')+(b.cellCode?' · '+esc(b.cellCode):'')+' · '+(b.tracks||[]).length+' трек(ов)</div><div class="sum">'+fmt(c.totals.total)+' ₽</div><div class="meta">'+statusBadge(b.status)+' '+c.totals.qty+' шт · '+fmt(c.totals.weight)+' кг</div></div>';}).join('')||'<div class="empty">Коробок нет — создайте первую.</div>')+'</div>';
+  return h;
+}
+function f(l,inner){return '<div><label>'+l+'</label>'+inner+'</div>';}
+function cur(b,field,curField,label){return '<div><label>'+label+'</label><div class="irow"><input type="number" step="0.01" data-b="'+field+'" value="'+esc(b[field])+'"><select data-b="'+curField+'" style="flex:0 0 62px">'+['CNY','RUB','USD','USDT'].map(function(c){return '<option'+(c===(b[curField]||'CNY')?' selected':'')+'>'+c+'</option>';}).join('')+'</select></div></div>';}
+function tariffOpts(b){var comp=company(b.cargoId);if(!comp||!comp.tariffs)return '';return comp.tariffs.map(function(t,i){return '<option value="'+i+'"'+(b.tariff&&b.tariff.name===t.name?' selected':'')+'>'+esc(t.name)+' — '+fmt(t.amount)+' '+({CNY:'¥',RUB:'₽',USD:'$',USDT:'₮'}[t.currency]||'')+'/кг</option>';}).join('');}
+function srow(l,id,v){return '<div class="srow"><span>'+l+'</span><b id="'+id+'">'+fmt(v)+' ₽</b></div>';}
+function vEditor(){
+  var b=boxById(S.boxId);if(!b){S.view='boxes';return vBoxes();}
+  var c=compute(b);
+  var h='<div class="topline"><button class="btn sec sm" data-act="back">← Коробки</button><h1 style="flex:1;min-width:160px"><input id="boxName" value="'+esc(b.name)+'" style="font-size:18px;font-weight:800;border:none;background:transparent;padding:2px 4px"></h1><div class="sp">'+statusBadge(b.status)+'<button class="btn sec sm" data-act="massrate">Курсы</button><button class="btn sec sm" data-act="copybox">Копия</button><button class="btn dgr sm" data-act="delbox">Удалить</button></div></div>';
+  h+='<div class="editor"><div>';
+  h+='<div class="card" style="margin-bottom:12px"><div class="tfields">'
+   +f('Карго-компания','<select data-b="cargoId"><option value="">— не выбрано —</option>'+S.companies.map(function(x){return '<option value="'+x.id+'"'+(x.id===b.cargoId?' selected':'')+'>'+esc(x.name)+'</option>';}).join('')+'</select>')
+   +f('Ячейка','<input data-b="cellCode" value="'+esc(b.cellCode)+'" placeholder="A-123">')
+   +f('Тариф карго','<select data-b="tariffIdx"><option value="">— не выбран —</option>'+tariffOpts(b)+'</select>')
+   +f('Статус','<select data-b="status">'+['paid','warehouse','transit','received','problem'].map(function(s){return '<option value="'+s+'"'+(s===(b.status||'paid')?' selected':'')+'>'+({paid:'Оплачен',warehouse:'Склад',transit:'В пути',received:'Получен',problem:'Проблема'})[s]+'</option>';}).join('')+'</select>')
+   +f('Дата заказа','<input type="date" data-b="date" value="'+esc(b.date)+'">')
+   +f('Прибытие','<input type="date" data-b="arrival" value="'+esc(b.arrival)+'">')
+   +f('Курс ¥','<input type="number" step="0.01" data-b="rateCNY" value="'+esc(b.rateCNY)+'">')
+   +f('Курс ₮','<input type="number" step="0.01" data-b="rateUSDT" value="'+esc(b.rateUSDT)+'">')
+   +f('Курс $','<input type="number" step="0.01" data-b="rateUSD" value="'+esc(b.rateUSD)+'">')
+   +f('Вес коробки, кг','<input type="number" step="0.01" data-b="totalWeight" value="'+esc(b.totalWeight)+'">')
+   +f('Треков ожидаем','<input type="number" data-b="tracksCount" value="'+esc(b.tracksCount)+'">')
+   +f('Комиссия, %','<input type="number" step="0.1" data-b="commission" value="'+esc(b.commission)+'" placeholder="из настроек">')
+   +f('База комиссии','<select data-b="commBase"><option value="goods_delivery"'+((b.commBase||'goods_delivery')==='goods_delivery'?' selected':'')+'>Товары + доставка</option><option value="goods"'+(b.commBase==='goods'?' selected':'')+'>Только товары</option></select>')
+   +f('Комиссия фикс, ₽','<input type="number" step="0.01" data-b="commFixed" value="'+esc(b.commFixed)+'">')
+   +f('Комиссия мин, ₽','<input type="number" step="0.01" data-b="commMin" value="'+esc(b.commMin)+'">')
+   +f('Брак','<select data-b="defectMode"><option value="separate"'+((b.defectMode||'separate')==='separate'?' selected':'')+'>Отдельно (убыток)</option><option value="spread"'+(b.defectMode==='spread'?' selected':'')+'>Распределить</option></select>')
+   +f('Длина коробки, см','<input type="number" data-b="boxL" value="'+esc(b.boxL)+'">')
+   +f('Ширина коробки, см','<input type="number" data-b="boxW" value="'+esc(b.boxW)+'">')
+   +f('Высота коробки, см','<input type="number" data-b="boxH" value="'+esc(b.boxH)+'">')
+   +f('Порог плотности','<input type="number" data-b="densityThreshold" value="'+esc(b.densityThreshold)+'">')
+   +f('Тариф за м³','<input type="number" step="0.01" data-b="tariffM3" value="'+esc(b.tariffM3)+'">')
+   +f('Валюта м³','<select data-b="tariffM3Cur">'+['USD','CNY','RUB','USDT'].map(function(c){return '<option'+(c===(b.tariffM3Cur||'USD')?' selected':'')+'>'+c+'</option>';}).join('')+'</select>')
+   +'</div><div class="hint">Объём коробки: '+fmt((N(b.boxL)*N(b.boxW)*N(b.boxH))/1e6)+' м³ · плотность '+fmt(volDensity(b))+' кг/м³</div></div>';
+  h+='<div class="card" style="margin-bottom:12px"><label>Расходы на перевозку</label><div class="tfields">'
+   +cur(b,'cargoTotal','cargoTotalCur','Карго, всего')+cur(b,'cargoDel','cargoDelCur','Доставка')+cur(b,'cargoPack','cargoPackCur','Упаковка')+cur(b,'cargoIns','cargoInsCur','Страховка')+cur(b,'cargoTrans','cargoTransCur','Перевалка')+cur(b,'cargoOther','cargoOtherCur','Другое')+cur(b,'deliveryTK','currencyTK','ТК')+cur(b,'deliveryExtra','currencyExtra','Прочее')
+   +'</div><div class="hint">В расчёт берётся большее: строка «Карго» или сумма подпунктов. ТК и прочее учитываются всегда.</div>'
+   +'<label style="margin-top:10px">Свои строки расходов</label>'
+   +(b.extraCosts||[]).map(function(x,i){return '<div class="exrow"><input data-ex="name" data-i="'+i+'" value="'+esc(x.name)+'" placeholder="Название"><input type="number" step="0.01" data-ex="amount" data-i="'+i+'" value="'+esc(x.amount)+'"><select data-ex="cur" data-i="'+i+'">'+['CNY','RUB','USD','USDT'].map(function(c){return '<option'+(c===(x.cur||'CNY')?' selected':'')+'>'+c+'</option>';}).join('')+'</select><select data-ex="alloc" data-i="'+i+'">'+[['weight','по весу'],['qty','по кол-ву'],['value','по стоимости'],['equal','поровну']].map(function(o){return '<option value="'+o[0]+'"'+((x.alloc||'weight')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select><button class="btn dgr sm" data-act="exdel" data-i="'+i+'">✕</button></div>';}).join('')
+   +'<button class="btn sec sm" data-act="exadd">＋ Строка расхода</button></div>';
+  var selN=Object.keys(S.sel).length;
+  h+='<div class="bulkbar'+(selN?' on':'')+'"><b>Выбрано: '+selN+'</b><button class="btn dgr sm" data-act="bulkgdel">Удалить</button><button class="btn sec sm" data-act="bulkdefect">Брак / не пришло</button><button class="btn sec sm" data-act="bulkcart">В корзину</button><button class="btn sec sm" data-act="bulkclear">Снять</button></div>';
+  (b.tracks||[]).forEach(function(t,ti){
+    var tr=c.tracks[ti]||{total:0,eff:0};
+    var open=S.open[t.id]!==false;
+    h+='<div class="track" draggable="true" data-track="'+t.id+'"><div class="thead" data-act="toggle" data-id="'+t.id+'"><span style="cursor:grab;color:var(--ink3)">⠿</span><span class="code">'+esc(t.trackCode||'Трек '+(ti+1))+'</span><span class="meta" style="font-size:11px;color:var(--ink2)">'+(t.items||[]).length+' поз · '+fmt(tr.eff)+' кг</span><span class="sub">'+fmt(tr.total)+' ₽</span><button class="btn sec sm" data-act="trackup" data-id="'+t.id+'">↑</button><button class="btn sec sm" data-act="trackdn" data-id="'+t.id+'">↓</button><button class="btn sec sm" data-act="trackmenu" data-id="'+t.id+'">⋮</button></div>';
+    if(open){
+      h+='<div class="tbody"><div class="tfields">'+f('Номер трека','<input data-t="'+t.id+'" data-tf="trackCode" value="'+esc(t.trackCode)+'">')+f('Вес упаковки, кг','<input type="number" step="0.01" data-t="'+t.id+'" data-tf="weight" value="'+esc(t.weight)+'">')+f('Доставка по Китаю, ¥','<input type="number" step="0.01" data-t="'+t.id+'" data-tf="chinaDelivery" value="'+esc(t.chinaDelivery)+'">')+f('Длина, см','<input type="number" data-t="'+t.id+'" data-tf="length" value="'+esc(t.length)+'">')+f('Ширина, см','<input type="number" data-t="'+t.id+'" data-tf="width" value="'+esc(t.width)+'">')+f('Высота, см','<input type="number" data-t="'+t.id+'" data-tf="height" value="'+esc(t.height)+'">')+'</div>';
+      h+='<div class="items">'+(t.items||[]).map(function(it,ii){return itemCard(t,it,ii,c);}).join('')+'</div>';
+      h+='<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sec sm" data-act="additem" data-id="'+t.id+'">＋ Товар</button><button class="btn sec sm" data-act="favpick" data-id="'+t.id+'">Из избранного</button><button class="btn dgr sm" data-act="deltrack" data-id="'+t.id+'">Удалить трек</button></div></div>';
+    }
+    h+='</div>';
+  });
+  h+='<button class="btn" data-act="addtrack">＋ Добавить трек</button>';
+  h+='</div><aside class="summary"><div class="card"><label>Итог по коробке</label><div class="tot" id="sumTotal">'+fmt(c.totals.total)+' ₽</div>'
+   +srow('Товары','sumGoods',c.totals.goods)+srow('Доставка по Китаю','sumChina',c.totals.china)+srow('Карго + ТК + прочее','sumCargo',c.totals.cargo)+srow('Комиссия','sumComm',c.totals.comm)
+   +'<div class="srow"><span>Вес / штук / объём</span><b id="sumWQ">'+fmt(c.totals.weight)+' кг · '+c.totals.qty+' · '+fmt(c.totals.vol)+' м³</b></div>'
+   +(c.totals.defectLoss>0?'<div class="srow"><span style="color:var(--clay)">Потери по браку</span><b style="color:var(--clay)">'+fmt(c.totals.defectLoss)+' ₽</b></div>':'')
+   +(c.prelim?'<div class="note warn" style="margin:8px 0 0">Предварительно по тарифу</div>':'')
+   +(c.problems.length?'<button class="btn dgr sm" style="width:100%;margin-top:8px" data-act="problems">Проблемы: '+c.problems.length+'</button>':'')
+   +'<div style="display:grid;gap:6px;margin-top:12px"><button class="btn" data-act="savehist">В историю</button><button class="btn sec" data-act="csv">CSV</button><button class="btn sec" data-act="labels">Этикетки</button><button class="btn sec" data-act="print">Печать</button></div>'
+   +'</div></aside></div>';
+  return h;
+}
+function volDensity(b){var v=(N(b.boxL)*N(b.boxW)*N(b.boxH))/1e6;var w=Math.max(N(b.totalWeight),(b.tracks||[]).reduce(function(a,t){return a+Math.max(N(t.weight),(t.items||[]).reduce(function(x,i){return x+N(i.weightTotal);},0));},0));return v>0?w/v:0;}
+function itemCard(t,it,ii,c){
+  var rec=c.items.find(function(x){return x.it===it;})||{total:0,per:0,margin:0};
+  var key=t.id+':'+ii;
+  return '<div class="item'+(it.defect?' defect':'')+'"><input type="checkbox" class="check" data-sel="'+key+'"'+(S.sel[key]?' checked':'')+'>'
+   +(it.photos&&it.photos.length?'<div class="thumbs">'+it.photos.map(function(p,pi){return '<img src="'+p+'" data-act="photo" data-t="'+t.id+'" data-i="'+ii+'" data-pi="'+pi+'">';}).join('')+'</div>':'')
+   +'<input class="nm" data-i="'+ii+'" data-t="'+t.id+'" data-if="name" value="'+esc(it.name)+'" placeholder="Название товара">'
+   +'<div class="irow"><input type="number" step="0.01" data-t="'+t.id+'" data-i="'+ii+'" data-if="priceCNY" value="'+esc(it.priceCNY)+'" placeholder="0"><span class="cur">¥</span><input type="number" step="0.01" data-t="'+t.id+'" data-i="'+ii+'" data-if="priceRUB" value="'+esc(it.priceRUB)+'" placeholder="0"><span class="cur">₽</span></div>'
+   +'<div class="irow"><input type="number" data-t="'+t.id+'" data-i="'+ii+'" data-if="qty" value="'+esc(it.qty||1)+'" placeholder="шт"><span class="cur">шт</span><input type="number" step="0.001" data-t="'+t.id+'" data-i="'+ii+'" data-if="weightTotal" value="'+esc(it.weightTotal)+'" placeholder="вес"><span class="cur">кг</span></div>'
+   +'<div class="irow"><input type="number" step="0.01" data-t="'+t.id+'" data-i="'+ii+'" data-if="targetPrice" value="'+esc(it.targetPrice)+'" placeholder="продажа/шт"><span class="cur">₽</span><button class="btn sec sm" data-act="itemmenu" data-t="'+t.id+'" data-i="'+ii+'">⋮</button></div>'
+   +'<div class="live"><b data-live="total">'+fmt(rec.total)+' ₽</b><span data-live="per">'+fmt(rec.per)+' ₽/шт</span><span class="marg" data-live="margin" style="color:'+(rec.margin>=0?'var(--green-d)':'var(--clay)')+'">'+(N(it.targetPrice)?fmt(rec.margin)+' ₽ маржа':'')+'</span></div>'
+   +'</div>';
+}
+function vGoods(){
+  return '<div class="topline"><h1>Быстрый расчёт товара</h1></div><div class="card" style="max-width:520px"><div class="tfields">'
+   +f('Цена товара, ¥','<input type="number" step="0.01" id="gPrice">')+f('Вес, кг','<input type="number" step="0.01" id="gWeight">')+f('Тариф доставки, ¥/кг','<input type="number" step="0.01" id="gTariff">')+f('Курс ¥','<input type="number" step="0.01" id="gRate" value="'+esc(S.settings.rateCNY||'12.5')+'">')
+   +'</div><button class="btn" data-act="gcalc">Рассчитать</button><div id="gResult" style="margin-top:12px"></div></div>';
+}
+function vCart(){
+  var tot=S.cart.reduce(function(a,x){return a+(N(x.priceRUB)||N(x.priceCNY)*(S.settings.rateCNY||12.5))*Math.max(1,parseInt(x.qty)||1);},0);
+  var h='<div class="topline"><h1>Корзина</h1><div class="sp"><button class="btn" data-act="cart2box">Перенести в коробку</button><button class="btn dgr" data-act="cartclear">Очистить</button></div></div>';
+  h+='<div class="note ok">Позиций: '+S.cart.length+' · ориентировочно '+fmt(tot)+' ₽. При переносе корзина очищается перед загрузкой.</div>';
+  h+=S.cart.map(function(x,i){return '<div class="cartrow"><input data-cart="name" data-i="'+i+'" value="'+esc(x.name)+'"><input type="number" data-cart="qty" data-i="'+i+'" value="'+esc(x.qty||1)+'"><input type="number" step="0.01" data-cart="priceCNY" data-i="'+i+'" value="'+esc(x.priceCNY)+'" placeholder="¥"><input type="number" step="0.01" data-cart="weightTotal" data-i="'+i+'" value="'+esc(x.weightTotal)+'" placeholder="кг"><button class="btn dgr sm" data-act="cartdel" data-i="'+i+'">✕</button></div>';}).join('')||'<div class="empty">Корзина пуста — добавляйте товары через меню позиции.</div>';
+  return h;
+}
+function vCargo(){
+  var h='<div class="topline"><h1>Карго-компании</h1><div class="sp"><button class="btn" data-act="newcargo">＋ Компания</button></div></div><div class="grid">';
+  h+=S.companies.map(function(c){return '<div class="card"><h3 style="margin:0 0 6px;color:var(--green-d)">'+esc(c.name)+'</h3><div class="meta" style="font-size:12px;color:var(--ink2)">'+esc(c.contacts||'')+' · режим '+esc(c.shipMode||'sborny')+'</div>'+(c.tariffs||[]).map(function(t){return '<div class="srow"><span>'+esc(t.name)+'</span><b>'+fmt(t.amount)+' '+({CNY:'¥',RUB:'₽',USD:'$',USDT:'₮'}[t.currency]||'')+'/кг</b></div>';}).join('')+'<div style="display:flex;gap:6px;margin-top:10px"><button class="btn sec sm" data-act="editcargo" data-id="'+c.id+'">Править</button><button class="btn dgr sm" data-act="delcargo" data-id="'+c.id+'">Удалить</button></div></div>';}).join('')||'<div class="empty">Компаний нет.</div>';
+  return h+'</div>';
+}
+function vAnalytics(){
+  var rows=[];S.boxes.forEach(function(b){var c=compute(b);c.items.forEach(function(x){if(!x.defect)rows.push({box:b.name,name:x.it.name||'Товар',total:x.total,q:x.q,w:x.w,margin:x.margin});});});
+  var tot=rows.reduce(function(a,x){return a+x.total;},0),w=rows.reduce(function(a,x){return a+x.w;},0),q=rows.reduce(function(a,x){return a+x.q;},0),m=rows.reduce(function(a,x){return a+x.margin;},0);
+  var h='<div class="topline"><h1>Аналитика</h1></div><div class="kpis"><div class="kpi"><b>'+fmt(tot)+' ₽</b><span>Себестоимость</span></div><div class="kpi"><b>'+fmt(w)+' кг</b><span>Вес</span></div><div class="kpi"><b>'+q+'</b><span>Штук</span></div><div class="kpi"><b>'+S.boxes.length+'</b><span>Коробок</span></div><div class="kpi"><b>'+fmt(q?tot/q:0)+' ₽</b><span>Средняя / шт</span></div><div class="kpi"><b>'+fmt(m)+' ₽</b><span>Маржа</span></div></div>';
+  h+='<div class="card" style="margin-bottom:12px"><label>Расходы по коробкам</label><canvas class="chart" id="chart"></canvas></div>';
+  var top=rows.slice().sort(function(a,b){return b.total-a.total;}).slice(0,12);
+  h+='<div class="card"><label>Топ товаров</label><div class="tblwrap"><table><tr><th>Товар</th><th>Коробка</th><th class="num">Кол-во</th><th class="num">Себестоимость</th><th class="num">Маржа</th></tr>'+top.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.box)+'</td><td class="num">'+x.q+'</td><td class="num">'+fmt(x.total)+'</td><td class="num">'+fmt(x.margin)+'</td></tr>';}).join('')+'</table></div></div>';
+  return h;
+}
+function drawChart(){
+  var c=$('chart');if(!c)return;var dpr=Math.min(2,window.devicePixelRatio||1);var w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  c.width=w*dpr;c.height=h*dpr;var g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  var data=S.boxes.map(function(b){return{name:b.name,v:compute(b).totals.total};}).filter(function(x){return x.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,10);
+  var pal=['#3F6B4C','#C08A2E','#3E6B8A','#2E7C6F','#7A4A6B','#B4503C','#6B8F3E','#A6467A'];
+  if(!data.length){g.fillStyle=getComputedStyle(document.body).getPropertyValue('--ink3');g.font='13px sans-serif';g.textAlign='center';g.fillText('Нет данных',w/2,h/2);return;}
+  var max=Math.max.apply(null,data.map(function(x){return x.v;}))||1,pad=26,bw=(w-pad*2)/data.length;
+  data.forEach(function(x,i){var bh=(x.v/max)*(h-46),bx=pad+i*bw+bw*.14,by=h-26-bh;g.fillStyle=pal[i%pal.length];g.fillRect(bx,by,bw*.72,bh);g.fillStyle=getComputedStyle(document.body).getPropertyValue('--ink2');g.font='10px sans-serif';g.textAlign='center';g.fillText(x.name.length>10?x.name.slice(0,9)+'…':x.name,bx+bw*.36,h-12);g.fillText(Math.round(x.v).toLocaleString('ru-RU'),bx+bw*.36,by-4);});
+}
+function vHistory(){
+  var h='<div class="topline"><h1>История расчётов</h1></div><div class="grid">';
+  h+=S.history.map(function(x){return '<div class="card"><h3 style="margin:0 0 4px;color:var(--green-d)">'+esc(x.name)+'</h3><div class="meta" style="font-size:11px;color:var(--ink2)">'+new Date(x.date).toLocaleString('ru-RU')+'</div><div class="sum" style="font-size:16px;font-weight:800;color:var(--green-d);margin-top:6px">'+fmt(x.total)+' ₽</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn sec sm" data-act="histview" data-id="'+x.id+'">Сводка</button><button class="btn sec sm" data-act="histopen" data-id="'+x.id+'">Открыть копию</button><button class="btn dgr sm" data-act="histdel" data-id="'+x.id+'">Удалить</button></div></div>';}).join('')||'<div class="empty">История пуста.</div>';
+  return h+'</div>';
+}
+function vFav(){
+  var h='<div class="topline"><h1>Избранное</h1></div><div class="grid">';
+  h+=S.favorites.map(function(x){return '<div class="card"><h3 style="margin:0 0 4px;color:var(--green-d)">'+esc(x.name)+'</h3><div class="meta" style="font-size:12px;color:var(--ink2)">'+(x.priceCNY?x.priceCNY+' ¥ · ':'')+(x.qty||1)+' шт · '+(x.weightTotal||0)+' кг</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn sec sm" data-act="favadd" data-id="'+x.id+'">В открытый трек</button><button class="btn dgr sm" data-act="favdel" data-id="'+x.id+'">Удалить</button></div></div>';}).join('')||'<div class="empty">Избранное пусто — добавляйте через меню товара.</div>';
+  return h+'</div>';
+}
+function vSettings(){
+  var d=S.settings;
+  return '<div class="topline"><h1>Настройки</h1></div><div class="card" style="max-width:560px"><div class="tfields">'
+   +f('Курс ¥ по умолчанию','<input type="number" step="0.01" data-s="rateCNY" value="'+esc(d.rateCNY||'12.5')+'">')
+   +f('Курс ₮ по умолчанию','<input type="number" step="0.01" data-s="rateUSDT" value="'+esc(d.rateUSDT||'92')+'">')
+   +f('Курс $ по умолчанию','<input type="number" step="0.01" data-s="rateUSD" value="'+esc(d.rateUSD||'90')+'">')
+   +f('Комиссия по умолчанию, %','<input type="number" step="0.1" data-s="commission" value="'+esc(d.commission||'')+'">')
+   +'</div><div class="irow" style="margin-top:10px"><label style="margin:0;display:flex;align-items:center;gap:8px"><input type="checkbox" id="compactTgl" style="width:auto"'+(d.compact?' checked':'')+'> Компактный режим</label></div>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="export">Экспорт данных</button><button class="btn sec" data-act="import">Импорт данных</button><button class="btn dgr" data-act="clear">Удалить всё</button></div><div class="hint">Данные хранятся в браузере и синхронизируются с сервером при активной подписке.</div></div>';
+}
+function updateLive(){
+  var b=boxById(S.boxId);if(!b)return;var c=compute(b);
+  var set=function(id,v){var e=$(id);if(e)e.textContent=v;};
+  set('sumTotal',fmt(c.totals.total)+' ₽');set('sumGoods',fmt(c.totals.goods)+' ₽');set('sumChina',fmt(c.totals.china)+' ₽');set('sumCargo',fmt(c.totals.cargo)+' ₽');set('sumComm',fmt(c.totals.comm)+' ₽');set('sumWQ',fmt(c.totals.weight)+' кг · '+c.totals.qty+' · '+fmt(c.totals.vol)+' м³');
+  document.querySelectorAll('.item').forEach(function(card){
+    var t=card.querySelector('[data-t]');if(!t)return;
+    var tid=t.getAttribute('data-t'),ii=+t.getAttribute('data-i');
+    var tr=(b.tracks||[]).find(function(x){return String(x.id)===String(tid);});if(!tr)return;
+    var it=tr.items[ii];if(!it)return;
+    var rec=c.items.find(function(x){return x.it===it;});if(!rec)return;
+    var lt=card.querySelector('[data-live="total"]'),lp=card.querySelector('[data-live="per"]'),lm=card.querySelector('[data-live="margin"]');
+    if(lt)lt.textContent=fmt(rec.total)+' ₽';
+    if(lp)lp.textContent=fmt(rec.per)+' ₽/шт';
+    if(lm){lm.textContent=N(it.targetPrice)?fmt(rec.margin)+' ₽ маржа':'';lm.style.color=rec.margin>=0?'var(--green-d)':'var(--clay)';}
+  });
+  document.querySelectorAll('.track').forEach(function(el){
+    var tid=el.getAttribute('data-track');var tr=c.tracks.find(function(x){return String(x.t.id)===String(tid);});
+    var sub=el.querySelector('.sub');if(sub&&tr)sub.textContent=fmt(tr.total)+' ₽';
+  });
+}
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var nav=e.target.closest('.nav');if(nav){S.view=nav.getAttribute('data-view');S.sel={};render();return;}
+  var a=e.target.closest('[data-act]');if(!a)return;
+  var act=a.getAttribute('data-act'),id=a.getAttribute('data-id'),tid=a.getAttribute('data-t'),ii=+a.getAttribute('data-i');
+  var b=boxById(S.boxId);
+  if(act==='newbox')newBox();
+  else if(act==='open'){S.boxId=+id;S.view='editor';S.sel={};render();}
+  else if(act==='back'){S.view='boxes';S.sel={};render();}
+  else if(act==='addtrack')newTrack(b);
+  else if(act==='additem'){var t=b.tracks.find(function(x){return String(x.id)===String(id);});newItem(t);}
+  else if(act==='toggle'){S.open[id]=S.open[id]===false?true:false;render();}
+  else if(act==='trackup'||act==='trackdn'){var i=b.tracks.findIndex(function(x){return String(x.id)===String(id);});var j=act==='trackup'?i-1:i+1;if(j>=0&&j<b.tracks.length){var tmp=b.tracks[i];b.tracks[i]=b.tracks[j];b.tracks[j]=tmp;persist();render();}}
+  else if(act==='trackmenu')openTrackMenu(id);
+  else if(act==='deltrack'){snap();b.tracks=b.tracks.filter(function(x){return String(x.id)!==String(id);});persist();render();toast('Трек удалён',undo);}
+  else if(act==='delbox'){snap();S.boxes=S.boxes.filter(function(x){return x.id!==S.boxId;});persist();S.view='boxes';render();toast('Коробка удалена',undo);}
+  else if(act==='copybox'){if(locked()){toast('Копирование доступно в подписке.');return;}var cp=JSON.parse(JSON.stringify(b));cp.id=Date.now();cp.name=b.name+' (копия)';cp.tracks.forEach(function(t){t.id=Date.now()+Math.random();});S.boxes.push(cp);persist();S.boxId=cp.id;render();toast('Копия создана');}
+  else if(act==='bulkgdel'){snap();var keys=Object.keys(S.sel);b.tracks.forEach(function(t){t.items=t.items.filter(function(it,ix){return !S.sel[t.id+':'+ix];});});S.sel={};persist();render();toast('Удалено позиций: '+keys.length,undo);}
+  else if(act==='bulkdefect'){Object.keys(S.sel).forEach(function(k){var p=k.split(':');var t=b.tracks.find(function(x){return String(x.id)===p[0];});if(t&&t.items[+p[1]])t.items[+p[1]].defect=!t.items[+p[1]].defect;});S.sel={};persist();render();}
+  else if(act==='bulkcart'){Object.keys(S.sel).forEach(function(k){var p=k.split(':');var t=b.tracks.find(function(x){return String(x.id)===p[0];});if(t&&t.items[+p[1]])S.cart.push(Object.assign({id:Date.now()+Math.random()},JSON.parse(JSON.stringify(t.items[+p[1]]))));});S.sel={};persist();render();toast('Добавлено в корзину');}
+  else if(act==='bulkclear'){S.sel={};render();}
+  else if(act==='itemmenu')openItemMenu(tid,ii);
+  else if(act==='favpick')openFavPicker(id);
+  else if(act==='favadd'){var f0=S.favorites.find(function(x){return x.id===+id;});var tb=b&&(b.tracks||[])[0];if(!tb){toast('Откройте коробку с треком');return;}tb.items.push(JSON.parse(JSON.stringify(f0)));persist();render();toast('Добавлено в трек');}
+  else if(act==='savehist'){var c=compute(b);S.history.unshift({id:Date.now(),name:b.name,date:new Date().toISOString(),total:c.totals.total,data:JSON.parse(JSON.stringify(b))});persist();render();toast('Сохранено в историю');}
+  else if(act==='histview')openHistView(+id);
+  else if(act==='histopen'){var x=S.history.find(function(y){return y.id===+id;});if(x){var cp=JSON.parse(JSON.stringify(x.data));cp.id=Date.now();cp.name=x.name+' (копия)';cp.tracks.forEach(function(t){t.id=Date.now()+Math.random();});S.boxes.push(cp);persist();S.boxId=cp.id;S.view='editor';render();toast('Открыта копия');}}
+  else if(act==='histdel'){snap();S.history=S.history.filter(function(y){return y.id!==+id;});persist();render();toast('Запись удалена',undo);}
+  else if(act==='favdel'){S.favorites=S.favorites.filter(function(y){return y.id!==+id;});persist();render();}
+  else if(act==='newcargo'||act==='editcargo')openCargoForm(act==='editcargo'?+id:null);
+  else if(act==='delcargo'){snap();S.companies=S.companies.filter(function(y){return y.id!==+id;});persist();render();toast('Компания удалена',undo);}
+  else if(act==='export'){if(locked()){toast('Экспорт доступен в подписке.');return;}var data={};Object.keys(K).forEach(function(k){var r=localStorage.getItem(K[k]);if(r!==null){try{data[K[k]]=JSON.parse(r);}catch(e){}}});download('cargo-backup.json',JSON.stringify(data,null,2),'application/json');toast('Бэкап скачан');}
+  else if(act==='import')$('importFile').click();
+  else if(act==='csv'){if(locked()){toast('CSV доступен в подписке.');return;}exportCSV();}
+  else if(act==='labels')openLabels();
+  else if(act==='print')window.print();
+  else if(act==='problems')openProblems();
+  else if(act==='massrate')openMassRate();
+  else if(act==='searchall')openSearch();
+  else if(act==='gcalc'){var p=N($('gPrice').value),w=N($('gWeight').value),t=N($('gTariff').value),r=N($('gRate').value);$('gResult').innerHTML='<div class="note ok">Себестоимость: '+fmt((p+w*t)*r)+' ₽ · доставка '+fmt(w*t*r)+' ₽</div>';}
+  else if(act==='cartdel'){S.cart.splice(+a.getAttribute('data-i'),1);persist();render();}
+  else if(act==='cartclear'){snap();S.cart=[];persist();render();toast('Корзина очищена',undo);}
+  else if(act==='cart2box')openCartTransfer();
+  else if(act==='exadd'){b.extraCosts=b.extraCosts||[];b.extraCosts.push({name:'',amount:'',cur:'CNY',alloc:'weight'});persist();render();}
+  else if(act==='exdel'){b.extraCosts.splice(+a.getAttribute('data-i'),1);persist();render();}
+  else if(act==='saveview'){var name=prompt('Название вида','Мой вид');if(name){S.views.push({name:name,q:S.q,status:S.status,sort:S.sort});write('cargo_views',S.views);render();}}
+  else if(act==='loadview'){var v=S.views[+a.getAttribute('data-i')];S.q=v.q;S.status=v.status;S.sort=v.sort;render();}
+  else if(act==='delview'){S.views.splice(+a.getAttribute('data-i'),1);write('cargo_views',S.views);render();}
+  else if(act==='clear'){if(confirm('Удалить все данные?')){Object.keys(K).forEach(function(k){localStorage.removeItem(K[k]);});location.reload();}}
+  else if(act==='photo')openPhoto(+tid,ii,+a.getAttribute('data-pi'));
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='q'){S.q=t.value.toLowerCase();render();var q=$('q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}return;}
+  if(t.id==='boxName'){var b0=boxById(S.boxId);if(b0){b0.name=t.value;persist();}return;}
+  var bf=t.getAttribute('data-b');
+  if(bf){var b=boxById(S.boxId);if(!b)return;
+    if(bf==='cargoId'){b.cargoId=+t.value||null;b.tariff=null;persist();render();return;}
+    if(bf==='tariffIdx'){var comp=company(b.cargoId);b.tariff=comp&&comp.tariffs&&t.value!==''?JSON.parse(JSON.stringify(comp.tariffs[+t.value])):null;persist();updateLive();return;}
+    b[bf]=t.value;persist();updateLive();return;}
+  var tf=t.getAttribute('data-tf');
+  if(tf){var b2=boxById(S.boxId);var tr=b2.tracks.find(function(x){return String(x.id)===String(t.getAttribute('data-t'));});if(tr){tr[tf]=t.value;persist();updateLive();}return;}
+  var iff=t.getAttribute('data-if');
+  if(iff){var b3=boxById(S.boxId);var tr3=b3.tracks.find(function(x){return String(x.id)===String(t.getAttribute('data-t'));});var it=tr3.items[+t.getAttribute('data-i')];if(!it)return;
+    it[iff]=t.value;
+    if(iff==='priceCNY'){var r=rates(b3);it.priceRUB=N(it.priceCNY)?String(Math.round(N(it.priceCNY)*(N(it.customRate)||r.cny)*100)/100):'';var rubEl=document.querySelector('[data-t="'+tr3.id+'"][data-i="'+t.getAttribute('data-i')+'"][data-if="priceRUB"]');if(rubEl)rubEl.value=it.priceRUB;}
+    if(iff==='priceRUB'){var r2=rates(b3);it.priceCNY=N(it.priceRUB)?String(Math.round(N(it.priceRUB)/(N(it.customRate)||r2.cny)*100)/100):'';var cnyEl=document.querySelector('[data-t="'+tr3.id+'"][data-i="'+t.getAttribute('data-i')+'"][data-if="priceCNY"]');if(cnyEl)cnyEl.value=it.priceCNY;}
+    persist();updateLive();return;}
+  var sf=t.getAttribute('data-s');
+  if(sf){S.settings[sf]=t.value;persist();return;}
+  var ex=t.getAttribute('data-ex');
+  if(ex){var b4=boxById(S.boxId);var x=b4.extraCosts[+t.getAttribute('data-i')];if(x){x[ex]=t.value;persist();updateLive();}return;}
+  var cf=t.getAttribute('data-cart');
+  if(cf){var c0=S.cart[+t.getAttribute('data-i')];if(c0){c0[cf]=t.value;persist();}return;}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='fStatus'){S.status=t.value;render();}
+  if(t.id==='fSort'){S.sort=t.value;render();}
+  if(t.id==='compactTgl'){S.settings.compact=t.checked;persist();applyTheme();}
+  if(t.hasAttribute('data-sel')){var k=t.getAttribute('data-sel');if(t.checked)S.sel[k]=true;else delete S.sel[k];render();}
+  if(t.id==='importFile'){var file=t.files[0];if(!file)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(String(r.result));Object.keys(d).forEach(function(k){write(k,d[k]);});location.reload();}catch(err){toast('Файл не похож на бэкап');}};r.readAsText(file);t.value='';}
+});
+var dragId=null;
+document.addEventListener('dragstart',function(e){var tr=e.target.closest('.track');if(tr){dragId=tr.getAttribute('data-track');tr.classList.add('drag');}});
+document.addEventListener('dragend',function(e){var tr=e.target.closest('.track');if(tr)tr.classList.remove('drag');});
+document.addEventListener('dragover',function(e){if(dragId)e.preventDefault();});
+document.addEventListener('drop',function(e){
+  if(!dragId)return;e.preventDefault();
+  var over=e.target.closest('.track');var b=boxById(S.boxId);if(!over||!b)return;
+  var oid=over.getAttribute('data-track');if(oid===dragId)return;
+  var i=b.tracks.findIndex(function(x){return String(x.id)===String(dragId);});
+  var j=b.tracks.findIndex(function(x){return String(x.id)===String(oid);});
+  var m=b.tracks.splice(i,1)[0];b.tracks.splice(j,0,m);dragId=null;persist();render();
+});
+/* ---------- drawers ---------- */
+function openDrawer(title,html){$('dTitle').textContent=title;$('dBody').innerHTML=html;$('drawer').classList.add('on');$('scrim').classList.add('on');}
+function closeDrawer(){$('drawer').classList.remove('on');$('scrim').classList.remove('on');}
+$('dClose').onclick=closeDrawer;$('scrim').onclick=closeDrawer;
+function openItemMenu(tid,ii){
+  var b=boxById(S.boxId);var t=b.tracks.find(function(x){return String(x.id)===String(tid);});var it=t.items[ii];
+  var c=compute(b);var rec=c.items.find(function(x){return x.it===it;})||{};
+  openDrawer(it.name||'Товар','<div class="srow"><span>Себестоимость</span><b>'+fmt(rec.total||0)+' ₽</b></div><div class="srow"><span>За штуку</span><b>'+fmt(rec.per||0)+' ₽</b></div><div class="srow"><span>Маржа</span><b>'+fmt(rec.margin||0)+' ₽</b></div>'
+   +'<div style="display:grid;gap:6px;margin-top:12px">'
+   +'<button class="btn sec" data-im="defect">'+(it.defect?'Убрать брак':'Брак / не пришло')+'</button>'
+   +'<button class="btn sec" data-im="cart">В корзину</button>'
+   +'<button class="btn sec" data-im="fav">В избранное</button>'
+   +'<button class="btn sec" data-im="copy">Копировать</button>'
+   +'<button class="btn sec" data-im="move">Перенести в трек</button>'
+   +'<button class="btn sec" data-im="photo">Добавить фото</button>'
+   +'<button class="btn dgr" data-im="del">Удалить товар</button></div>'
+   +'<div style="margin-top:12px"><label>Заметка</label><textarea id="dNote">'+esc(it.note||'')+'</textarea></div>'
+   +'<div style="margin-top:8px"><label>Свой курс ¥</label><input type="number" step="0.01" id="dRate" value="'+esc(it.customRate||'')+'"></div>'
+   +'<div style="margin-top:8px"><label>Ссылка на товар</label><input id="dUrl" value="'+esc(it.marketplaceUrl||'')+'"></div>'
+   +'<button class="btn" style="margin-top:10px" data-im="save">Сохранить поля</button>');
+  $('dBody').querySelectorAll('[data-im]').forEach(function(btn){
+    btn.onclick=function(){
+      var a=btn.getAttribute('data-im');
+      if(a==='defect')it.defect=!it.defect;
+      if(a==='cart'){S.cart.push(Object.assign({id:Date.now()+Math.random()},JSON.parse(JSON.stringify(it))));toast('В корзине');}
+      if(a==='fav'){S.favorites.push(Object.assign({id:Date.now()},JSON.parse(JSON.stringify(it))));toast('В избранном');}
+      if(a==='copy')t.items.push(JSON.parse(JSON.stringify(it)));
+      if(a==='move'){openMoveItem(tid,ii);return;}
+      if(a==='del'){snap();t.items.splice(ii,1);toast('Товар удалён',undo);}
+      if(a==='photo'){addPhoto(t,it);return;}
+      if(a==='save'||a==='defect'||a==='copy'||a==='del'){it.note=$('dNote').value;it.customRate=$('dRate').value;it.marketplaceUrl=$('dUrl').value;}
+      persist();closeDrawer();render();
+    };
+  });
+}
+function openMoveItem(tid,ii){
+  var b=boxById(S.boxId);
+  openDrawer('Перенести товар',b.tracks.map(function(t){return '<button class="btn sec" style="width:100%;margin-bottom:6px" data-mv="'+t.id+'">'+esc(t.trackCode||'Трек')+'</button>';}).join(''));
+  $('dBody').querySelectorAll('[data-mv]').forEach(function(btn){
+    btn.onclick=function(){
+      var from=b.tracks.find(function(x){return String(x.id)===String(tid);});
+      var to=b.tracks.find(function(x){return String(x.id)===btn.getAttribute('data-mv');});
+      if(from===to){closeDrawer();return;}
+      var it=from.items.splice(ii,1)[0];to.items.push(it);persist();closeDrawer();render();toast('Товар перенесён');
+    };
+  });
+}
+function openTrackMenu(tid){
+  var b=boxById(S.boxId);
+  openDrawer('Трек','<div style="display:grid;gap:6px"><button class="btn sec" data-tm="copy">Копировать трек</button><button class="btn sec" data-tm="move">Перенести в коробку</button><button class="btn dgr" data-tm="del">Удалить трек</button></div>');
+  $('dBody').querySelectorAll('[data-tm]').forEach(function(btn){
+    btn.onclick=function(){
+      var a=btn.getAttribute('data-tm');var t=b.tracks.find(function(x){return String(x.id)===String(tid);});
+      if(a==='copy'){var cp=JSON.parse(JSON.stringify(t));cp.id=Date.now()+Math.random();cp.trackCode=(t.trackCode||'')+' (копия)';b.tracks.push(cp);persist();closeDrawer();render();}
+      if(a==='del'){snap();b.tracks=b.tracks.filter(function(x){return String(x.id)!==String(tid);});persist();closeDrawer();render();toast('Трек удалён',undo);}
+      if(a==='move'){openDrawer('Перенести трек',S.boxes.filter(function(x){return x.id!==b.id;}).map(function(x){return '<button class="btn sec" style="width:100%;margin-bottom:6px" data-bx="'+x.id+'">'+esc(x.name)+'</button>';}).join('')||'<div class="empty">Нет других коробок</div>');
+        $('dBody').querySelectorAll('[data-bx]').forEach(function(bb){bb.onclick=function(){var target=boxById(+bb.getAttribute('data-bx'));b.tracks=b.tracks.filter(function(x){return String(x.id)!==String(tid);});target.tracks.push(t);persist();closeDrawer();render();toast('Трек перенесён');};});}
+    };
+  });
+}
+function openFavPicker(tid){
+  if(!S.favorites.length){toast('Избранное пусто');return;}
+  openDrawer('Из избранного',S.favorites.map(function(x){return '<div class="srow"><span>'+esc(x.name)+'</span><button class="btn sec sm" data-fp="'+x.id+'">Добавить</button></div>';}).join(''));
+  $('dBody').querySelectorAll('[data-fp]').forEach(function(btn){
+    btn.onclick=function(){var b=boxById(S.boxId);var t=b.tracks.find(function(x){return String(x.id)===String(tid);});var f0=S.favorites.find(function(y){return y.id===+btn.getAttribute('data-fp');});t.items.push(JSON.parse(JSON.stringify(f0)));persist();closeDrawer();render();toast('Добавлено');};
+  });
+}
+function openHistView(id){
+  var x=S.history.find(function(y){return y.id===id;});if(!x)return;
+  var c=compute(x.data);
+  openDrawer(x.name,'<div class="srow"><span>Итог</span><b>'+fmt(c.totals.total)+' ₽</b></div><div class="srow"><span>Товары</span><b>'+fmt(c.totals.goods)+' ₽</b></div><div class="srow"><span>Китай</span><b>'+fmt(c.totals.china)+' ₽</b></div><div class="srow"><span>Карго</span><b>'+fmt(c.totals.cargo)+' ₽</b></div><div class="srow"><span>Комиссия</span><b>'+fmt(c.totals.comm)+' ₽</b></div><div class="srow"><span>Вес / штук</span><b>'+fmt(c.totals.weight)+' кг · '+c.totals.qty+'</b></div>');
+}
+function openProblems(){
+  var b=boxById(S.boxId);var c=compute(b);
+  openDrawer('Проблемы',c.problems.map(function(p,i){return '<div class="srow"><span>'+esc(p.text)+'</span>'+(p.field?'<button class="btn sec sm" data-pf="'+i+'">К полю</button>':'')+'</div>';}).join('')||'<div class="empty">Проблем нет</div>');
+  $('dBody').querySelectorAll('[data-pf]').forEach(function(btn){
+    btn.onclick=function(){var p=c.problems[+btn.getAttribute('data-pf')];closeDrawer();var sel=p.tid?'[data-t="'+p.tid+'"][data-i="'+p.ii+'"][data-if="'+p.field+'"]':'[data-b="'+p.field+'"]';var el=document.querySelector(sel);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();}};
+  });
+}
+function openMassRate(){
+  openDrawer('Обновить курсы','<div style="display:grid;gap:6px"><label style="display:flex;gap:8px;align-items:center"><input type="radio" name="mr" value="all" checked style="width:auto"> Ко всем товарам</label><label style="display:flex;gap:8px;align-items:center"><input type="radio" name="mr" value="custom" style="width:auto"> Только со своим курсом</label><label style="display:flex;gap:8px;align-items:center"><input type="radio" name="mr" value="no" style="width:auto"> Только без своего курса</label></div><button class="btn" style="margin-top:12px" id="mrGo">Применить</button>');
+  $('mrGo').onclick=function(){
+    var mode=document.querySelector('input[name="mr"]:checked').value;var b=boxById(S.boxId);var r=rates(b);var n=0;
+    b.tracks.forEach(function(t){t.items.forEach(function(it){var cr=N(it.customRate);var use=mode==='all'||(mode==='custom'&&cr)||(mode==='no'&&!cr);if(!use)return;if(mode!=='no')it.customRate='';var rate=cr||r.cny;if(N(it.priceCNY))it.priceRUB=String(Math.round(N(it.priceCNY)*rate*100)/100);else if(N(it.priceRUB))it.priceCNY=String(Math.round(N(it.priceRUB)/rate*100)/100);n++;});});
+    persist();closeDrawer();render();toast('Обновлено позиций: '+n);
+  };
+}
+function openSearch(){
+  openDrawer('Поиск по товарам','<input type="search" id="sq" placeholder="Название, заметка, трек…"><div id="sres" style="margin-top:10px"></div>');
+  $('sq').oninput=function(){
+    var q=this.value.toLowerCase();var out=[];
+    S.boxes.forEach(function(b){(b.tracks||[]).forEach(function(t){(t.items||[]).forEach(function(it,ii){var hay=(it.name||'')+' '+(it.note||'')+' '+(t.trackCode||'');if(q&&hay.toLowerCase().indexOf(q)>=0)out.push({b:b,t:t,ii:ii,it:it});});});});
+    $('sres').innerHTML=out.slice(0,30).map(function(x){return '<div class="srow"><span>'+esc(x.it.name||'Товар')+' <span style="color:var(--ink3)">· '+esc(x.b.name)+'</span></span><button class="btn sec sm" data-sr="'+x.b.id+'">Открыть</button></div>';}).join('')||'<div class="empty">Ничего не найдено</div>';
+    $('sres').querySelectorAll('[data-sr]').forEach(function(btn){btn.onclick=function(){S.boxId=+btn.getAttribute('data-sr');S.view='editor';closeDrawer();render();};});
+  };
+}
+function openCartTransfer(){
+  if(!S.cart.length){toast('Корзина пуста');return;}
+  openDrawer('Перенести корзину',S.boxes.map(function(x){return '<button class="btn sec" style="width:100%;margin-bottom:6px" data-cb="'+x.id+'">'+esc(x.name)+'</button>';}).join('')+'<button class="btn" style="width:100%" data-cb="new">＋ Новая коробка</button>');
+  $('dBody').querySelectorAll('[data-cb]').forEach(function(btn){
+    btn.onclick=function(){
+      var v=btn.getAttribute('data-cb');var target;
+      if(v==='new'){newBoxSilent();target=S.boxes[S.boxes.length-1];}
+      else target=boxById(+v);
+      var items=S.cart.map(function(x){return{name:x.name,priceCNY:x.priceCNY,priceRUB:x.priceRUB,qty:x.qty,weightTotal:x.weightTotal,customRate:'',targetPrice:'',note:x.note||'',marketplaceUrl:x.marketplaceUrl||'',defect:false,photos:[]};});
+      S.cart=[]; /* очистка ПЕРЕД загрузкой */
+      target.tracks.push({id:Date.now()+Math.random(),trackCode:'Из корзины',weight:'',chinaDelivery:'',length:'',width:'',height:'',items:items});
+      persist();S.boxId=target.id;S.view='editor';closeDrawer();render();toast('Корзина перенесена и очищена');
+    };
+  });
+}
+function newBoxSilent(){var d=S.settings;S.boxes.push({id:Date.now(),name:'Коробка '+new Date().toLocaleDateString('ru-RU'),status:'paid',date:new Date().toISOString().slice(0,10),arrival:'',cargoId:null,cellCode:'',tariff:null,rateCNY:d.rateCNY||'12.5',rateUSDT:d.rateUSDT||'92',rateUSD:d.rateUSD||'90',totalWeight:'',tracksCount:'',commission:'',densityThreshold:'',tariffM3:'',tariffM3Cur:'USD',cargoTotal:'',cargoTotalCur:'CNY',cargoDel:'',cargoDelCur:'CNY',cargoPack:'',cargoPackCur:'CNY',cargoIns:'',cargoInsCur:'CNY',cargoTrans:'',cargoTransCur:'CNY',cargoOther:'',cargoOtherCur:'CNY',deliveryTK:'',currencyTK:'CNY',deliveryExtra:'',currencyExtra:'CNY',boxL:'',boxW:'',boxH:'',commBase:'goods_delivery',commFixed:'',commMin:'',defectMode:'separate',extraCosts:[],tracks:[]});}
+function openPhoto(tid,ii,pi){
+  var b=boxById(S.boxId);var t=b.tracks.find(function(x){return String(x.id)===String(tid);});var it=t.items[ii];
+  openDrawer('Фото','<img src="'+it.photos[pi]+'" style="width:100%;border-radius:8px"><button class="btn dgr" style="margin-top:10px" id="delPhoto">Удалить фото</button>');
+  $('delPhoto').onclick=function(){it.photos.splice(pi,1);persist();closeDrawer();render();};
+}
+function addPhoto(t,it){
+  var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=function(){var file=inp.files[0];if(!file)return;var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var cv=document.createElement('canvas');var M=500;var w=img.width,h=img.height;if(w>h){if(w>M){h*=M/w;w=M;}}else{if(h>M){w*=M/h;h=M;}}cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);it.photos=it.photos||[];it.photos.push(cv.toDataURL('image/jpeg',.7));persist();render();};img.src=r.result;};r.readAsDataURL(file);};
+  inp.click();
+}
+function openCargoForm(id){
+  var c=id?company(id):null;
+  openDrawer(c?'Править компанию':'Новая компания','<label>Название</label><input id="cName" value="'+esc(c?c.name:'')+'"><label style="margin-top:8px">Контакты</label><input id="cContacts" value="'+esc(c?c.contacts:'')+'"><label style="margin-top:8px">Режим</label><select id="cMode"><option value="sborny"'+((c&&c.shipMode)!=='oversize'?' selected':'')+'>Сборный</option><option value="oversize"'+((c&&c.shipMode)==='oversize'?' selected':'')+'>Крупногабарит</option></select><label style="margin-top:8px">Норматив кг/м³</label><input type="number" id="cNorm" value="'+esc(c?c.volNorm||200:200)+'"><label style="margin-top:8px">Минималка ₽</label><input type="number" id="cMin" value="'+esc(c?c.minCharge||'':'')+'"><label style="margin-top:8px">Тарифы (название, цена/кг, валюта; по строке)</label><textarea id="cTariffs" style="min-height:100px">'+esc(c?(c.tariffs||[]).map(function(t){return t.name+', '+t.amount+', '+t.currency;}).join('\n'):'')+'</textarea><div style="display:flex;gap:6px;margin-top:12px"><button class="btn" id="cSave">Сохранить</button><button class="btn sec" id="cCancel">Отмена</button></div>');
+  $('cCancel').onclick=closeDrawer;
+  $('cSave').onclick=function(){
+    var name=$('cName').value.trim();if(!name){toast('Введите название');return;}
+    var tariffs=$('cTariffs').value.split('\n').map(function(l){var p=l.split(',');return{name:(p[0]||'').trim(),amount:N(p[1]),currency:(p[2]||'CNY').trim().toUpperCase()};}).filter(function(t){return t.name&&t.amount>0;});
+    var data={name:name,contacts:$('cContacts').value,shipMode:$('cMode').value,volNorm:$('cNorm').value,minCharge:$('cMin').value,tariffs:tariffs};
+    if(c)Object.assign(c,data);else S.companies.push(Object.assign({id:Date.now()},data));
+    persist();closeDrawer();render();toast('Компания сохранена');
+  };
+}
+/* ---------- этикетки: Code128 + печать ---------- */
+var C128=['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132','221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313','231113','231311','112133','112331','132131','113123','113321','133121','313121','211331','231131','213113','213311','213131','311123','311321','331121','312113','312311','332111','314111','221411','431111','111224','111422','121124','121421','141122','141221','112214','112412','122114','122411','142112','142211','241211','221114','413111','241112','134111','111242','121142','121241','114212','124112','124211','411212','421112','421211','212141','214121','412121','111143','111341','131141','114113','114311','411113','411311','113141','114131','311141','411131','211412','211214','211232','2331112'];
+function code128(text){
+  var vals=[104];var sum=104;
+  for(var i=0;i<text.length;i++){var v=text.charCodeAt(i)-32;if(v<0||v>94)v=0;vals.push(v);sum+=v*(i+1);}
+  vals.push(sum%103);vals.push(106);
+  var x=0,bars='';
+  vals.forEach(function(v){var p=C128[v];for(var k=0;k<p.length;k++){var w=+p[k];if(k%2===0)bars+='<rect x="'+x+'" y="0" width="'+w+'" height="40"/>';x+=w;}});
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+x+'" height="40" viewBox="0 0 '+x+' 40">'+bars+'</svg>';
+}
+function openLabels(){
+  var b=boxById(S.boxId);if(!b){toast('Откройте коробку');return;}
+  var w=window.open('','_blank');if(!w){toast('Разрешите всплывающие окна');return;}
+  var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Этикетки</title><style>body{font:12px Arial;margin:0;padding:10mm;display:grid;grid-template-columns:repeat(2,1fr);gap:6mm}.lb{border:1px solid #000;padding:4mm;break-inside:avoid}.lb h3{margin:0 0 2mm;font-size:14px}.lb .row{display:flex;justify-content:space-between;margin:1mm 0}.lb svg{width:100%;height:12mm}</style></head><body>';
+  (b.tracks||[]).forEach(function(t){
+    var q=(t.items||[]).reduce(function(a,i){return a+Math.max(1,parseInt(i.qty)||1);},0);
+    html+='<div class="lb"><h3>'+esc(b.name)+'</h3><div class="row"><span>Ячейка</span><b>'+esc(b.cellCode||'—')+'</b></div><div class="row"><span>Трек</span><b>'+esc(t.trackCode||'—')+'</b></div><div class="row"><span>Мест / шт</span><b>1 / '+q+'</b></div><div class="row"><span>Вес, кг</span><b>'+esc(t.weight||'—')+'</b></div>'+code128(String(t.trackCode||b.id))+'</div>';
+  });
+  html+='</body></html>';
+  w.document.write(html);w.document.close();setTimeout(function(){w.print();},350);
+}
+function exportCSV(){
+  var b=boxById(S.boxId);var c=compute(b);
+  var rows=[['Коробка','Трек','Товар','Кол-во','Вес кг','Товар ₽','Китай ₽','Карго ₽','Комиссия ₽','Себестоимость ₽','₽/шт','Маржа ₽']];
+  c.items.forEach(function(x){rows.push([b.name,x.t.trackCode||'',x.it.name||'',x.q,fmt(x.w),fmt(x.goods),fmt(x.china),fmt(x.cargo),fmt(x.comm),fmt(x.total),fmt(x.per),fmt(x.margin)]);});
+  download('cargo.csv','\uFEFF'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n'),'text/csv;charset=utf-8');
+  toast('CSV скачан');
+}
+function download(name,text,mime){var b=new Blob([text],{type:mime||'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function applyTheme(){document.body.classList.toggle('dark',!!S.settings.dark);document.body.classList.toggle('compact',!!S.settings.compact);$('themeBtn').textContent=S.settings.dark?'Светлая тема':'Тёмная тема';}
+$('themeBtn').onclick=function(){S.settings.dark=!S.settings.dark;persist();applyTheme();};
+function gate(){
+  var demo=location.search.indexOf('demo=1')>-1;
+  if(demo){$('gate').style.display='none';boot();return;}
+  var t=tok();
+  if(!t){$('gateMsg').textContent='Войдите, чтобы продолжить работу';$('gateActions').style.display='flex';return;}
+  fetch(API+'/auth/me',{headers:{'Authorization':'Bearer '+t}}).then(function(r){return r.json();}).then(function(d){
+    if(d.error){localStorage.removeItem('cargo_token');$('gateMsg').textContent='Сессия истекла — войдите снова';$('gateActions').style.display='flex';return;}
+    if(d.access)localStorage.setItem('cargo_access','1');else localStorage.removeItem('cargo_access');
+    $('gate').style.display='none';
+    if(d.access){fetch(API+'/data',{headers:{'Authorization':'Bearer '+t}}).then(function(r){return r.ok?r.json():null;}).then(function(dd){if(dd&&dd.data){Object.keys(dd.data).forEach(function(k){write(k,dd.data[k]);});loadState();render();}}).catch(function(){});}
+    boot();
+  }).catch(function(err){$('gateMsg').textContent='Ошибка связи: '+(err&&err.message||err);$('gateActions').style.display='flex';});
+}
+$('gateDemo').onclick=function(){location.href='cargo.html?demo=1';};
+function loadState(){
+  S.boxes=read(K.boxes,[]);if(!Array.isArray(S.boxes))S.boxes=[];
+  S.companies=read(K.cargo,[]);if(!Array.isArray(S.companies))S.companies=[];
+  S.settings=read(K.settings,{});S.favorites=read(K.favorites,[]);S.history=read(K.history,[]);S.cart=read(K.cart,[]);S.views=read('cargo_views',[]);
+  S.boxId=read(K.currentBox,null);
+}
+function boot(){loadState();applyTheme();render();}
+window.addEventListener('resize',function(){if(S.view==='analytics'){cancelAnimationFrame(chartRAF);chartRAF=requestAnimationFrame(drawChart);}});
+gate();
 })();
 </script>
 </body>
