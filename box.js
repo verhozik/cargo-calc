@@ -1,5 +1,33 @@
 /* ===== box.js: коробки, треки, товары, меню, избранное, карго ===== */
 
+// === УТИЛИТЫ БЕЗОПАСНОСТИ ===
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function isSafeImageUrl(url) {
+  if (!url) return false;
+  const s = String(url).trim().toLowerCase();
+  return s.startsWith('data:image/') || s.startsWith('http://') || s.startsWith('https://') || s.startsWith('blob:');
+}
+
+function safeOpenUrl(url) {
+  if (!url) return;
+  const s = String(url).trim().toLowerCase();
+  if (s.startsWith('javascript:') || s.startsWith('vbscript:') || s.startsWith('data:text/html')) {
+    console.warn('Blocked unsafe URL:', url);
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+// === КОНСТАНТЫ И БАЗОВЫЕ ФУНКЦИИ ===
 let boxUI = { showDims:false, showCommission:false, infoCollapsed:false };
 
 const BOX_FIELDS = ['boxName','boxStatus','boxDate','boxArrival','boxCargo','boxCellCode','boxTariff','boxRateCNY','boxRateUSDT','boxRateUSD','boxTotalWeight','boxTracksCount','boxCommission','boxDensityThreshold','boxTariffM3','boxTariffM3Cur','boxCargoTotal','boxCargoTotalCur','boxCargoDel','boxCargoDelCur','boxCargoPack','boxCargoPackCur','boxCargoIns','boxCargoInsCur','boxCargoTrans','boxCargoTransCur','boxCargoOther','boxCargoOtherCur','boxDeliveryTK','boxCurrencyTK','boxDeliveryExtra','boxCurrencyExtra'];
@@ -8,6 +36,7 @@ function gv(id){ const e=document.getElementById(id); return e?e.value:''; }
 function sv(id,v){ const e=document.getElementById(id); if(e) e.value=(v===undefined||v===null)?'':v; }
 function itemWeightTotal(i){ return parseFloat(i.weightTotal)||0; }
 
+// === КОРОБКИ ===
 function createNewBox() {
   const def = load(K.rates, {});
   const boxes = load(K.boxes, []);
@@ -58,7 +87,7 @@ function openBox(id) {
   document.getElementById('cargoSubWrap').classList.add('opt-hidden');
 
   const sel = document.getElementById('boxCargo');
-  sel.innerHTML = '<option value="">— Не выбрано —</option>' + load(K.cargo, []).map(c => `<option value="${c.id}" ${c.id===box.cargoId?'selected':''}>${c.name}</option>`).join('');
+  sel.innerHTML = '<option value="">— Не выбрано —</option>' + load(K.cargo, []).map(c => `<option value="${c.id}" ${c.id===box.cargoId?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
   populateTariffSelect(box.cargoId, box.tariff);
   refreshCellCodes();
 
@@ -84,52 +113,71 @@ function openBox(id) {
 
 function saveCurrentBox() {
   if (!currentBoxId) return;
-  const boxes = load(K.boxes, []);
-  const idx = boxes.findIndex(b => b.id === currentBoxId);
-  if (idx === -1) return;
-  const tracks = [];
-  document.querySelectorAll('.track-card').forEach(trackEl => {
-    const items = [];
-    trackEl.querySelectorAll('.item-card').forEach(row => items.push(collectItemData(row)));
-    tracks.push({ id: trackEl.dataset.trackId, trackCode: trackEl.querySelector('.trackCode').value,
-      weight: trackEl.querySelector('.trackWeight').value, chinaDelivery: trackEl.querySelector('.trackChinaDelivery').value,
-      length: trackEl.querySelector('.trackLength').value, width: trackEl.querySelector('.trackWidth').value, height: trackEl.querySelector('.trackHeight').value,
-      minimized: trackEl.classList.contains('minimized'), items });
-  });
-  boxes[idx] = { ...boxes[idx], schema: SCHEMA,
-    name: gv('boxName'), cargoId: parseInt(gv('boxCargo'))||null, cellCode: gv('boxCellCode'), tariff: getSelectedTariff(),
-    status: gv('boxStatus'), date: gv('boxDate'), arrival: gv('boxArrival'),
-    rateCNY: gv('boxRateCNY'), rateUSDT: gv('boxRateUSDT'), rateUSD: gv('boxRateUSD'),
-    totalWeight: gv('boxTotalWeight'), tracksCount: gv('boxTracksCount'),
-    commission: gv('boxCommission'), densityThreshold: gv('boxDensityThreshold'), tariffM3: gv('boxTariffM3'), tariffM3Cur: gv('boxTariffM3Cur'),
-    cargoTotal: gv('boxCargoTotal'), cargoTotalCur: gv('boxCargoTotalCur'),
-    cargoDel: gv('boxCargoDel'), cargoDelCur: gv('boxCargoDelCur'),
-    cargoPack: gv('boxCargoPack'), cargoPackCur: gv('boxCargoPackCur'),
-    cargoIns: gv('boxCargoIns'), cargoInsCur: gv('boxCargoInsCur'),
-    cargoTrans: gv('boxCargoTrans'), cargoTransCur: gv('boxCargoTransCur'),
-    cargoOther: gv('boxCargoOther'), cargoOtherCur: gv('boxCargoOtherCur'),
-    deliveryTK: gv('boxDeliveryTK'), currencyTK: gv('boxCurrencyTK'),
-    deliveryExtra: gv('boxDeliveryExtra'), currencyExtra: gv('boxCurrencyExtra'),
-    showDims: boxUI.showDims, showCommission: boxUI.showCommission, infoCollapsed: boxUI.infoCollapsed,
-    tracks };
-  save(K.boxes, boxes);
+  try {
+    const boxes = load(K.boxes, []);
+    const idx = boxes.findIndex(b => b.id === currentBoxId);
+    if (idx === -1) return;
+    const tracks = [];
+    document.querySelectorAll('.track-card').forEach(trackEl => {
+      const items = [];
+      trackEl.querySelectorAll('.item-card').forEach(row => {
+        try { items.push(collectItemData(row)); } catch(e) { console.error('collectItemData error:', e); }
+      });
+      tracks.push({
+        id: trackEl.dataset.trackId,
+        trackCode: trackEl.querySelector('.trackCode')?.value || '',
+        weight: trackEl.querySelector('.trackWeight')?.value || '',
+        chinaDelivery: trackEl.querySelector('.trackChinaDelivery')?.value || '',
+        length: trackEl.querySelector('.trackLength')?.value || '',
+        width: trackEl.querySelector('.trackWidth')?.value || '',
+        height: trackEl.querySelector('.trackHeight')?.value || '',
+        minimized: trackEl.classList.contains('minimized'),
+        items
+      });
+    });
+    boxes[idx] = { ...boxes[idx], schema: SCHEMA,
+      name: gv('boxName'), cargoId: parseInt(gv('boxCargo'))||null, cellCode: gv('boxCellCode'), tariff: getSelectedTariff(),
+      status: gv('boxStatus'), date: gv('boxDate'), arrival: gv('boxArrival'),
+      rateCNY: gv('boxRateCNY'), rateUSDT: gv('boxRateUSDT'), rateUSD: gv('boxRateUSD'),
+      totalWeight: gv('boxTotalWeight'), tracksCount: gv('boxTracksCount'),
+      commission: gv('boxCommission'), densityThreshold: gv('boxDensityThreshold'), tariffM3: gv('boxTariffM3'), tariffM3Cur: gv('boxTariffM3Cur'),
+      cargoTotal: gv('boxCargoTotal'), cargoTotalCur: gv('boxCargoTotalCur'),
+      cargoDel: gv('boxCargoDel'), cargoDelCur: gv('boxCargoDelCur'),
+      cargoPack: gv('boxCargoPack'), cargoPackCur: gv('boxCargoPackCur'),
+      cargoIns: gv('boxCargoIns'), cargoInsCur: gv('boxCargoInsCur'),
+      cargoTrans: gv('boxCargoTrans'), cargoTransCur: gv('boxCargoTransCur'),
+      cargoOther: gv('boxCargoOther'), cargoOtherCur: gv('boxCargoOtherCur'),
+      deliveryTK: gv('boxDeliveryTK'), currencyTK: gv('boxCurrencyTK'),
+      deliveryExtra: gv('boxDeliveryExtra'), currencyExtra: gv('boxCurrencyExtra'),
+      showDims: boxUI.showDims, showCommission: boxUI.showCommission, infoCollapsed: boxUI.infoCollapsed,
+      tracks
+    };
+    save(K.boxes, boxes);
+  } catch(e) {
+    console.error('saveCurrentBox error:', e);
+    if (typeof showFatal === 'function') showFatal('Ошибка сохранения коробки: ' + e.message);
+  }
 }
+
 function backToBoxes(){ saveCurrentBox(); currentBoxId=null; switchMode('boxes'); }
 function deleteCurrentBox(){ if(!confirm('Удалить коробку со всеми треками и товарами?')) return; save(K.boxes, load(K.boxes,[]).filter(b=>b.id!==currentBoxId)); currentBoxId=null; switchMode('boxes'); }
 function copyCurrentBox(){
-    if (typeof isFreeTierLocked === 'function' && isFreeTierLocked()) { alert('Копирование коробок доступно в подписке (299₽/мес).'); return; }
+  if (typeof isFreeTierLocked === 'function' && isFreeTierLocked()) { alert('Копирование коробок доступно в подписке (299₽/мес).'); return; }
   saveCurrentBox();
   const boxes = load(K.boxes, []);
   const src = boxes.find(b => b.id === currentBoxId); if(!src) return;
   const copy = JSON.parse(JSON.stringify(src));
   copy.id = Date.now(); copy.name = (src.name||'Коробка') + ' (копия)';
-  (copy.tracks||[]).forEach((t,i) => { t.id = Date.now()+i+1; (t.items||[]).forEach(it => delete it.id); });
+  (copy.tracks||[]).forEach((t,i) => { 
+    t.id = Date.now() + '-' + i + '-' + Math.random().toString(36).substr(2, 5); 
+    (t.items||[]).forEach(it => delete it.id); 
+  });
   boxes.push(copy); save(K.boxes, boxes);
   openBox(copy.id);
   alert('✅ Копия коробки создана.');
 }
 
-/* ===== МЕНЮ КОРОБКИ ===== */
+// === МЕНЮ КОРОБКИ ===
 function boxMenu(btn){
   const dd = btn.parentElement.querySelector('.dropdown');
   const wasOpen = dd.classList.contains('open');
@@ -170,7 +218,7 @@ function toggleCargoSub(){
   w.classList.toggle('opt-hidden');
 }
 
-/* ===== АВТОПОДСТАНОВКА ДОСТАВКИ ===== */
+// === АВТОПОДСТАНОВКА ДОСТАВКИ ===
 function autoFillCargoDelivery(){
   const w = parseFloat(gv('boxTotalWeight'))||0;
   const t = getSelectedTariff();
@@ -185,31 +233,34 @@ function onBoxTariffChange(){ autoFillCargoDelivery(); saveCurrentBox(); schedul
 function onBoxCargoChange(){ populateTariffSelect(gv('boxCargo'), null); refreshCellCodes(); autoFillCargoDelivery(); saveCurrentBox(); scheduleRecalc(); }
 
 function refreshCellCodes(){
-  const cargo = load(K.cargo, []).find(c => c.id === parseInt(gv('boxCargo')));
+  const cargoId = parseInt(gv('boxCargo'));
+  const cargo = isNaN(cargoId) ? null : load(K.cargo, []).find(c => c.id === cargoId);
   let dl = document.getElementById('cellCodeList');
   if (!dl){ dl = document.createElement('datalist'); dl.id='cellCodeList'; document.body.appendChild(dl); }
   const cells = cargo ? (cargo.cells||[]) : [];
-  dl.innerHTML = cells.map(c => `<option value="${(c.text||'').replace(/"/g,'&quot;')}"></option>`).join('');
+  dl.innerHTML = cells.map(c => `<option value="${escapeHtml(c.text||'')}"></option>`).join('');
   const inp = document.getElementById('boxCellCode');
   if (inp) inp.setAttribute('list','cellCodeList');
 }
 
 function populateTariffSelect(cargoId, selectedTariff){
   const sel = document.getElementById('boxTariff');
-  const cargo = load(K.cargo, []).find(c => c.id === parseInt(cargoId));
+  const cid = parseInt(cargoId);
+  const cargo = isNaN(cid) ? null : load(K.cargo, []).find(c => c.id === cid);
   sel.innerHTML = '<option value="">— Не выбран —</option>';
   if (cargo && cargo.tariffs) cargo.tariffs.forEach((t, idx) => {
-    sel.innerHTML += `<option value="${idx}" ${selectedTariff && selectedTariff.name===t.name ? 'selected':''}>${t.name} — ${formatNum(t.amount)} ${tariffSym(t.currency)}/кг</option>`;
+    sel.innerHTML += `<option value="${idx}" ${selectedTariff && selectedTariff.name===t.name ? 'selected':''}>${escapeHtml(t.name)} — ${formatNum(t.amount)} ${tariffSym(t.currency)}/кг</option>`;
   });
 }
 function getSelectedTariff(){
   const sel = document.getElementById('boxTariff');
-  const cargo = load(K.cargo, []).find(c => c.id === parseInt(gv('boxCargo')));
+  const cargoId = parseInt(gv('boxCargo'));
+  const cargo = isNaN(cargoId) ? null : load(K.cargo, []).find(c => c.id === cargoId);
   if (!cargo || !cargo.tariffs || !sel || sel.value === '') return null;
   return cargo.tariffs[parseInt(sel.value)] || null;
 }
 
-/* ===== ТРЕКИ ===== */
+// === ТРЕКИ ===
 function toggleTrack(btn){
   const card = btn.closest('.track-card');
   card.classList.toggle('collapsed');
@@ -227,7 +278,7 @@ function updateTrackTitle(input){
   const card = input.closest('.track-card');
   const t = card.querySelector('.track-title-text');
   const code = input.value.trim();
-  t.innerHTML = `${ic('box')} <span style="overflow:hidden;text-overflow:ellipsis;">${code || 'Трек (упаковка)'}</span>`;
+  t.innerHTML = `${ic('box')} <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(code || 'Трек (упаковка)')}</span>`;
 }
 
 function addTrack(savedData){
@@ -235,7 +286,7 @@ function addTrack(savedData){
   const track = document.createElement('div');
   track.className = 'track-card';
   const d = savedData || {};
-  track.dataset.trackId = d.id || Date.now() + Math.random();
+  track.dataset.trackId = d.id || (Date.now() + '-' + Math.random().toString(36).substr(2, 9));
   track.innerHTML = `
     <div class="track-head">
       <div class="track-title">
@@ -250,23 +301,23 @@ function addTrack(savedData){
     <div class="track-warn" style="display:none;"></div>
     <div class="track-fields">
       <label>${ic('hash')} Номер трека <span style="font-size:10px;color:var(--text3);">(необязательно)</span></label>
-      <input type="text" class="trackCode" placeholder="Например: SF1234567890" value="${d.trackCode || ''}">
+      <input type="text" class="trackCode" placeholder="Например: SF1234567890" value="${escapeHtml(d.trackCode || '')}">
       <div class="track-fields-grid">
-        <div><label>${ic('scale')} Вес упаковки (кг)</label><input type="number" class="trackWeight" placeholder="0.00" step="0.01" value="${d.weight || ''}"></div>
+        <div><label>${ic('scale')} Вес упаковки (кг)</label><input type="number" class="trackWeight" placeholder="0.00" step="0.01" value="${escapeHtml(d.weight || '')}"></div>
       </div>
       <div class="track-dims ${boxUI.showDims ? '' : 'opt-hidden'}">
         <div class="track-fields-grid" style="margin-top:8px;">
-          <div><label>Длина (см)</label><input type="number" class="trackLength" placeholder="0" step="0.1" value="${d.length || ''}"></div>
-          <div><label>Ширина (см)</label><input type="number" class="trackWidth" placeholder="0" step="0.1" value="${d.width || ''}"></div>
+          <div><label>Длина (см)</label><input type="number" class="trackLength" placeholder="0" step="0.1" value="${escapeHtml(d.length || '')}"></div>
+          <div><label>Ширина (см)</label><input type="number" class="trackWidth" placeholder="0" step="0.1" value="${escapeHtml(d.width || '')}"></div>
         </div>
         <div class="track-fields-grid" style="margin-top:8px;">
-          <div><label>Высота (см)</label><input type="number" class="trackHeight" placeholder="0" step="0.1" value="${d.height || ''}"></div>
+          <div><label>Высота (см)</label><input type="number" class="trackHeight" placeholder="0" step="0.1" value="${escapeHtml(d.height || '')}"></div>
         </div>
         <p class="field-hint">Объём считается автоматически и участвует в расчёте по плотности.</p>
       </div>
       <div class="track-china-delivery">
         <label>${ic('truck2')} Доставка по Китаю</label>
-        <div class="currency-field"><input type="number" class="trackChinaDelivery" placeholder="0.00" step="0.01" value="${d.chinaDelivery || ''}"><span class="cur-sym">¥</span></div>
+        <div class="currency-field"><input type="number" class="trackChinaDelivery" placeholder="0.00" step="0.01" value="${escapeHtml(d.chinaDelivery || '')}"><span class="cur-sym">¥</span></div>
         <p class="field-hint">Делится между товарами трека: с весом — по весу, остаток — без веса поровну.</p>
       </div>
       <div style="display:flex; justify-content:flex-end; margin-top:4px;">
@@ -299,24 +350,36 @@ function deleteTrack(btn){ if(!confirm('Удалить трек и все тов
 function duplicateTrack(card){
   const items = [];
   card.querySelectorAll('.item-card').forEach(row => items.push(collectItemData(row)));
-  const orig = card.querySelector('.trackCode').value;
-  addTrack({ trackCode: orig ? orig+' (копия)' : '', weight: card.querySelector('.trackWeight').value,
-    chinaDelivery: card.querySelector('.trackChinaDelivery').value, length: card.querySelector('.trackLength').value,
-    width: card.querySelector('.trackWidth').value, height: card.querySelector('.trackHeight').value, items });
+  const orig = card.querySelector('.trackCode')?.value || '';
+  addTrack({ trackCode: orig ? orig+' (копия)' : '', weight: card.querySelector('.trackWeight')?.value || '',
+    chinaDelivery: card.querySelector('.trackChinaDelivery')?.value || '', length: card.querySelector('.trackLength')?.value || '',
+    width: card.querySelector('.trackWidth')?.value || '', height: card.querySelector('.trackHeight')?.value || '', items });
   saveCurrentBox();
 }
 
 function collectItemData(row){
-  const photos = []; row.querySelectorAll('.photo-thumb img').forEach(img => photos.push(img.src));
-  return { name: row.querySelector('.itemName').value, marketplaceUrl: row.querySelector('.itemMarketplace').value,
-    priceCNY: row.querySelector('.itemPriceCNY').value, priceRUB: row.querySelector('.itemPriceRUB').value,
-    qty: row.querySelector('.itemQty').value, weightTotal: row.querySelector('.itemWeightTotal').value,
-    customRate: row.querySelector('.itemCustomRate').value, targetPrice: row.querySelector('.itemTargetPrice').value,
-    note: row.querySelector('.itemNote').value, defect: row.classList.contains('defect'), photos };
+  const photos = []; 
+  row.querySelectorAll('.photo-thumb img').forEach(img => {
+    if (isSafeImageUrl(img.src)) photos.push(img.src);
+  });
+  return { 
+    name: row.querySelector('.itemName')?.value || '', 
+    marketplaceUrl: row.querySelector('.itemMarketplace')?.value || '',
+    priceCNY: row.querySelector('.itemPriceCNY')?.value || '', 
+    priceRUB: row.querySelector('.itemPriceRUB')?.value || '',
+    qty: row.querySelector('.itemQty')?.value || '', 
+    weightTotal: row.querySelector('.itemWeightTotal')?.value || '',
+    customRate: row.querySelector('.itemCustomRate')?.value || '', 
+    targetPrice: row.querySelector('.itemTargetPrice')?.value || '',
+    note: row.querySelector('.itemNote')?.value || '', 
+    defect: row.classList.contains('defect'), 
+    photos 
+  };
 }
 
 function photoThumbHTML(p){
-  return `<div class="photo-thumb"><img src="${p}" onclick="openPhotoFromThumb(this)"><div class="del-photo" onclick="removePhoto(this)">${ic('x')}</div><button class="mv-left" onclick="photoShift(this,-1)">${ic('chev-r')}</button><button class="mv-right" onclick="photoShift(this,1)">${ic('chev-r')}</button></div>`;
+  if (!isSafeImageUrl(p)) return '';
+  return `<div class="photo-thumb"><img src="${escapeHtml(p)}" onclick="openPhotoFromThumb(this)"><div class="del-photo" onclick="removePhoto(this)">${ic('x')}</div><button class="mv-left" onclick="photoShift(this,-1)">${ic('chev-r')}</button><button class="mv-right" onclick="photoShift(this,1)">${ic('chev-r')}</button></div>`;
 }
 
 function addItem(trackEl, savedData){
@@ -324,7 +387,7 @@ function addItem(trackEl, savedData){
   const row = document.createElement('div');
   row.className = 'item-card';
   const d = savedData || {};
-  const photos = d.photos || [];
+  const photos = (d.photos || []).filter(isSafeImageUrl);
   const mp = detectMarketplace(d.marketplaceUrl);
   let wTotal = d.weightTotal;
   if ((wTotal === undefined || wTotal === '') && d.weight !== undefined) wTotal = smart((parseFloat(d.weight)||0)*(parseInt(d.qty)||1));
@@ -342,19 +405,19 @@ function addItem(trackEl, savedData){
       <div class="add-photo-btn" onclick="this.nextElementSibling.click()" title="Из галереи">${ic('image')}</div>
       <input type="file" accept="image/*" multiple style="display:none" class="photo-input" onchange="handlePhotoSelect(this)">
     </div>
-    <input type="text" placeholder="Название товара" class="itemName" value="${d.name || ''}" style="margin-bottom:7px;">
+    <input type="text" placeholder="Название товара" class="itemName" value="${escapeHtml(d.name || '')}" style="margin-bottom:7px;">
     <div class="item-details">
       <div class="price-row">
-        <div class="currency-field" style="flex:1;"><input type="number" class="itemPriceCNY" step="0.01" value="${d.priceCNY || ''}" oninput="onTotalCNY(this)" placeholder="0.00"><span class="cur-sym">¥</span></div>
+        <div class="currency-field" style="flex:1;"><input type="number" class="itemPriceCNY" step="0.01" value="${escapeHtml(d.priceCNY || '')}" oninput="onTotalCNY(this)" placeholder="0.00"><span class="cur-sym">¥</span></div>
         <span style="color:var(--text3); font-size:12px;">⇄</span>
-        <div class="currency-field" style="flex:1;"><input type="number" class="itemPriceRUB" step="0.01" value="${d.priceRUB || ''}" oninput="onTotalRUB(this)" placeholder="0.00"><span class="cur-sym">₽</span></div>
+        <div class="currency-field" style="flex:1;"><input type="number" class="itemPriceRUB" step="0.01" value="${escapeHtml(d.priceRUB || '')}" oninput="onTotalRUB(this)" placeholder="0.00"><span class="cur-sym">₽</span></div>
       </div>
       <div class="currency-field" style="margin-bottom:7px;">
-        <input type="number" class="itemWeightTotal" step="0.001" value="${wTotal || ''}" oninput="onWeightTotal(this)" placeholder="0.00">
+        <input type="number" class="itemWeightTotal" step="0.001" value="${escapeHtml(wTotal || '')}" oninput="onWeightTotal(this)" placeholder="0.00">
         <span class="cur-sym small">кг всего</span>
       </div>
       <p class="field-hint">Цена и вес — общие за всё количество товара.</p>
-      <div class="qty-row"><label>${ic('hash')} Общее кол-во, шт</label><input type="number" class="itemQty" step="1" value="${d.qty || 1}" min="1" oninput="onQtyChange(this)"></div>
+      <div class="qty-row"><label>${ic('hash')} Общее кол-во, шт</label><input type="number" class="itemQty" step="1" value="${escapeHtml(d.qty || 1)}" min="1" oninput="onQtyChange(this)"></div>
       <div class="derived-row ${qtyVal > 1 ? '' : 'opt-hidden'}">
         <label>${ic('info')} За 1 штуку (считается само, можно править)</label>
         <div class="price-row">
@@ -369,15 +432,15 @@ function addItem(trackEl, savedData){
       </div>
       <div class="mp-row">
         <div class="mp-icon" style="background:${mp?mp.color:'#9B9689'}; display:${mp?'flex':'none'};">${mp?mp.letter:''}</div>
-        <input type="url" class="itemMarketplace" placeholder="Ссылка на маркетплейс…" value="${d.marketplaceUrl || ''}" oninput="updateMpIcon(this); updateLinkButton(this)">
+        <input type="url" class="itemMarketplace" placeholder="Ссылка на маркетплейс…" value="${escapeHtml(d.marketplaceUrl || '')}" oninput="updateMpIcon(this); updateLinkButton(this)">
         <div class="mp-link-actions">
-          ${d.marketplaceUrl ? `<button class="btn-info btn-tiny link-open-btn" onclick="window.open('${d.marketplaceUrl}','_blank')">${ic('ext')}</button>` : ''}
+          ${d.marketplaceUrl ? `<button class="btn-info btn-tiny link-open-btn" data-url="${escapeHtml(d.marketplaceUrl)}" onclick="safeOpenUrl(this.dataset.url)">${ic('ext')}</button>` : ''}
           <button class="btn-danger btn-tiny" onclick="clearMarketplace(this)" title="Очистить">${ic('x')}</button>
         </div>
       </div>
-      <div class="custom-rate-row ${d.customRate ? '' : 'opt-hidden'}"><label>${ic('refresh')} Свой курс ¥</label><input type="number" class="itemCustomRate" step="0.01" value="${d.customRate || ''}" placeholder="из коробки" oninput="onCustomRateChange(this)"></div>
-      <div class="margin-row"><label>${ic('trend')} Продажа за 1 шт</label><div class="currency-field" style="flex:1;"><input type="number" class="itemTargetPrice" step="0.01" value="${d.targetPrice || ''}" placeholder="—"><span class="cur-sym">₽</span></div></div>
-      <div class="note-row ${d.note ? '' : 'opt-hidden'}"><textarea placeholder="Заметки…" class="itemNote">${d.note || ''}</textarea></div>
+      <div class="custom-rate-row ${d.customRate ? '' : 'opt-hidden'}"><label>${ic('refresh')} Свой курс ¥</label><input type="number" class="itemCustomRate" step="0.01" value="${escapeHtml(d.customRate || '')}" placeholder="из коробки" oninput="onCustomRateChange(this)"></div>
+      <div class="margin-row"><label>${ic('trend')} Продажа за 1 шт</label><div class="currency-field" style="flex:1;"><input type="number" class="itemTargetPrice" step="0.01" value="${escapeHtml(d.targetPrice || '')}" placeholder="—"><span class="cur-sym">₽</span></div></div>
+      <div class="note-row ${d.note ? '' : 'opt-hidden'}"><textarea placeholder="Заметки…" class="itemNote">${escapeHtml(d.note || '')}</textarea></div>
     </div>
     <div class="item-live"></div>
   `;
@@ -391,7 +454,7 @@ function addItem(trackEl, savedData){
   scheduleRecalc();
 }
 
-/* ===== МЕНЮ ТОВАРА ===== */
+// === МЕНЮ ТОВАРА ===
 function itemMenu(btn){
   const dd = btn.parentElement.querySelector('.dropdown');
   const wasOpen = dd.classList.contains('open');
@@ -458,12 +521,12 @@ function trackAct(action, el){
 function showBoxMoveModal(card){
   window._moveTrackCard = card;
   const boxes = load(K.boxes, []);
-  let html = `<div class="modal-head"><h2>${ic('box')} Перенести трек</h2><button class="modal-close" onclick="closeBoxMoveModal()">${ic('x')}</button></div><p style="font-size:13px;color:var(--text2);margin-bottom:10px;">В какую коробку перенести трек «${card.querySelector('.trackCode').value || 'без номера'}»?</p>`;
+  let html = `<div class="modal-head"><h2>${ic('box')} Перенести трек</h2><button class="modal-close" onclick="closeBoxMoveModal()">${ic('x')}</button></div><p style="font-size:13px;color:var(--text2);margin-bottom:10px;">В какую коробку перенести трек «${escapeHtml(card.querySelector('.trackCode')?.value || 'без номера')}»?</p>`;
   let has = false;
   boxes.forEach(b => {
     if (b.id === currentBoxId) return;
     has = true;
-    html += `<button class="btn-secondary" style="margin-bottom:8px;" onclick="doBoxMove(${b.id})">${ic('box')} ${b.name || 'Без названия'}</button>`;
+    html += `<button class="btn-secondary" style="margin-bottom:8px;" onclick="doBoxMove(${b.id})">${ic('box')} ${escapeHtml(b.name || 'Без названия')}</button>`;
   });
   if (!has) html += `<p style="color:var(--text3);text-align:center;padding:12px 0;">Нет других коробок.</p>`;
   document.getElementById('boxMoveContent').innerHTML = html;
@@ -474,10 +537,17 @@ function doBoxMove(targetId){
   const card = window._moveTrackCard; if(!card) return;
   const items = [];
   card.querySelectorAll('.item-card').forEach(row => items.push(collectItemData(row)));
-  const trackData = { id: card.dataset.trackId, trackCode: card.querySelector('.trackCode').value,
-    weight: card.querySelector('.trackWeight').value, chinaDelivery: card.querySelector('.trackChinaDelivery').value,
-    length: card.querySelector('.trackLength').value, width: card.querySelector('.trackWidth').value, height: card.querySelector('.trackHeight').value,
-    minimized: card.classList.contains('minimized'), items };
+  const trackData = { 
+    id: card.dataset.trackId, 
+    trackCode: card.querySelector('.trackCode')?.value || '',
+    weight: card.querySelector('.trackWeight')?.value || '', 
+    chinaDelivery: card.querySelector('.trackChinaDelivery')?.value || '',
+    length: card.querySelector('.trackLength')?.value || '', 
+    width: card.querySelector('.trackWidth')?.value || '', 
+    height: card.querySelector('.trackHeight')?.value || '',
+    minimized: card.classList.contains('minimized'), 
+    items 
+  };
   card.remove(); saveCurrentBox();
   const boxes = load(K.boxes, []);
   const tb = boxes.find(b => b.id === targetId);
@@ -486,7 +556,7 @@ function doBoxMove(targetId){
   alert('✅ Трек перенесён в коробку «' + (tb ? tb.name : '') + '»');
 }
 
-/* ===== ИЗБРАННОЕ ===== */
+// === ИЗБРАННОЕ ===
 function addToFavorites(card){
   const item = collectItemData(card);
   if (!item.name){ alert('Введи название товара!'); return; }
@@ -500,7 +570,10 @@ function showFavorites(trackEl){
   window._favTargetTrack = trackEl;
   const fav = load(K.favorites, []);
   let html = `<div class="modal-head"><h2>${ic('star')} Избранные товары</h2><button class="modal-close" onclick="closeFavoritesModal()">${ic('x')}</button></div>`;
-  html += fav.length ? fav.map(f => `<div class="fav-item">${f.photos&&f.photos[0]?`<img src="${f.photos[0]}">`:''}<div class="fav-item-info"><div class="fav-item-name">${f.name}</div><div class="fav-item-meta">${f.priceCNY?f.priceCNY+' ¥ (общая)':''} ${f.qty?'· '+f.qty+' шт':''} ${f.weightTotal?'· '+f.weightTotal+' кг общ':''}</div></div><div class="fav-item-actions"><button class="btn-secondary btn-tiny" onclick="addFromFavorites(${f.id})" title="Добавить в трек">${ic('plus')}</button><button class="btn-danger btn-tiny" onclick="removeFromFavorites(${f.id})" title="Удалить">${ic('trash')}</button></div></div>`).join('') : `<p style="color:var(--text3);text-align:center;padding:12px 0;">Избранное пусто. Меню товара «⋮» → «В избранное».</p>`;
+  html += fav.length ? fav.map(f => {
+    const photo = f.photos && f.photos[0] && isSafeImageUrl(f.photos[0]) ? `<img src="${escapeHtml(f.photos[0])}">` : '';
+    return `<div class="fav-item">${photo}<div class="fav-item-info"><div class="fav-item-name">${escapeHtml(f.name)}</div><div class="fav-item-meta">${f.priceCNY?escapeHtml(f.priceCNY)+' ¥ (общая)':''} ${f.qty?'· '+escapeHtml(f.qty)+' шт':''} ${f.weightTotal?'· '+escapeHtml(f.weightTotal)+' кг общ':''}</div></div><div class="fav-item-actions"><button class="btn-secondary btn-tiny" onclick="addFromFavorites(${f.id})" title="Добавить в трек">${ic('plus')}</button><button class="btn-danger btn-tiny" onclick="removeFromFavorites(${f.id})" title="Удалить">${ic('trash')}</button></div></div>`;
+  }).join('') : `<p style="color:var(--text3);text-align:center;padding:12px 0;">Избранное пусто. Меню товара «⋮» → «В избранное».</p>`;
   document.getElementById('favoritesModalContent').innerHTML = html;
   document.getElementById('favoritesModal').classList.add('active');
 }
@@ -516,16 +589,25 @@ function moveItem(card){
   document.querySelectorAll('.track-card').forEach((t, idx) => {
     if (t.dataset.trackId == cur) return;
     has = true;
-    html += `<button class="btn-secondary" style="margin-bottom:8px;" onclick="doMoveItem('${t.dataset.trackId}')">${ic('box')} ${t.querySelector('.trackCode').value || 'Трек '+(idx+1)}</button>`;
+    html += `<button class="btn-secondary" style="margin-bottom:8px;" onclick="doMoveItem('${escapeHtml(t.dataset.trackId)}')">${ic('box')} ${escapeHtml(t.querySelector('.trackCode')?.value || 'Трек '+(idx+1))}</button>`;
   });
   if (!has) html += `<p style="color:var(--text3);text-align:center;padding:12px 0;">Нет других треков.</p>`;
   document.getElementById('moveModalContent').innerHTML = html;
   document.getElementById('moveModal').classList.add('active');
 }
-function doMoveItem(id){ const card=window._moveItemCard; if(!card) return; const t=document.querySelector(`.track-card[data-track-id="${id}"]`); if(!t) return; t.querySelector('.track-items-list').appendChild(card); saveCurrentBox(); closeMoveModal(); scheduleRecalc(); }
+function doMoveItem(id){ 
+  const card=window._moveItemCard; 
+  if(!card) return; 
+  const t=document.querySelector(`.track-card[data-track-id="${CSS.escape(id)}"]`); 
+  if(!t) return; 
+  t.querySelector('.track-items-list').appendChild(card); 
+  saveCurrentBox(); 
+  closeMoveModal(); 
+  scheduleRecalc(); 
+}
 function closeMoveModal(){ document.getElementById('moveModal').classList.remove('active'); window._moveItemCard=null; }
 
-/* ===== ФОТО ===== */
+// === ФОТО ===
 function handlePhotoSelect(input){
   const gallery = input.closest('.photos-gallery');
   const anchor = gallery.querySelector('.add-camera-btn');
@@ -549,14 +631,14 @@ function photoShift(btn, dir){
   saveCurrentBox();
 }
 function clearMarketplace(btn){ const row=btn.closest('.mp-row'); const inp=row.querySelector('input'); inp.value=''; updateMpIcon(inp); updateLinkButton(inp); saveCurrentBox(); }
-function duplicateItem(card){ addItem(card.closest('.track-card'), Object.assign(collectItemData(card), { name: card.querySelector('.itemName').value+' (копия)' })); saveCurrentBox(); }
+function duplicateItem(card){ addItem(card.closest('.track-card'), Object.assign(collectItemData(card), { name: (card.querySelector('.itemName')?.value || '')+' (копия)' })); saveCurrentBox(); }
 
 function filterItems(){
   const q = (document.getElementById('searchBox').value||'').toLowerCase();
   document.querySelectorAll('.item-card').forEach(card => {
-    const n = card.querySelector('.itemName').value.toLowerCase();
-    const note = card.querySelector('.itemNote').value.toLowerCase();
-    const tc = card.closest('.track-card').querySelector('.trackCode').value.toLowerCase();
+    const n = (card.querySelector('.itemName')?.value || '').toLowerCase();
+    const note = (card.querySelector('.itemNote')?.value || '').toLowerCase();
+    const tc = (card.closest('.track-card')?.querySelector('.trackCode')?.value || '').toLowerCase();
     card.style.display = (!q || n.includes(q) || note.includes(q) || tc.includes(q)) ? '' : 'none';
   });
   document.querySelectorAll('.track-card').forEach(t => { t.style.display = (!q || t.querySelectorAll('.item-card:not([style*="display: none"])').length) ? '' : 'none'; });
@@ -565,44 +647,56 @@ function filterItems(){
 function showMassRateModal(){ document.getElementById('massRateModal').classList.add('active'); }
 function closeMassRateModal(){ document.getElementById('massRateModal').classList.remove('active'); }
 function applyMassRate(){
-  const mode = document.querySelector('input[name="massRateMode"]:checked').value;
+  const mode = document.querySelector('input[name="massRateMode"]:checked')?.value;
   const rates = getBoxRates();
   if (!rates.cny){ alert('Заполни курс юаня коробки!'); return; }
   if (!confirm(`Пересчитать общие цены по курсу ¥ = ${rates.cny} ₽?`)) return;
   let n = 0;
   document.querySelectorAll('.item-card').forEach(card => {
     const crf = card.querySelector('.itemCustomRate');
-    const cr = parseFloat(crf.value);
-    const cny = parseFloat(card.querySelector('.itemPriceCNY').value)||0;
-    const rub = parseFloat(card.querySelector('.itemPriceRUB').value)||0;
+    const cr = crf ? parseFloat(crf.value) : 0;
+    const cny = parseFloat(card.querySelector('.itemPriceCNY')?.value)||0;
+    const rub = parseFloat(card.querySelector('.itemPriceRUB')?.value)||0;
     let up = false;
-    if (mode==='all'){ up=true; crf.value=''; }
-    else if (mode==='custom' && cr){ up=true; crf.value=''; }
+    if (mode==='all'){ up=true; if(crf) crf.value=''; }
+    else if (mode==='custom' && cr){ up=true; if(crf) crf.value=''; }
     else if (mode==='no-custom' && !cr) up=true;
-    if (up){ if(cny>0) card.querySelector('.itemPriceRUB').value=money2(cny*rates.cny); else if(rub>0) card.querySelector('.itemPriceCNY').value=money2(rub/rates.cny); n++; }
+    if (up){ 
+      if(cny>0) {
+        const rubInput = card.querySelector('.itemPriceRUB');
+        if(rubInput) rubInput.value=money2(cny*rates.cny);
+      } else if(rub>0) {
+        const cnyInput = card.querySelector('.itemPriceCNY');
+        if(cnyInput) cnyInput.value=money2(rub/rates.cny);
+      }
+      n++; 
+    }
     syncPerFromTotal(card);
   });
   saveCurrentBox(); closeMassRateModal(); scheduleRecalc();
   alert(`✅ Обновлено: ${n}`);
 }
 
-/* ===== СИНХРОНИЗАЦИЯ ЦЕН ===== */
+// === СИНХРОНИЗАЦИЯ ЦЕН ===
 function itemRate(row){ const el=row.querySelector('.itemCustomRate'); return (el && parseFloat(el.value)) || getBoxRates().cny; }
 function syncPerFromTotal(row){
-  const qty = parseInt(row.querySelector('.itemQty').value)||1;
-  const tC = parseFloat(row.querySelector('.itemPriceCNY').value)||0;
-  const tR = parseFloat(row.querySelector('.itemPriceRUB').value)||0;
-  const wT = parseFloat(row.querySelector('.itemWeightTotal').value)||0;
-  row.querySelector('.itemPricePerCNY').value = qty ? money2(tC/qty) : '';
-  row.querySelector('.itemPricePerRUB').value = qty ? money2(tR/qty) : '';
-  row.querySelector('.itemWeightPer').value = qty ? smart(wT/qty) : '';
+  const qty = parseInt(row.querySelector('.itemQty')?.value)||1;
+  const tC = parseFloat(row.querySelector('.itemPriceCNY')?.value)||0;
+  const tR = parseFloat(row.querySelector('.itemPriceRUB')?.value)||0;
+  const wT = parseFloat(row.querySelector('.itemWeightTotal')?.value)||0;
+  const perCNY = row.querySelector('.itemPricePerCNY');
+  const perRUB = row.querySelector('.itemPricePerRUB');
+  const weightPer = row.querySelector('.itemWeightPer');
+  if(perCNY) perCNY.value = qty ? money2(tC/qty) : '';
+  if(perRUB) perRUB.value = qty ? money2(tR/qty) : '';
+  if(weightPer) weightPer.value = qty ? smart(wT/qty) : '';
 }
-function onTotalCNY(inp){ const r=inp.closest('.item-card'); const v=parseFloat(inp.value)||0; const rate=itemRate(r); r.querySelector('.itemPriceRUB').value=rate?money2(v*rate):''; syncPerFromTotal(r); saveCurrentBox(); scheduleRecalc(); }
-function onTotalRUB(inp){ const r=inp.closest('.item-card'); const v=parseFloat(inp.value)||0; const rate=itemRate(r); r.querySelector('.itemPriceCNY').value=rate?money2(v/rate):''; syncPerFromTotal(r); saveCurrentBox(); scheduleRecalc(); }
-function onPerCNY(inp){ const r=inp.closest('.item-card'); const p=parseFloat(inp.value)||0; const q=parseInt(r.querySelector('.itemQty').value)||1; const rate=itemRate(r); const t=p*q; r.querySelector('.itemPriceCNY').value=money2(t); r.querySelector('.itemPriceRUB').value=rate?money2(t*rate):''; r.querySelector('.itemPricePerRUB').value=rate?money2(p*rate):''; saveCurrentBox(); scheduleRecalc(); }
-function onPerRUB(inp){ const r=inp.closest('.item-card'); const p=parseFloat(inp.value)||0; const q=parseInt(r.querySelector('.itemQty').value)||1; const rate=itemRate(r); const t=p*q; r.querySelector('.itemPriceRUB').value=money2(t); r.querySelector('.itemPriceCNY').value=rate?money2(t/rate):''; r.querySelector('.itemPricePerCNY').value=rate?money2(p/rate):''; saveCurrentBox(); scheduleRecalc(); }
-function onWeightTotal(inp){ const r=inp.closest('.item-card'); const q=parseInt(r.querySelector('.itemQty').value)||1; const w=parseFloat(inp.value)||0; r.querySelector('.itemWeightPer').value=q?smart(w/q):''; saveCurrentBox(); scheduleRecalc(); }
-function onWeightPer(inp){ const r=inp.closest('.item-card'); const q=parseInt(r.querySelector('.itemQty').value)||1; const p=parseFloat(inp.value)||0; r.querySelector('.itemWeightTotal').value=smart(p*q); saveCurrentBox(); scheduleRecalc(); }
+function onTotalCNY(inp){ const r=inp.closest('.item-card'); const v=parseFloat(inp.value)||0; const rate=itemRate(r); const rubInput=r.querySelector('.itemPriceRUB'); if(rubInput) rubInput.value=rate?money2(v*rate):''; syncPerFromTotal(r); saveCurrentBox(); scheduleRecalc(); }
+function onTotalRUB(inp){ const r=inp.closest('.item-card'); const v=parseFloat(inp.value)||0; const rate=itemRate(r); const cnyInput=r.querySelector('.itemPriceCNY'); if(cnyInput) cnyInput.value=rate?money2(v/rate):''; syncPerFromTotal(r); saveCurrentBox(); scheduleRecalc(); }
+function onPerCNY(inp){ const r=inp.closest('.item-card'); const p=parseFloat(inp.value)||0; const q=parseInt(r.querySelector('.itemQty')?.value)||1; const rate=itemRate(r); const t=p*q; const cnyInput=r.querySelector('.itemPriceCNY'); const rubInput=r.querySelector('.itemPriceRUB'); const perRUB=r.querySelector('.itemPricePerRUB'); if(cnyInput) cnyInput.value=money2(t); if(rubInput) rubInput.value=rate?money2(t*rate):''; if(perRUB) perRUB.value=rate?money2(p*rate):''; saveCurrentBox(); scheduleRecalc(); }
+function onPerRUB(inp){ const r=inp.closest('.item-card'); const p=parseFloat(inp.value)||0; const q=parseInt(r.querySelector('.itemQty')?.value)||1; const rate=itemRate(r); const t=p*q; const rubInput=r.querySelector('.itemPriceRUB'); const cnyInput=r.querySelector('.itemPriceCNY'); const perCNY=r.querySelector('.itemPricePerCNY'); if(rubInput) rubInput.value=money2(t); if(cnyInput) cnyInput.value=rate?money2(t/rate):''; if(perCNY) perCNY.value=rate?money2(p/rate):''; saveCurrentBox(); scheduleRecalc(); }
+function onWeightTotal(inp){ const r=inp.closest('.item-card'); const q=parseInt(r.querySelector('.itemQty')?.value)||1; const w=parseFloat(inp.value)||0; const weightPer=r.querySelector('.itemWeightPer'); if(weightPer) weightPer.value=q?smart(w/q):''; saveCurrentBox(); scheduleRecalc(); }
+function onWeightPer(inp){ const r=inp.closest('.item-card'); const q=parseInt(r.querySelector('.itemQty')?.value)||1; const p=parseFloat(inp.value)||0; const weightTotal=r.querySelector('.itemWeightTotal'); if(weightTotal) weightTotal.value=smart(p*q); saveCurrentBox(); scheduleRecalc(); }
 function onQtyChange(inp){
   const row = inp.closest('.item-card');
   const qty = parseInt(inp.value)||1;
@@ -610,9 +704,9 @@ function onQtyChange(inp){
   if (derived) derived.classList.toggle('opt-hidden', qty <= 1);
   syncPerFromTotal(row); saveCurrentBox(); scheduleRecalc();
 }
-function onCustomRateChange(inp){ const r=inp.closest('.item-card'); const v=parseFloat(r.querySelector('.itemPriceCNY').value)||0; const rate=itemRate(r); r.querySelector('.itemPriceRUB').value=rate?money2(v*rate):''; syncPerFromTotal(r); saveCurrentBox(); scheduleRecalc(); }
+function onCustomRateChange(inp){ const r=inp.closest('.item-card'); const v=parseFloat(r.querySelector('.itemPriceCNY')?.value)||0; const rate=itemRate(r); const rubInput=r.querySelector('.itemPriceRUB'); if(rubInput) rubInput.value=rate?money2(v*rate):''; syncPerFromTotal(r); saveCurrentBox(); scheduleRecalc(); }
 
-/* ===== КАРГО-КОМПАНИИ: адреса складов и ячейки ===== */
+// === КАРГО-КОМПАНИИ ===
 function cargoAddresses(c){ return (c.addresses && c.addresses.length) ? c.addresses : (c.address ? [{text:c.address}] : []); }
 function cargoCells(c){ return (c.cells && c.cells.length) ? c.cells : (c.cellCode ? [{text:c.cellCode}] : []); }
 
@@ -623,20 +717,20 @@ function renderCargoList(){
   c.innerHTML = list.map(cargo => {
     const addrs = cargoAddresses(cargo), cells = cargoCells(cargo);
     return `<div class="cargo-item">
-      <div class="cargo-header"><div class="cargo-name">${ic('truck')} ${cargo.name}</div><button class="btn-tiny btn-danger" onclick="deleteCargo(${cargo.id})">${ic('trash')}</button></div>
-      <div class="cargo-details">${ic('phone')} ${cargo.contacts||'контакты не указаны'}</div>
-      ${addrs.length?`<div class="tariff-list">${addrs.map(a=>`<div class="tariff-item"><div class="tariff-info"><div class="tariff-name">${ic('pin')} Склад</div><div class="tariff-price">${a.text}</div></div></div>`).join('')}</div>`:`<div class="cargo-details">${ic('pin')} адреса складов не указаны</div>`}
-      ${cells.length?`<div class="cargo-details">${ic('key')} Ячейки: ${cells.map(x=>x.text).join(', ')}</div>`:''}
-      ${cargo.tariffs&&cargo.tariffs.length?`<div class="tariff-list">${cargo.tariffs.map((t,i)=>`<div class="tariff-item"><div class="tariff-info"><div class="tariff-name">${ic('tag')} ${t.name}</div><div class="tariff-price">${formatNum(t.amount)} ${tariffSym(t.currency)}/кг</div></div><button class="btn-tiny btn-danger" onclick="deleteTariff(${cargo.id},${i})">${ic('x')}</button></div>`).join('')}</div>`:''}
+      <div class="cargo-header"><div class="cargo-name">${ic('truck')} ${escapeHtml(cargo.name)}</div><button class="btn-tiny btn-danger" onclick="deleteCargo(${cargo.id})">${ic('trash')}</button></div>
+      <div class="cargo-details">${ic('phone')} ${escapeHtml(cargo.contacts||'контакты не указаны')}</div>
+      ${addrs.length?`<div class="tariff-list">${addrs.map(a=>`<div class="tariff-item"><div class="tariff-info"><div class="tariff-name">${ic('pin')} Склад</div><div class="tariff-price">${escapeHtml(a.text)}</div></div></div>`).join('')}</div>`:`<div class="cargo-details">${ic('pin')} адреса складов не указаны</div>`}
+      ${cells.length?`<div class="cargo-details">${ic('key')} Ячейки: ${cells.map(x=>escapeHtml(x.text)).join(', ')}</div>`:''}
+      ${cargo.tariffs&&cargo.tariffs.length?`<div class="tariff-list">${cargo.tariffs.map((t,i)=>`<div class="tariff-item"><div class="tariff-info"><div class="tariff-name">${ic('tag')} ${escapeHtml(t.name)}</div><div class="tariff-price">${formatNum(t.amount)} ${tariffSym(t.currency)}/кг</div></div><button class="btn-tiny btn-danger" onclick="deleteTariff(${cargo.id},${i})">${ic('x')}</button></div>`).join('')}</div>`:''}
       <button class="btn-secondary btn-small" onclick="editCargo(${cargo.id})">${ic('pencil')} Редактировать</button>
     </div>`;
   }).join('');
 }
 
-function addrRowHTML(text){ return `<div class="tariff-form-row addr-row"><div style="display:flex;gap:5px;"><input type="text" class="addr-input" value="${(text||'').replace(/"/g,'&quot;')}" placeholder="Адрес склада" style="flex:1"><button class="btn-tiny btn-danger" onclick="this.closest('.addr-row').remove()">${ic('x')}</button></div></div>`; }
-function cellRowHTML(text){ return `<div class="tariff-form-row cell-row"><div style="display:flex;gap:5px;"><input type="text" class="cell-input" value="${(text||'').replace(/"/g,'&quot;')}" placeholder="Код ячейки, напр. A-123" style="flex:1"><button class="btn-tiny btn-danger" onclick="this.closest('.cell-row').remove()">${ic('x')}</button></div></div>`; }
+function addrRowHTML(text){ return `<div class="tariff-form-row addr-row"><div style="display:flex;gap:5px;"><input type="text" class="addr-input" value="${escapeHtml(text||'')}" placeholder="Адрес склада" style="flex:1"><button class="btn-tiny btn-danger" onclick="this.closest('.addr-row').remove()">${ic('x')}</button></div></div>`; }
+function cellRowHTML(text){ return `<div class="tariff-form-row cell-row"><div style="display:flex;gap:5px;"><input type="text" class="cell-input" value="${escapeHtml(text||'')}" placeholder="Код ячейки, напр. A-123" style="flex:1"><button class="btn-tiny btn-danger" onclick="this.closest('.cell-row').remove()">${ic('x')}</button></div></div>`; }
 function tariffRowHTML(t){
-  return `<div class="tariff-form-row"><input type="text" class="tariff-name-input" value="${t?t.name:''}" placeholder="Название тарифа"><div style="display:flex;gap:5px;"><input type="number" class="tariff-amount-input" value="${t?t.amount:''}" placeholder="Цена/кг" step="0.01" style="flex:1"><select class="tariff-currency-input" style="flex:0 0 72px;"><option value="CNY" ${t&&t.currency==='CNY'?'selected':''}>¥</option><option value="RUB" ${t&&t.currency==='RUB'?'selected':''}>₽</option><option value="USD" ${t&&t.currency==='USD'?'selected':''}>$</option><option value="USDT" ${t&&t.currency==='USDT'?'selected':''}>₮</option></select></div><button class="btn-tiny btn-danger" onclick="this.parentElement.remove()">${ic('x')}</button></div>`;
+  return `<div class="tariff-form-row"><input type="text" class="tariff-name-input" value="${t?escapeHtml(t.name):''}" placeholder="Название тарифа"><div style="display:flex;gap:5px;"><input type="number" class="tariff-amount-input" value="${t?escapeHtml(t.amount):''}" placeholder="Цена/кг" step="0.01" style="flex:1"><select class="tariff-currency-input" style="flex:0 0 72px;"><option value="CNY" ${t&&t.currency==='CNY'?'selected':''}>¥</option><option value="RUB" ${t&&t.currency==='RUB'?'selected':''}>₽</option><option value="USD" ${t&&t.currency==='USD'?'selected':''}>$</option><option value="USDT" ${t&&t.currency==='USDT'?'selected':''}>₮</option></select></div><button class="btn-tiny btn-danger" onclick="this.parentElement.remove()">${ic('x')}</button></div>`;
 }
 
 function showCargoForm(id){
@@ -646,8 +740,8 @@ function showCargoForm(id){
   const cells = cargo ? cargoCells(cargo) : [];
   c.innerHTML = `<div class="cargo-form">
     <h3>${ic(cargo?'pencil':'plus')} ${cargo?'Редактировать':'Новая'} карго</h3>
-    <label>${ic('pencil')} Название</label><input type="text" id="cargoName" value="${cargo?cargo.name:''}">
-    <label>${ic('phone')} Контакты</label><textarea id="cargoContacts">${cargo?cargo.contacts||'':''}</textarea>
+    <label>${ic('pencil')} Название</label><input type="text" id="cargoName" value="${cargo?escapeHtml(cargo.name):''}">
+    <label>${ic('phone')} Контакты</label><textarea id="cargoContacts">${cargo?escapeHtml(cargo.contacts||''):''}</textarea>
     <label>${ic('pin')} Адреса складов</label><div id="addrList">${addrs.map(a=>addrRowHTML(a.text)).join('')}</div>
     <button class="btn-secondary btn-small" onclick="addWarehouseAddress()">${ic('plus')} Адрес склада</button>
     <label style="margin-top:10px;">${ic('key')} Коды ячеек</label><div id="cellList">${cells.map(x=>cellRowHTML(x.text)).join('')}</div>
@@ -681,7 +775,13 @@ function saveCargo(id){
   save(K.cargo, list);
   document.getElementById('cargoFormContainer').innerHTML = '';
   renderCargoList();
-  if (currentBoxId){ const sel=document.getElementById('boxCargo'); const cur=sel.value; sel.innerHTML='<option value="">— Не выбрано —</option>'+list.map(c=>`<option value="${c.id}" ${String(c.id)===cur?'selected':''}>${c.name}</option>`).join(''); populateTariffSelect(cur, getSelectedTariff()); refreshCellCodes(); }
+  if (currentBoxId){ 
+    const sel=document.getElementById('boxCargo'); 
+    const cur=sel.value; 
+    sel.innerHTML='<option value="">— Не выбрано —</option>'+list.map(c=>`<option value="${c.id}" ${String(c.id)===cur?'selected':''}>${escapeHtml(c.name)}</option>`).join(''); 
+    populateTariffSelect(cur, getSelectedTariff()); 
+    refreshCellCodes(); 
+  }
 }
 function editCargo(id){ showCargoForm(id); }
 function deleteCargo(id){ if(!confirm('Удалить карго?')) return; save(K.cargo, load(K.cargo,[]).filter(c=>c.id!==id)); renderCargoList(); }
