@@ -446,13 +446,13 @@ function renderSub(){
   var frac=Math.max(0,Math.min(1,days/total));
   $('ringFg').style.strokeDashoffset=String(289*(1-frac));
   $('ringDays').textContent=days;
-  $('ringLabel').textContent=active?'дней подписки':'дней trial';
-  $('subPlan').textContent=active?tariffName(sub.tariff):(ti.trial?'Trial':'Бесплатный');
+  $('ringLabel').textContent=active?'дней подписки':'дней пробный период';
+  $('subPlan').textContent=active?tariffName(sub.tariff):(ti.trial?'Пробный период':'Бесплатный');
   $('subUntil').textContent=active?dstr(sub.until):'—';
   $('subRenew').textContent=sub.rebillId?'включено':'выключено';
-  $('pBadge').innerHTML=active?'<span class="badge ok">подписка активна</span>':(ti.trial?'<span class="badge warn">trial</span>':'<span class="badge info">бесплатный тариф</span>');
+  $('pBadge').innerHTML=active?'<span class="badge ok">подписка активна</span>':(ti.trial?'<span class="badge warn">пробный период</span>':'<span class="badge info">бесплатный тариф</span>');
   $('btnCancel').style.display=sub.rebillId?'block':'none';
-  $('trialNote').innerHTML=active?'':(ti.trial?'<div class="note warn" style="margin-top:12px">Trial: осталось '+ti.left+' дн. полного доступа. Оформите подписку, чтобы снять ограничения.</div>':'<div class="note bad" style="margin-top:12px">Бесплатный тариф: 1 коробка, без экспорта и печати. Подписка снимает ограничения.</div>');
+  $('trialNote').innerHTML=active?'':(ti.trial?'<div class="note warn" style="margin-top:12px">Прообный период: осталось '+ti.left+' дн. полного доступа. Оформите подписку, чтобы снять ограничения.</div>':'<div class="note bad" style="margin-top:12px">Бесплатный тариф: 1 коробка, без экспорта и печати. Подписка снимает ограничения.</div>');
 }
 function startPoll(){stopPoll();if($('pollTgl').checked){POLL=setInterval(function(){api('/pay/status').then(function(d){ME.sub=d.sub;ME.access=d.access;if(d.access)localStorage.setItem('cargo_access','1');else localStorage.removeItem('cargo_access');renderSub();}).catch(function(){});},60000);}}
 function stopPoll(){if(POLL){clearInterval(POLL);POLL=null;}}
