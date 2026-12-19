@@ -23,3 +23,24 @@
 
 ## Если что-то сломалось
 Вверху репозитория: **Commits → рядом с последним коммитом «…» → Revert**. Сайт вернётся к прошлой рабочей версии.
+
+cargo-calc.ru/
+├── cargo.html          ← заменяется (тонкая оболочка, грузит calc/*)
+├── index.html
+├── account.html
+├── admin.html
+├── pay.html
+├── nav.js              ← остаётся, его грузят все страницы
+├── styles.css          ← остаётся для старых страниц
+├── sale-config.js
+├── manifest.json
+├── app.js, box.js, calc.js, engine.js, money.js,
+│   icons.js, modal.js, export.js, labels.js,
+│   cart.js, cart-extra.js, check.js, perf.js, analytics.js   ← остаются, но больше не используются
+└── calc/               ← НОВАЯ папка, 6 новых файлов
+    ├── calc.css
+    ├── core.js
+    ├── engine.js
+    ├── views.js
+    ├── actions.js
+    └── app.js
