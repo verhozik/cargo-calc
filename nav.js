@@ -70,13 +70,12 @@
 
   var links = [
     ["index.html", "Главная", "index.html"],
-    ["cargo.html", "Калькулятор", "cargo.html"],
     ["index.html#price", "Тарифы", "pay.html"]
   ];
   if (IS_ADMIN) links.push(["admin.html", "Админка", "admin.html"]);
 
   var bar = document.createElement("header"); bar.id = "cnv";
-  var html = '<a class="cnv-brand" href="index.html"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>Карго Калькулятор</a>';
+  var html = '<a class="cnv-brand" href="cargo.html"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>Карго</a>';
   html += '<nav class="cnv-links">';
   links.forEach(function (l) {
     var on = (PAGE === l[2]) || (PAGE === "pay.html" && l[0] === "index.html#price");
