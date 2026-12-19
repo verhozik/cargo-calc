@@ -102,6 +102,11 @@ section .sub{text-align:center;color:var(--ink2);max-width:620px;margin:0 auto 3
 .feat:nth-child(6) .ic{background:var(--clay-s);color:var(--clay)}
 .feat h4{margin:0 0 6px;font-size:15px;color:var(--green-d)}
 .feat p{margin:0;font-size:13px;color:var(--ink2)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:960px;margin:0 auto}
+.step{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px;box-shadow:var(--shadow);animation:up .45s ease-out both;position:relative}
+.step .num{position:absolute;top:-14px;left:18px;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(63,107,76,.3)}
+.step h4{margin:10px 0 8px;font-size:15px;color:var(--green-d)}
+.step p{margin:0;font-size:13px;color:var(--ink2)}
 .contacts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:860px;margin:0 auto}
 .contact-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;box-shadow:var(--shadow)}
 .contact-card h3{margin:0 0 12px;font-size:14px;letter-spacing:.5px;text-transform:uppercase;color:var(--green-d)}
@@ -165,6 +170,17 @@ footer a{color:var(--ink2);margin:0 8px}
   </div>
 </section>
 
+<!-- КАК ЭТО РАБОТАЕТ -->
+<section>
+  <h2>Как это работает</h2>
+  <p class="sub">Три простых шага от регистрации до точного расчёта себестоимости.</p>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><h4>Регистрация</h4><p>Создайте аккаунт и получите 14 дней пробного периода с полным доступом ко всем функциям.</p></div>
+    <div class="step"><div class="num">2</div><h4>Добавьте товары</h4><p>Внесите товары из Китая: вес, цену, доставку. Калькулятор мгновенно посчитает себестоимость.</p></div>
+    <div class="step"><div class="num">3</div><h4>Получите результат</h4><p>Точная себестоимость, этикетки для маркировки, экспорт данных и синхронизация между устройствами.</p></div>
+  </div>
+</section>
+
 <!-- ТАРИФЫ -->
 <section id="price">
   <h2>Тарифы</h2>
@@ -214,7 +230,7 @@ footer a{color:var(--ink2);margin:0 8px}
   <div class="faq">
     <details><summary>Как работает пробный период?</summary><div class="bd">Первые 14 дней доступен полный функционал без ограничений. Затем включается бесплатный тариф: одна коробка, без экспорта и печати. Подписка снимает все ограничения и добавляет синхронизацию между устройствами.</div></details>
     <details><summary>Как отменить автосписание?</summary><div class="bd">В личном кабинете нажмите «Отключить автосписание». Доступ сохранится до конца оплаченного периода, данные и бэкапы не удаляются.</div></details>
-    <details><summary>Где хранятся мои данные?</summary><div class="bd">Расчёты хранятся в вашем браузере и, при активной подписке, синхронизируются с сервером в России. Бэкап можно скачать в личном кабинете и восстановить из файла.</div></details>
+    <details><summary>Где хранятся мои данные?</summary><div class="bd">Расчёты хранятся в вашем браузере и, при активной подписке, синхронизируются с сервером в России. Мы соблюдаем 152-ФЗ: все данные обрабатываются и хранятся исключительно на серверах в Российской Федерации. Бэкап можно скачать в личном кабинете и восстановить из файла.</div></details>
     <details><summary>Как работает реферальная программа?</summary><div class="bd">Поделитесь ссылкой из личного кабинета. После первой оплаты приглашённого вам начисляются бонусные дни подписки автоматически.</div></details>
     <details><summary>Что делать, если оплата не прошла?</summary><div class="bd">Проверьте баланс и лимиты карты, попробуйте ещё раз или напишите в поддержку. Списания без вашего согласия не происходят: автосписание можно отключить в любой момент.</div></details>
     <details><summary>Можно ли работать без интернета?</summary><div class="bd">Да. Калькулятор работает в браузере и сохраняет данные локально. Синхронизация с сервером происходит при подключении к сети.</div></details>
@@ -224,21 +240,12 @@ footer a{color:var(--ink2);margin:0 8px}
 <!-- FOOTER -->
 <footer>
   <div id="legalLine" style="margin-bottom:16px"></div>
-    <div style="margin-bottom: 24px;">
-    <a href="cargo.html" style="color:var(--ink2);margin:0 10px;text-decoration:none;font-weight:600">Калькулятор</a>
+  <div style="margin-bottom: 24px;">
+    <a href="cargo.html" style="color:var(--ink2);margin:0 10px;text-decoration:none;font-weight:600">Открыть калькулятор</a>
     <a href="account.html" style="color:var(--ink2);margin:0 10px;text-decoration:none;font-weight:600">Кабинет</a>
     <a href="admin.html" id="adminLink" style="color:var(--ink2);margin:0 10px;text-decoration:none;font-weight:600;display:none">Админка</a>
   </div>
-  <script>
-  (function(){
-    var email = localStorage.getItem('cargo_email') || '';
-    var admins = (window.SALE && window.SALE.admins) || [];
-    if (email && admins.indexOf(email) > -1) {
-      document.getElementById('adminLink').style.display = 'inline';
-    }
-  })();
-  </script>
-  <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);">
+  <div style="padding-top: 24px; border-top: 1px solid var(--line);">
     <p style="margin: 0 0 10px 0; font-weight: 600; color: var(--ink2);">ИП Верхозина И.С. | ИНН: 381009739206 | ОГРНИП: 322508100061052</p>
     <p style="margin: 0 0 10px 0;">
       <a href="privacy.html" style="color: var(--green-d); text-decoration: none; margin: 0 8px; border-bottom: 1px dashed var(--line);">Политика обработки персональных данных</a>
@@ -249,6 +256,15 @@ footer a{color:var(--ink2);margin:0 8px}
       Поддержка: <a href="mailto:iverhozina@mail.ru" style="color: var(--green-d); text-decoration: none; font-weight: 600;" id="supportFooterLink">iverhozina@mail.ru</a>
     </p>
   </div>
+  <script>
+  (function(){
+    var email = localStorage.getItem('cargo_email') || '';
+    var admins = (window.SALE && window.SALE.admins) || [];
+    if (email && admins.indexOf(email) > -1) {
+      document.getElementById('adminLink').style.display = 'inline';
+    }
+  })();
+  </script>
 </footer>
 
 </div>
@@ -267,7 +283,7 @@ footer a{color:var(--ink2);margin:0 8px}
     <div class="acts">
       <a class="btn ghost" id="bmSend" href="#" style="pointer-events:none;opacity:.45">Отправить заявку</a>
     </div>
-    <p style="font-size:12px;color:var(--ink3);margin-top:12px;text-align:center">После оплаты через Т-Банк доступ откроется автоматически.</p>
+    <p style="font-size:12px;color:var(--ink3);margin-top:12px;text-align:center">После оплаты через Т-Банк доступ откроется автоматически (пока заявка отправляется на email, скоро будет автоматическая оплата).</p>
   </div>
 </div>
 
@@ -360,7 +376,6 @@ footer a{color:var(--ink2);margin:0 8px}
     .catch(function () { render(); attachGoals(); });
 
   function attachGoals() {
-    // Кнопка демо с задержкой перехода, чтобы Метрика успела отправить событие
     var demoBtn = document.getElementById('demoBtn');
     if (demoBtn) {
       demoBtn.onclick = function (e) {
@@ -370,20 +385,17 @@ footer a{color:var(--ink2);margin:0 8px}
         return false;
       };
     }
-    // Кнопки тарифов — единая цель tariff_click
     document.querySelectorAll('#tariffs [data-buy]').forEach(function (btn) {
       btn.onclick = function (e) {
         if (typeof ym !== 'undefined') ym(115212869, 'reachGoal', 'tariff_click');
       };
     });
-    // Кнопка поддержки в карточке контактов
     var supportBtn = document.getElementById('supportBtn');
     if (supportBtn) {
       supportBtn.onclick = function () {
         if (typeof ym !== 'undefined') ym(115212869, 'reachGoal', 'support_click');
       };
     }
-    // Кнопка поддержки в футере
     var supportFooter = document.getElementById('supportFooterLink');
     if (supportFooter) {
       supportFooter.onclick = function () {
