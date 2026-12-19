@@ -49,19 +49,14 @@ a:hover{text-decoration:underline}
 .btn-track{background:var(--green);color:#fff;width:100%;padding:12px;border-radius:5px;border:none;font-weight:700;font-size:14px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-track:hover{filter:brightness(1.1)}
 
-/* ===== Шапка ===== */
 .topbar{height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(251,250,246,.92)}
 [data-theme="dark"] .topbar{background:rgba(28,33,27,.92)}
 .logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;color:var(--green-d);text-decoration:none}
 .logo svg{width:28px;height:28px;stroke:var(--green);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .topbar-right{margin-left:auto;display:flex;align-items:center;gap:16px}
 .trial-pill{background:var(--green-s);color:var(--green-d);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700}
-[data-theme="dark"] .trial-pill{background:var(--green-s);color:var(--green-d)}
 
-/* ===== Layout ===== */
 .app-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 64px);position:relative;z-index:1}
-
-/* ===== Sidebar ===== */
 .sidebar{background:var(--surface);border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto}
 .sb-section{margin-bottom:20px}
 .sb-title{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);padding:0 12px;margin-bottom:8px;font-weight:700}
@@ -72,21 +67,17 @@ a:hover{text-decoration:underline}
 .sb-item .cnt{margin-left:auto;font-size:11px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 8px;color:var(--ink2)}
 .sb-item.active .cnt{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3);color:#fff}
 
-/* ===== Main ===== */
 .main{padding:28px;overflow-y:auto}
 .page-head{margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .page-title{font-size:26px;font-weight:800;color:var(--green-d);margin:0;letter-spacing:-.3px}
 .page-sub{color:var(--ink2);font-size:13px;margin-top:4px}
 
-/* ===== Cards ===== */
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:var(--shadow);animation:up .45s ease-out both;margin-bottom:16px}
 .card h3{margin:0 0 16px;font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:var(--green-d);display:flex;align-items:center;gap:8px;font-weight:700}
 .card h3 svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-/* ===== Forms ===== */
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-.form-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .full{grid-column:1/-1}
 .field{display:flex;flex-direction:column;gap:5px}
 .field label{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink2)}
@@ -98,18 +89,9 @@ a:hover{text-decoration:underline}
 .input-row input,.input-row select{flex:1}
 .input-row .addon{padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--ink2);font-size:13px;font-weight:700;display:flex;align-items:center;white-space:nowrap}
 
-/* ===== Tabs (внутри режимов) ===== */
-.tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px}
-.tab{flex:1;padding:10px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2);text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;border:none;background:none}
-.tab:hover{background:var(--green-s);color:var(--green-d)}
-.tab.active{background:var(--green);color:#fff}
-.tab svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
-
-/* ===== Modes ===== */
 .mode{display:none}
 .mode.active{display:block;animation:up .4s ease-out}
 
-/* ===== Boxes list ===== */
 .boxes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .box-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:8px;padding:16px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
 .box-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(38,37,31,.12)}
@@ -119,7 +101,6 @@ a:hover{text-decoration:underline}
 .empty-state{text-align:center;padding:40px 20px;color:var(--ink3)}
 .empty-state svg{width:48px;height:48px;stroke:currentColor;fill:none;stroke-width:1.5;margin-bottom:12px;opacity:.5}
 
-/* ===== Track cards ===== */
 .track-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:12px;overflow:hidden}
 .track-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);cursor:pointer}
 .track-head:hover{background:var(--green-s)}
@@ -138,7 +119,6 @@ a:hover{text-decoration:underline}
 .track-items-list{display:flex;flex-direction:column;gap:10px}
 .track-items-actions{margin-top:12px}
 
-/* ===== Item cards ===== */
 .item-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;position:relative}
 .item-card.defect{border-color:var(--clay);background:var(--clay-s)}
 .item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
@@ -170,11 +150,10 @@ a:hover{text-decoration:underline}
 .mp-link-actions{display:flex;gap:4px}
 .btn-tiny{padding:5px 8px;border:none;border-radius:4px;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .btn-info{background:var(--steel-s);color:var(--steel)}
-.btn-danger{background:var(--clay-s);color:var(--clay)}
+.btn-danger-tiny{background:var(--clay-s);color:var(--clay)}
 .item-live{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--ink2)}
 .opt-hidden{display:none!important}
 
-/* ===== Cargo list ===== */
 .cargo-item{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
 .cargo-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .cargo-name{font-weight:700;color:var(--green-d);display:flex;align-items:center;gap:8px}
@@ -195,7 +174,6 @@ a:hover{text-decoration:underline}
 .tariff-form-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
 .tariff-form-row input,.tariff-form-row select{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:5px;background:var(--card);font-size:13px}
 
-/* ===== History, Favorites ===== */
 .fav-item,.history-item{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
 .fav-item img{width:48px;height:48px;border-radius:6px;object-fit:cover}
 .fav-item-info{flex:1;min-width:0}
@@ -203,7 +181,6 @@ a:hover{text-decoration:underline}
 .fav-item-meta{font-size:11px;color:var(--ink2)}
 .fav-item-actions{display:flex;gap:6px}
 
-/* ===== Settings ===== */
 .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .toggle-row:last-child{border-bottom:none}
 .toggle-row span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
@@ -216,7 +193,6 @@ a:hover{text-decoration:underline}
 .switch input:checked + .slider{background:var(--green)}
 .switch input:checked + .slider:before{transform:translateX(18px)}
 
-/* ===== Dropdowns ===== */
 .dd-wrap{position:relative;display:inline-block}
 .dropdown{position:absolute;top:100%;right:0;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px rgba(38,37,31,.15);min-width:200px;z-index:100;display:none;padding:6px}
 .dropdown.open{display:block;animation:up .2s ease-out}
@@ -227,7 +203,6 @@ a:hover{text-decoration:underline}
 .dd-item.danger:hover{background:var(--clay-s)}
 .dd-sep{height:1px;background:var(--line);margin:6px 0}
 
-/* ===== Search ===== */
 .search-bar{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
 .search-bar svg{width:18px;height:18px;stroke:var(--ink3);fill:none;stroke-width:1.8;flex:none}
 .search-bar input{border:none;background:transparent;padding:8px;font-size:14px;flex:1}
@@ -244,13 +219,11 @@ a:hover{text-decoration:underline}
 .search-badge.track{background:var(--amber-s);color:var(--amber)}
 .search-result-price{font-weight:700;color:var(--green);font-size:13px;white-space:nowrap}
 
-/* ===== Scroll buttons ===== */
 .scroll-btns{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:50}
 .scroll-btns button{width:42px;height:42px;border-radius:50%;border:none;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(63,107,76,.35);display:flex;align-items:center;justify-content:center;transition:all .15s}
 .scroll-btns button:hover{background:var(--green-d);transform:translateY(-2px)}
 .scroll-btns button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 
-/* ===== Modals ===== */
 .modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;background:var(--scrim);backdrop-filter:blur(4px)}
 .modal.active{display:flex;animation:fade .25s ease-out}
 .modal-content{background:var(--card);border-radius:10px;padding:24px;max-width:500px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:up .3s ease-out}
@@ -264,7 +237,6 @@ a:hover{text-decoration:underline}
 .radio-group label{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
 .radio-group input{width:auto;margin:0}
 
-/* ===== Photo viewer ===== */
 .pv{background:rgba(0,0,0,.92)}
 .pv img{max-width:90vw;max-height:90vh;object-fit:contain}
 .pv-close{position:absolute;top:20px;right:20px;background:rgba(255,255,255,.15);border:none;color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -275,25 +247,22 @@ a:hover{text-decoration:underline}
 .pv-prev:hover,.pv-next:hover{background:rgba(255,255,255,.3)}
 .pv-counter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:6px 14px;border-radius:20px;font-size:13px}
 
-/* ===== PDF loader ===== */
 .pdf-loader{position:fixed;inset:0;z-index:300;background:var(--scrim);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;font-weight:600}
 .pdf-loader.on{display:flex}
 .spinner{width:40px;height:40px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ===== Responsive ===== */
 @media(max-width:900px){
 .app-layout{grid-template-columns:1fr}
 .sidebar{position:fixed;left:0;top:64px;bottom:0;width:240px;transform:translateX(-100%);transition:transform .25s;z-index:30;box-shadow:var(--shadow)}
 .sidebar.open{transform:none}
-.form-grid,.form-grid-3,.form-grid-4{grid-template-columns:1fr}
+.form-grid,.form-grid-3{grid-template-columns:1fr}
 .track-fields-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 
-<!-- ===== ЗАЩИТА ===== -->
 <div id="accessGate" style="position:fixed;inset:0;background:var(--bg);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;">
   <div style="background:var(--card);border-radius:10px;max-width:440px;width:100%;padding:32px;box-shadow:var(--shadow);text-align:center">
     <h2 style="margin:0 0 12px;color:var(--green-d);font-size:22px">Карго Калькулятор</h2>
@@ -344,7 +313,6 @@ a:hover{text-decoration:underline}
 })();
 </script>
 
-<!-- ===== SVG icons ===== -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
 <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></symbol>
 <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 7h12l1.2 13H4.8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></symbol>
@@ -398,21 +366,17 @@ a:hover{text-decoration:underline}
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
 </svg>
 
-<!-- ===== TOPBAR ===== -->
 <header class="topbar">
   <a href="index.html" class="logo">
     <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
     Карго Калькулятор
   </a>
   <div class="topbar-right">
-    <span class="trial-pill" id="trialPill">Trial: 14 дн.</span>
+    <span class="trial-pill" id="trialPill">Пробный период: 14 дн.</span>
   </div>
 </header>
 
-<!-- ===== APP LAYOUT ===== -->
 <div class="app-layout">
-
-  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sb-section">
       <div class="sb-title">Работа</div>
@@ -449,17 +413,13 @@ a:hover{text-decoration:underline}
     </div>
   </aside>
 
-  <!-- MAIN -->
   <main class="main">
-
-    <!-- SEARCH -->
     <div class="search-bar">
       <svg><use href="#i-search"/></svg>
       <input type="text" id="globalSearchInput" placeholder="Поиск по всем товарам, заметкам, трекам…" oninput="globalSearch()">
     </div>
     <div id="globalSearchResults" class="search-results"></div>
 
-    <!-- MODE: BOXES LIST -->
     <div id="modeboxes" class="mode active">
       <div class="page-head">
         <div>
@@ -474,7 +434,6 @@ a:hover{text-decoration:underline}
       <div id="boxesList" class="boxes-grid"></div>
     </div>
 
-    <!-- MODE: BOX EDIT -->
     <div id="modeBoxEdit" class="mode">
       <div class="page-head">
         <div>
@@ -590,19 +549,17 @@ a:hover{text-decoration:underline}
 
         <div class="card">
           <h3><svg><use href="#i-wallet"/></svg>Общие расходы на перевозку</h3>
-          <div class="form-grid">
-            <div class="field full">
-              <label>Карго</label>
-              <div class="input-row">
-                <input type="number" id="boxCargoTotal" placeholder="0" step="0.01">
-                <select id="boxCargoTotalCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select>
-                <button class="btn-secondary sm" onclick="toggleCargoSub()" title="Развернуть расходы карго">
-                  <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><use href="#i-chev-d"/></svg>
-                </button>
-              </div>
+          <div class="field full" style="margin-bottom:12px">
+            <label>Карго</label>
+            <div class="input-row">
+              <input type="number" id="boxCargoTotal" placeholder="0" step="0.01">
+              <select id="boxCargoTotalCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select>
+              <button class="btn-secondary sm" onclick="toggleCargoSub()" title="Развернуть расходы карго">
+                <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><use href="#i-chev-d"/></svg>
+              </button>
             </div>
           </div>
-          <div id="cargoSubWrap" class="opt-hidden" style="padding:12px 0 0 14px;border-left:3px solid var(--line);margin:12px 0 0 6px">
+          <div id="cargoSubWrap" class="opt-hidden" style="padding:10px 0 0 12px;border-left:3px solid var(--line);margin:10px 0 0 6px">
             <div class="form-grid">
               <div class="field"><label>Доставка</label><div class="input-row"><input type="number" id="boxCargoDel" placeholder="0" step="0.01"><select id="boxCargoDelCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
               <div class="field"><label>Упаковка</label><div class="input-row"><input type="number" id="boxCargoPack" placeholder="0" step="0.01"><select id="boxCargoPackCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
@@ -638,7 +595,6 @@ a:hover{text-decoration:underline}
       </div>
     </div>
 
-    <!-- MODE: A (Товар) -->
     <div id="modeA" class="mode">
       <div class="page-head">
         <div>
@@ -674,7 +630,6 @@ a:hover{text-decoration:underline}
       </div>
     </div>
 
-    <!-- MODE: G (Карго) -->
     <div id="modeG" class="mode">
       <div class="page-head">
         <div>
@@ -692,7 +647,6 @@ a:hover{text-decoration:underline}
       <div id="cargoFormContainer"></div>
     </div>
 
-    <!-- MODE: H (История) -->
     <div id="modeH" class="mode">
       <div class="page-head">
         <div>
@@ -705,7 +659,6 @@ a:hover{text-decoration:underline}
       </div>
     </div>
 
-    <!-- MODE: F (Избранное) -->
     <div id="modeF" class="mode">
       <div class="page-head">
         <div>
@@ -718,7 +671,6 @@ a:hover{text-decoration:underline}
       </div>
     </div>
 
-    <!-- MODE: C (Настройки) -->
     <div id="modeC" class="mode">
       <div class="page-head">
         <div>
@@ -764,21 +716,17 @@ a:hover{text-decoration:underline}
       </div>
     </div>
 
-    <!-- MODE: SEARCH -->
     <div id="modesearch" class="mode">
       <div class="card"><p class="field-hint">Поиск переехал в строку сверху.</p></div>
     </div>
-
   </main>
 </div>
 
-<!-- SCROLL BUTTONS -->
 <div class="scroll-btns">
   <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Наверх"><svg><use href="#i-chev-u"/></svg></button>
   <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})" title="Вниз"><svg><use href="#i-chev-d"/></svg></button>
 </div>
 
-<!-- MODALS -->
 <div id="photoModal" class="modal pv" onclick="if(event.target===this)closePhotoModal()">
   <button class="pv-close" onclick="closePhotoModal()"><svg><use href="#i-x"/></svg></button>
   <button class="pv-prev" onclick="pvStep(-1)">‹</button>
@@ -828,7 +776,6 @@ a:hover{text-decoration:underline}
 <script src="analytics.js"></script>
 
 <script>
-/* ===== Sidebar active state ===== */
 (function(){
   var orig=window.switchMode;
   window.switchMode=function(m){
@@ -843,7 +790,6 @@ a:hover{text-decoration:underline}
       if(el)el.textContent=cnt;
     }
   };
-  /* mobile sidebar toggle via burger in nav.js */
   document.addEventListener('click',function(e){
     if(e.target.closest('.cnv-burger')){
       document.getElementById('sidebar').classList.toggle('open');
@@ -851,141 +797,52 @@ a:hover{text-decoration:underline}
   });
 })();
 </script>
+
 <style>
-/* Убираем все иконки-подсказки "i" в кружочке */
-.ux-i {
-  display: none !important;
-}
-#uxTip {
-  display: none !important;
-}
-<style>
-/* ===== ОТКЛЮЧАЕМ ПЛИТКИ И КНОПКИ УПРАВЛЕНИЯ ===== */
+/* ===== скрываем всё, что создаёт calc.js для плиток ===== */
+#boxTiles,#uxTileBar,#uxHidden,.ux-toolbar,.ux-i,#uxTip,.uxt-t,.ux-namebar,.ux-sum,.ux-logobox,#saveChip,#upToast{display:none!important}
 
-/* Скрываем весь тулбар плиток */
-#uxTileBar,
-#uxHidden,
-.ux-toolbar {
-  display: none !important;
-}
+/* ===== карточки под своими заголовками ===== */
+#modeBoxEdit .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(38,37,31,.06)}
+#modeBoxEdit .card>h3{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--green-d);margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--green-s)}
+#modeBoxEdit .card>h3 svg{width:16px;height:16px;stroke:var(--green);fill:none;stroke-width:1.8}
 
-/* Скрываем кнопки ↔ и 👁 во всех возможных местах */
-.uxt-t,
-.uxt-t button,
-button[data-tw],
-button[data-th],
-.uxt-h button,
-.uxt button[title*="Ширина"],
-.uxt button[title*="Скрыть"] {
-  display: none !important;
-}
+/* ===== поля ===== */
+#modeBoxEdit label{font-size:11px;font-weight:600;color:var(--ink2);margin:0 0 4px;display:block}
+#modeBoxEdit label svg{width:12px;height:12px;stroke:var(--ink3);fill:none;stroke-width:1.8;vertical-align:-1px;margin-right:3px}
+#modeBoxEdit input,#modeBoxEdit select,#modeBoxEdit textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;box-sizing:border-box}
+#modeBoxEdit input:focus,#modeBoxEdit select:focus,#modeBoxEdit textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-s);outline:none}
 
-/* Убираем лишние подписи под заголовками плиток */
-.uxt .field-hint,
-.uxt .hint {
-  display: none !important;
-}
+/* ===== курсы: один блок, три колонки ===== */
+#modeBoxEdit .form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:6px}
 
-/* Делаем плитки компактными */
-.uxt {
-  padding: 6px 10px !important;
-  margin-bottom: 4px !important;
-  border: 1px solid var(--line) !important;
-  border-radius: 6px !important;
-  background: var(--surface) !important;
-}
+/* ===== двухколоночные группы ===== */
+#modeBoxEdit .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+#modeBoxEdit .form-grid>.field{display:flex;flex-direction:column;gap:4px}
 
-.uxt-h {
-  margin-bottom: 2px !important;
-}
+/* ===== расходы ===== */
+#modeBoxEdit #cargoSubWrap{padding:10px 0 0 12px;border-left:3px solid var(--line);margin:10px 0 0 6px}
 
-.uxt-l {
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  color: var(--ink2) !important;
-  text-transform: none !important;
-  letter-spacing: 0 !important;
-}
+/* ===== подсказки ===== */
+#modeBoxEdit .hint,#modeBoxEdit .field-hint{font-size:11px;color:var(--ink3);font-style:italic;margin:8px 0 0;padding-left:12px;border-left:2px solid var(--amber-s)}
 
-.uxt-b input,
-.uxt-b select {
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  color: var(--green-d) !important;
-  padding: 6px 8px !important;
-}
-
-/* Широкие плитки на всю ширину */
-.uxt.w2,
-.uxt.w3 {
-  grid-column: 1 / -1 !important;
-}
-
-/* Сетка плиток: 2 колонки */
-#boxTiles {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 6px !important;
-}
-
-@media (max-width: 700px) {
-  #boxTiles {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-/* ===== ЗАМЕНА "TRIAL" НА "ПРОБНЫЙ ПЕРИОД" ===== */
-/* Визуально через CSS — скрываем старое слово */
-#trialCounterBar b:first-child,
-#freeTierBar b:first-child {
-  visibility: hidden;
-  position: relative;
-}
-#trialCounterBar b:first-child::after,
-#freeTierBar b:first-child::after {
-  visibility: visible;
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-#trialCounterBar b:first-child::after {
-  content: "Пробный период";
-}
-#freeTierBar b:first-child::after {
-  content: "Бесплатный тариф";
+/* ===== адаптив ===== */
+@media(max-width:700px){
+  #modeBoxEdit .form-grid-3,#modeBoxEdit .form-grid{grid-template-columns:1fr}
 }
 </style>
 
 <script>
-// Замена "Trial" на "Пробный период" в полоске и pill-индикаторе
 (function(){
-  function replaceTrial(){
-    // Полоска trial
-    var bar = document.getElementById('trialCounterBar');
-    if (bar) {
-      var html = bar.innerHTML;
-      if (html.indexOf('Trial:') > -1) {
-        bar.innerHTML = html.replace(/Trial:/g, 'Пробный период:');
-      }
-    }
-    // Pill в шапке
-    var pill = document.getElementById('trialPill');
-    if (pill && pill.textContent.indexOf('Trial') > -1) {
-      pill.textContent = pill.textContent.replace(/Trial/g, 'Пробный период');
-    }
-    // Любые другие вхождения в body
-    document.querySelectorAll('*').forEach(function(el){
-      if (el.children.length === 0 && el.textContent && el.textContent.indexOf('Trial') > -1) {
-        el.textContent = el.textContent.replace(/Trial/g, 'Пробный период');
-      }
-    });
+  function fix(){
+    var bar=document.getElementById('trialCounterBar');
+    if(bar)bar.innerHTML=bar.innerHTML.replace(/Trial:/g,'Пробный период:');
+    var pill=document.getElementById('trialPill');
+    if(pill)pill.textContent=pill.textContent.replace(/Trial/g,'Пробный период');
   }
-  // Запускаем сразу и потом при изменениях DOM
-  replaceTrial();
-  var obs = new MutationObserver(replaceTrial);
-  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  fix();
+  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
-
 </body>
 </html>
