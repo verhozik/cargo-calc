@@ -224,11 +224,20 @@ footer a{color:var(--ink2);margin:0 8px}
 <!-- FOOTER -->
 <footer>
   <div id="legalLine" style="margin-bottom:16px"></div>
-  <div style="margin-bottom: 24px;">
+    <div style="margin-bottom: 24px;">
     <a href="cargo.html" style="color:var(--ink2);margin:0 10px;text-decoration:none;font-weight:600">Калькулятор</a>
     <a href="account.html" style="color:var(--ink2);margin:0 10px;text-decoration:none;font-weight:600">Кабинет</a>
-    <a href="admin.html" style="color:var(--ink2);margin:0 10px;text-decoration:none;font-weight:600">Админка</a>
+    <a href="admin.html" id="adminLink" style="color:var(--ink2);margin:0 10px;text-decoration:none;font-weight:600;display:none">Админка</a>
   </div>
+  <script>
+  (function(){
+    var email = localStorage.getItem('cargo_email') || '';
+    var admins = (window.SALE && window.SALE.admins) || [];
+    if (email && admins.indexOf(email) > -1) {
+      document.getElementById('adminLink').style.display = 'inline';
+    }
+  })();
+  </script>
   <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);">
     <p style="margin: 0 0 10px 0; font-weight: 600; color: var(--ink2);">ИП Верхозина И.С. | ИНН: 381009739206 | ОГРНИП: 322508100061052</p>
     <p style="margin: 0 0 10px 0;">
