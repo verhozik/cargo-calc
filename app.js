@@ -63,7 +63,7 @@ function showTrialCounter(daysLeft) {
     bar.style.cssText = 'position:sticky;top:0;z-index:300;background:#E4EDE5;color:#2F5239;border:1px solid #3F6B4C;border-radius:3px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.45';
     document.body.insertBefore(bar, document.body.firstChild);
   }
-  bar.innerHTML = '<b>Trial:</b> осталось ' + daysLeft + ' дн. полного доступа. <a href="index.html#price" style="color:#2F5239;font-weight:600;">Оформить подписку →</a>';
+  bar.innerHTML = '<b>Пробный период:</b> осталось ' + daysLeft + ' дн. полного доступа. <a href="index.html#price" style="color:#2F5239;font-weight:600;">Оформить подписку →</a>';
 }
 
 function showFreeTierLimits() {
