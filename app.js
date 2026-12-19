@@ -101,16 +101,22 @@ function addLockIcons(){
 }
 
 /* ---- сохранение с проверкой лимитов и синхронизацией ---- */
-const save = (k,d) => { 
-  try { 
-    localStorage.setItem(k, JSON.stringify(d)); 
+const save = (k,d) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(d));
     checkDemoLimits();
-    syncToServer(); 
-    return true; 
-  } 
-  catch(e) { alert('Не удалось сохранить: '+e.message); return false; } 
+    syncToServer();
+    return true;
+  } catch(e) {
+    // Специальная обработка переполнения хранилища (QuotaExceededError)
+    if (e.name === 'QuotaExceededError' || e.code === 22) {
+      alert('⚠️ Память браузера заполнена.\n\nУдалите старые завершенные коробки или оформите подписку, чтобы включить облачную синхронизацию и снять ограничения.');
+    } else {
+      alert('Не удалось сохранить данные: ' + e.message);
+    }
+    return false;
+  }
 };
-
 function syncToServer(){
   var token = localStorage.getItem('cargo_token');
   if (!token) return;
@@ -466,7 +472,17 @@ function initApp(){
     if (typeof syncToServer === 'function') syncToServer();
     if (typeof renderCargoList === 'function') renderCargoList();
     checkDemoLimits();
-    setTimeout(addLockIcons, 1000);
+setTimeout(addLockIcons, 1000);
+
+// === ДОБАВЛЕНО: Регистрация Service Worker для оффлайн-режима ===
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('SW зарегистрирован успешно:', reg.scope))
+      .catch(err => console.log('Ошибка регистрации SW:', err));
+  });
+}
+// ==================================================================
     setInterval(addLockIcons, 5000);
   } catch(e){ showFatal(e.message); console.error(e); }
   function loadFromServer(){
