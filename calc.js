@@ -980,6 +980,7 @@ setTimeout(fixPhotos, 60);
     return t;
   }
   function buildTiles() {
+    return;
     var host = document.getElementById("boxInfoWrap"); if (!host) return;
     if (document.getElementById("boxTiles")) { applyTiles(); return; }
     var grid = document.createElement("div"); grid.id = "boxTiles";
