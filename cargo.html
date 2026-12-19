@@ -5,107 +5,346 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Карго Калькулятор</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4A7C59">
-<link rel="stylesheet" href="styles.css?v=10">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<meta name="theme-color" content="#3F6B4C">
+<style>
+:root{
+--bg:#F2F0E9;--surface:#FBFAF6;--card:#fff;--ink:#26251F;--ink2:#6B675B;--ink3:#9B9689;--line:#E0DBCC;
+--green:#3F6B4C;--green-d:#2F5239;--green-s:#E4EDE5;--amber:#C08A2E;--amber-s:#F7EEDC;--clay:#B4503C;--clay-s:#F7E7E3;
+--steel:#3E6B8A;--steel-s:#E3EBF1;--teal:#2E7C6F;--plum:#7A4A6B;--moss:#6B8F3E;--scrim:rgba(38,37,31,.45);
+--grad:linear-gradient(135deg,#3F6B4C,#6B8F3E 55%,#C08A2E);--shadow:0 10px 30px rgba(38,37,31,.10);
+}
+[data-theme="dark"]{
+--bg:#141813;--surface:#1C211B;--card:#232922;--ink:#E8E5D9;--ink2:#9BA99B;--ink3:#6E7A6E;--line:#333A2F;
+--green:#7FB08A;--green-d:#9CC7A6;--green-s:#222C24;--amber:#D9A93F;--amber-s:#2E2A1D;--clay:#D0704C;--clay-s:#3A241C;
+--steel:#7FA6C4;--steel-s:#1E2830;--teal:#5FA89B;--plum:#B08AA0;--moss:#93B36A;--scrim:rgba(0,0,0,.62);
+--shadow:0 12px 34px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;transition:background .25s,color .25s}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(720px 340px at 8% -6%,rgba(63,107,76,.12),transparent 60%),radial-gradient(640px 320px at 94% 2%,rgba(192,138,46,.12),transparent 62%),radial-gradient(560px 420px at 50% 108%,rgba(62,107,138,.09),transparent 60%);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0)}to{transform:translate3d(2%,2%,0)}}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{scrollbar-width:thin;scrollbar-color:var(--green) var(--surface)}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--surface)}
+*::-webkit-scrollbar-thumb{background:var(--green);border:2px solid var(--surface);border-radius:6px}
+*::-webkit-scrollbar-thumb:hover{background:var(--amber)}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:10px 11px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--amber);outline-offset:1px}
+a{color:var(--green-d);text-decoration:none}
+a:hover{text-decoration:underline}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.btn{border:none;border-radius:5px;padding:11px 20px;font-weight:700;color:#fff;background:var(--grad);transition:filter .15s,transform .1s;box-shadow:0 4px 14px rgba(63,107,76,.25);display:inline-block;text-align:center}
+.btn:hover{filter:brightness(1.08);text-decoration:none} .btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--green-d);border:1.5px solid var(--green);box-shadow:none}
+.btn.ghost:hover{background:var(--green-s)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn-secondary{background:var(--card);color:var(--green-d);border:1.5px solid var(--green);box-shadow:none}
+.btn-secondary:hover{background:var(--green-s)}
+.btn-danger{background:var(--clay);color:#fff}
+.btn-danger:hover{filter:brightness(1.1)}
+.btn-track{background:var(--green);color:#fff;width:100%;padding:12px;border-radius:5px;border:none;font-weight:700;font-size:14px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-track:hover{filter:brightness(1.1)}
+
+/* ===== Шапка ===== */
+.topbar{height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(251,250,246,.92)}
+[data-theme="dark"] .topbar{background:rgba(28,33,27,.92)}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;color:var(--green-d);text-decoration:none}
+.logo svg{width:28px;height:28px;stroke:var(--green);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.trial-pill{background:var(--green-s);color:var(--green-d);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700}
+[data-theme="dark"] .trial-pill{background:var(--green-s);color:var(--green-d)}
+
+/* ===== Layout ===== */
+.app-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 64px);position:relative;z-index:1}
+
+/* ===== Sidebar ===== */
+.sidebar{background:var(--surface);border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto}
+.sb-section{margin-bottom:20px}
+.sb-title{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);padding:0 12px;margin-bottom:8px;font-weight:700}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;color:var(--ink2);cursor:pointer;font-size:14px;font-weight:600;transition:all .15s;text-decoration:none;border:none;background:none;width:100%;text-align:left}
+.sb-item:hover{background:var(--green-s);color:var(--green-d)}
+.sb-item.active{background:var(--green);color:#fff}
+.sb-item svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sb-item .cnt{margin-left:auto;font-size:11px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 8px;color:var(--ink2)}
+.sb-item.active .cnt{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3);color:#fff}
+
+/* ===== Main ===== */
+.main{padding:28px;overflow-y:auto}
+.page-head{margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-title{font-size:26px;font-weight:800;color:var(--green-d);margin:0;letter-spacing:-.3px}
+.page-sub{color:var(--ink2);font-size:13px;margin-top:4px}
+
+/* ===== Cards ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:var(--shadow);animation:up .45s ease-out both;margin-bottom:16px}
+.card h3{margin:0 0 16px;font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:var(--green-d);display:flex;align-items:center;gap:8px;font-weight:700}
+.card h3 svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Forms ===== */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.form-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink2)}
+.field label svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;vertical-align:-2px;margin-right:3px}
+.field input,.field select,.field textarea{padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;transition:all .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-s);outline:none}
+.field .hint{font-size:11px;color:var(--ink3);margin-top:3px;font-style:italic}
+.input-row{display:flex;gap:8px;align-items:stretch}
+.input-row input,.input-row select{flex:1}
+.input-row .addon{padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--ink2);font-size:13px;font-weight:700;display:flex;align-items:center;white-space:nowrap}
+
+/* ===== Tabs (внутри режимов) ===== */
+.tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px}
+.tab{flex:1;padding:10px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2);text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;border:none;background:none}
+.tab:hover{background:var(--green-s);color:var(--green-d)}
+.tab.active{background:var(--green);color:#fff}
+.tab svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+/* ===== Modes ===== */
+.mode{display:none}
+.mode.active{display:block;animation:up .4s ease-out}
+
+/* ===== Boxes list ===== */
+.boxes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.box-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:8px;padding:16px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
+.box-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(38,37,31,.12)}
+.box-card .box-name{font-weight:700;font-size:15px;color:var(--green-d);margin-bottom:4px}
+.box-card .box-meta{font-size:12px;color:var(--ink2)}
+.box-card .box-total{font-size:18px;font-weight:800;color:var(--green);margin-top:8px;font-variant-numeric:tabular-nums}
+.empty-state{text-align:center;padding:40px 20px;color:var(--ink3)}
+.empty-state svg{width:48px;height:48px;stroke:currentColor;fill:none;stroke-width:1.5;margin-bottom:12px;opacity:.5}
+
+/* ===== Track cards ===== */
+.track-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:12px;overflow:hidden}
+.track-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);cursor:pointer}
+.track-head:hover{background:var(--green-s)}
+.track-title{flex:1;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--green-d);font-size:14px}
+.track-title svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+.track-head-actions{display:flex;gap:6px}
+.dot-btn{background:none;border:none;color:var(--ink2);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:4px}
+.dot-btn:hover{background:var(--green-s);color:var(--green-d)}
+.track-fields{padding:16px}
+.track-fields label{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink2);margin-bottom:5px;display:block}
+.track-fields input,.track-fields select{padding:9px 11px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;width:100%}
+.track-fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.track-items{padding:16px;border-top:1px solid var(--line)}
+.track-items-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--green-d);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.track-items-head svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+.track-items-list{display:flex;flex-direction:column;gap:10px}
+.track-items-actions{margin-top:12px}
+
+/* ===== Item cards ===== */
+.item-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;position:relative}
+.item-card.defect{border-color:var(--clay);background:var(--clay-s)}
+.item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.defect-badge{font-size:11px;color:var(--clay);font-weight:700;display:none}
+.item-card.defect .defect-badge{display:inline-flex;align-items:center;gap:4px}
+.photos-gallery{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.photo-thumb{position:relative;width:56px;height:56px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.del-photo{position:absolute;top:2px;right:2px;background:var(--clay);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.add-photo-btn,.add-camera-btn{width:56px;height:56px;border:2px dashed var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--ink3);cursor:pointer;background:var(--surface);transition:all .15s}
+.add-photo-btn:hover,.add-camera-btn:hover{border-color:var(--green);color:var(--green)}
+.add-photo-btn svg,.add-camera-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.itemName{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;margin-bottom:10px}
+.item-details{display:flex;flex-direction:column;gap:8px}
+.price-row{display:flex;gap:8px;align-items:stretch}
+.currency-field{flex:1;position:relative}
+.currency-field input{width:100%;padding:9px 32px 9px 11px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:700}
+.currency-field input:focus{border-color:var(--amber);outline:none}
+.cur-sym{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:12px;font-weight:700;pointer-events:none}
+.cur-sym.small{font-size:10px}
+.field-hint{font-size:11px;color:var(--ink3);margin:4px 0 0;font-style:italic}
+.qty-row,.margin-row,.note-row,.custom-rate-row,.mp-row{display:flex;flex-direction:column;gap:5px}
+.qty-row label,.margin-row label,.note-row label,.custom-rate-row label{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink2)}
+.qty-row input,.margin-row input,.note-row textarea,.custom-rate-row input,.mp-row input{padding:9px 11px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
+.note-row textarea{min-height:60px;resize:vertical}
+.mp-row{flex-direction:row;align-items:center;gap:8px}
+.mp-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex:none}
+.mp-row input{flex:1}
+.mp-link-actions{display:flex;gap:4px}
+.btn-tiny{padding:5px 8px;border:none;border-radius:4px;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.btn-info{background:var(--steel-s);color:var(--steel)}
+.btn-danger{background:var(--clay-s);color:var(--clay)}
+.item-live{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--ink2)}
+.opt-hidden{display:none!important}
+
+/* ===== Cargo list ===== */
+.cargo-item{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
+.cargo-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cargo-name{font-weight:700;color:var(--green-d);display:flex;align-items:center;gap:8px}
+.cargo-name svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+.cargo-details{font-size:12px;color:var(--ink2);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.cargo-details svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tariff-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.tariff-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:5px}
+.tariff-info{display:flex;align-items:center;gap:8px;flex:1}
+.tariff-name{font-size:12px;font-weight:700;color:var(--green-d);display:flex;align-items:center;gap:5px}
+.tariff-name svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tariff-price{font-size:13px;font-weight:700;color:var(--green)}
+.cargo-form{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;margin-top:12px}
+.cargo-form h3{margin:0 0 14px;color:var(--green-d);font-size:16px;display:flex;align-items:center;gap:8px}
+.cargo-form label{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink2);margin:10px 0 5px;display:block}
+.cargo-form input,.cargo-form textarea,.cargo-form select{padding:9px 11px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);font-size:14px;width:100%}
+.cargo-form textarea{min-height:70px;resize:vertical}
+.tariff-form-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.tariff-form-row input,.tariff-form-row select{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:5px;background:var(--card);font-size:13px}
+
+/* ===== History, Favorites ===== */
+.fav-item,.history-item{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.fav-item img{width:48px;height:48px;border-radius:6px;object-fit:cover}
+.fav-item-info{flex:1;min-width:0}
+.fav-item-name{font-weight:700;color:var(--green-d);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fav-item-meta{font-size:11px;color:var(--ink2)}
+.fav-item-actions{display:flex;gap:6px}
+
+/* ===== Settings ===== */
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-row span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+.toggle-row svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.toggle-row input[type="number"]{width:90px;padding:7px 9px;font-size:13px}
+.switch{position:relative;width:40px;height:22px;display:inline-block}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--line);border-radius:22px;cursor:pointer;transition:.25s}
+.slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s}
+.switch input:checked + .slider{background:var(--green)}
+.switch input:checked + .slider:before{transform:translateX(18px)}
+
+/* ===== Dropdowns ===== */
+.dd-wrap{position:relative;display:inline-block}
+.dropdown{position:absolute;top:100%;right:0;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px rgba(38,37,31,.15);min-width:200px;z-index:100;display:none;padding:6px}
+.dropdown.open{display:block;animation:up .2s ease-out}
+.dropdown.left{right:auto;left:0}
+.dd-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:4px;cursor:pointer;font-size:13px;color:var(--ink);border:none;background:none;width:100%;text-align:left}
+.dd-item:hover{background:var(--green-s);color:var(--green-d)}
+.dd-item.danger{color:var(--clay)}
+.dd-item.danger:hover{background:var(--clay-s)}
+.dd-sep{height:1px;background:var(--line);margin:6px 0}
+
+/* ===== Search ===== */
+.search-bar{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
+.search-bar svg{width:18px;height:18px;stroke:var(--ink3);fill:none;stroke-width:1.8;flex:none}
+.search-bar input{border:none;background:transparent;padding:8px;font-size:14px;flex:1}
+.search-bar input:focus{outline:none}
+.search-results{margin-top:8px}
+.search-result-item{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.search-result-item:hover{border-color:var(--green);background:var(--green-s)}
+.search-result-photo{width:40px;height:40px;border-radius:5px;object-fit:cover}
+.search-result-info{flex:1;min-width:0}
+.search-result-name{font-weight:700;color:var(--green-d);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-result-meta{font-size:11px;color:var(--ink2);margin-top:2px}
+.search-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;margin-right:4px}
+.search-badge.box{background:var(--green-s);color:var(--green-d)}
+.search-badge.track{background:var(--amber-s);color:var(--amber)}
+.search-result-price{font-weight:700;color:var(--green);font-size:13px;white-space:nowrap}
+
+/* ===== Scroll buttons ===== */
+.scroll-btns{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.scroll-btns button{width:42px;height:42px;border-radius:50%;border:none;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(63,107,76,.35);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.scroll-btns button:hover{background:var(--green-d);transform:translateY(-2px)}
+.scroll-btns button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* ===== Modals ===== */
+.modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;background:var(--scrim);backdrop-filter:blur(4px)}
+.modal.active{display:flex;animation:fade .25s ease-out}
+.modal-content{background:var(--card);border-radius:10px;padding:24px;max-width:500px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:up .3s ease-out}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.modal-head h2{margin:0;font-size:18px;color:var(--green-d);display:flex;align-items:center;gap:8px}
+.modal-head h2 svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.modal-close{background:none;border:none;color:var(--ink2);cursor:pointer;padding:6px;border-radius:4px}
+.modal-close:hover{background:var(--green-s);color:var(--green-d)}
+.modal-close svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.radio-group{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.radio-group label{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.radio-group input{width:auto;margin:0}
+
+/* ===== Photo viewer ===== */
+.pv{background:rgba(0,0,0,.92)}
+.pv img{max-width:90vw;max-height:90vh;object-fit:contain}
+.pv-close{position:absolute;top:20px;right:20px;background:rgba(255,255,255,.15);border:none;color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pv-close:hover{background:rgba(255,255,255,.3)}
+.pv-close svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.pv-prev,.pv-next{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);border:none;color:#fff;width:48px;height:48px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px}
+.pv-prev{left:20px}.pv-next{right:20px}
+.pv-prev:hover,.pv-next:hover{background:rgba(255,255,255,.3)}
+.pv-counter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:6px 14px;border-radius:20px;font-size:13px}
+
+/* ===== PDF loader ===== */
+.pdf-loader{position:fixed;inset:0;z-index:300;background:var(--scrim);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;font-weight:600}
+.pdf-loader.on{display:flex}
+.spinner{width:40px;height:40px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Responsive ===== */
+@media(max-width:900px){
+.app-layout{grid-template-columns:1fr}
+.sidebar{position:fixed;left:0;top:64px;bottom:0;width:240px;transform:translateX(-100%);transition:transform .25s;z-index:30;box-shadow:var(--shadow)}
+.sidebar.open{transform:none}
+.form-grid,.form-grid-3,.form-grid-4{grid-template-columns:1fr}
+.track-fields-grid{grid-template-columns:1fr}
+}
+</style>
 </head>
 <body>
-<!-- ===== ЗАЩИТА КАЛЬКУЛЯТОРА (с демо-режимом) ===== -->
-<div id="accessGate" style="position:fixed;inset:0;background:#F2F0E9;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:#fff;border-radius:8px;max-width:440px;width:100%;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.15);text-align:center;">
-    <h2 style="margin:0 0 12px;color:#3F6B4C;font-size:22px;">Карго Калькулятор</h2>
-    <p id="gateMessage" style="color:#6B675B;margin:0 0 20px;font-size:15px;">Проверка доступа…</p>
-    <div id="gateLoginBlock" style="display:none;">
-      <p style="color:#6B675B;margin:0 0 16px;font-size:14px;">Войдите, чтобы продолжить работу</p>
-      <a href="index.html" style="display:inline-block;background:#3F6B4C;color:#fff;padding:12px 28px;border-radius:4px;text-decoration:none;font-weight:700;">Войти / Регистрация</a>
+
+<!-- ===== ЗАЩИТА ===== -->
+<div id="accessGate" style="position:fixed;inset:0;background:var(--bg);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:var(--card);border-radius:10px;max-width:440px;width:100%;padding:32px;box-shadow:var(--shadow);text-align:center">
+    <h2 style="margin:0 0 12px;color:var(--green-d);font-size:22px">Карго Калькулятор</h2>
+    <p id="gateMessage" style="color:var(--ink2);margin:0 0 20px;font-size:15px">Проверка доступа…</p>
+    <div id="gateLoginBlock" style="display:none">
+      <p style="color:var(--ink2);margin:0 0 16px;font-size:14px">Войдите, чтобы продолжить работу</p>
+      <a href="index.html" class="btn">Войти / Регистрация</a>
     </div>
-    <div id="gatePayBlock" style="display:none;">
-      <p style="color:#6B675B;margin:0 0 16px;font-size:14px;">Для доступа нужна активная подписка</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <a href="index.html#price" style="display:inline-block;background:#3F6B4C;color:#fff;padding:12px 20px;border-radius:4px;text-decoration:none;font-weight:700;font-size:14px;">Оформить подписку</a>
-        <button onclick="logoutFromGate()" style="background:none;border:1px solid #ddd;padding:12px 20px;border-radius:4px;cursor:pointer;font-size:14px;">Выйти</button>
+    <div id="gatePayBlock" style="display:none">
+      <p style="color:var(--ink2);margin:0 0 16px;font-size:14px">Для доступа нужна активная подписка</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a href="index.html#price" class="btn">Оформить подписку</a>
+        <button onclick="logoutFromGate()" class="btn ghost">Выйти</button>
       </div>
     </div>
   </div>
 </div>
 <script>
 (function(){
-  var API_URL = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
-  var gate = document.getElementById('accessGate');
-  var msg = document.getElementById('gateMessage');
-  var loginBlock = document.getElementById('gateLoginBlock');
-  var payBlock = document.getElementById('gatePayBlock');
-
-  function showLogin(){ msg.style.display='none'; loginBlock.style.display='block'; payBlock.style.display='none'; }
-  function showPay(){ msg.style.display='none'; loginBlock.style.display='none'; payBlock.style.display='block'; }
-
-  window.logoutFromGate = function(){
-    localStorage.removeItem('cargo_token');
-    localStorage.removeItem('cargo_email');
-    location.href = 'index.html';
-  };
-
-  // Демо-режим: если в адресе есть ?demo=1 — пропускаем проверку
-  var isDemo = window.location.search.indexOf('demo=1') > -1;
-  if (isDemo) {
-    gate.style.display = 'none';
-    return; // дальше ничего не делаем, калькулятор работает локально
-  }
-
+  var API_URL='https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+  var gate=document.getElementById('accessGate');
+  var msg=document.getElementById('gateMessage');
+  var loginBlock=document.getElementById('gateLoginBlock');
+  var payBlock=document.getElementById('gatePayBlock');
+  function showLogin(){msg.style.display='none';loginBlock.style.display='block';payBlock.style.display='none';}
+  function showPay(){msg.style.display='none';loginBlock.style.display='none';payBlock.style.display='block';}
+  window.logoutFromGate=function(){localStorage.removeItem('cargo_token');localStorage.removeItem('cargo_email');location.href='index.html';};
+  var isDemo=window.location.search.indexOf('demo=1')>-1;
+  if(isDemo){gate.style.display='none';return;}
   async function checkAccess(){
-    var token = localStorage.getItem('cargo_token');
-    if(!token){ showLogin(); return; }
-
+    var token=localStorage.getItem('cargo_token');
+    if(!token){showLogin();return;}
     try{
-      var r = await fetch(API_URL + '/auth/me', {
-        method: 'GET',
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
-      var d = await r.json();
-
-      if(d.error || !d.email){
-        localStorage.removeItem('cargo_token');
-        showLogin();
-        return;
-      }
-
-     if(d.access){
-  localStorage.setItem('cargo_access', '1');
-  gate.style.display = 'none';
-  loadServerData(token);
-      } else {
-        localStorage.removeItem('cargo_access');
-        gate.style.display = 'none';
-      }
-    } catch(e){
-      msg.textContent = 'Ошибка связи: ' + e.message;
-    }
+      var r=await fetch(API_URL+'/auth/me',{method:'GET',headers:{'Authorization':'Bearer '+token}});
+      var d=await r.json();
+      if(d.error||!d.email){localStorage.removeItem('cargo_token');showLogin();return;}
+      if(d.access){localStorage.setItem('cargo_access','1');gate.style.display='none';loadServerData(token);}
+      else{localStorage.removeItem('cargo_access');gate.style.display='none';}
+    }catch(e){msg.textContent='Ошибка связи: '+e.message;}
   }
-
   async function loadServerData(token){
     try{
-      var r = await fetch(API_URL + '/data', {
-        method: 'GET',
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
-      if(r.ok){
-        var d = await r.json();
-        if(d.data){
-          localStorage.setItem('cargo_data', JSON.stringify(d.data));
-        }
-      }
-    } catch(e){
-      console.log('Не удалось загрузить данные с сервера:', e.message);
-    }
+      var r=await fetch(API_URL+'/data',{method:'GET',headers:{'Authorization':'Bearer '+token}});
+      if(r.ok){var d=await r.json();if(d.data)localStorage.setItem('cargo_data',JSON.stringify(d.data));}
+    }catch(e){console.log('Не удалось загрузить данные:',e.message);}
   }
-
   checkAccess();
 })();
 </script>
-<!-- ===== КОНЕЦ ЗАЩИТЫ ===== -->
 
+<!-- ===== SVG icons ===== -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
 <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></symbol>
 <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 7h12l1.2 13H4.8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></symbol>
@@ -153,190 +392,395 @@
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.5"/><path d="M5.5 4h12l-2.2 4 2.2 4h-12"/></symbol>
 <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v3"/><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="16.5" cy="13" r="1.2"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="2"/><path d="M6 18H2v-7h20v7h-4"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
 </svg>
 
-<h1><svg class="ic"><use href="#i-box"/></svg> Карго Калькулятор</h1>
-
-<div class="tabs">
-  <div class="tab active" data-mode="boxes" onclick="switchMode('boxes')"><svg class="ic"><use href="#i-box"/></svg> Коробки</div>
-  <div class="tab" data-mode="A" onclick="switchMode('A')"><svg class="ic"><use href="#i-bag"/></svg> Товар</div>
-</div>
-<div class="tabs">
-  <div class="tab" data-mode="G" onclick="switchMode('G')"><svg class="ic"><use href="#i-truck"/></svg> Карго</div>
-  <div class="tab" data-mode="H" onclick="switchMode('H')"><svg class="ic"><use href="#i-clock"/></svg> История</div>
-  <div class="tab" data-mode="F" onclick="switchMode('F')"><svg class="ic"><use href="#i-star"/></svg> Избранное</div>
-  <div class="tab" data-mode="C" onclick="switchMode('C')"><svg class="ic"><use href="#i-sliders"/></svg> Ещё</div>
-</div>
-
-<!-- СТРОКА ГЛОБАЛЬНОГО ПОИСКА ПОД ВКЛАДКАМИ -->
-<div class="card" style="padding:10px;">
-  <div style="display:flex; gap:8px; align-items:center;">
-    <svg class="ic" style="color:var(--text3); flex:none;"><use href="#i-search"/></svg>
-    <input type="text" id="globalSearchInput" placeholder="Поиск по всем товарам, заметкам, трекам…" oninput="globalSearch()" style="margin:0;">
+<!-- ===== TOPBAR ===== -->
+<header class="topbar">
+  <a href="index.html" class="logo">
+    <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
+    Карго Калькулятор
+  </a>
+  <div class="topbar-right">
+    <span class="trial-pill" id="trialPill">Trial: 14 дн.</span>
   </div>
-  <div id="globalSearchResults"></div>
-</div>
+</header>
 
-<div id="modeboxes" class="mode active">
-  <div id="boxesList"></div>
-  <button onclick="createNewBox()"><svg class="ic"><use href="#i-plus"/></svg> Новая коробка</button>
-</div>
+<!-- ===== APP LAYOUT ===== -->
+<div class="app-layout">
 
-<div id="modeBoxEdit" class="mode">
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div class="dd-wrap">
-        <button class="dot-btn" onclick="boxMenu(this)">⋮</button>
-        <div class="dropdown left"></div>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-section">
+      <div class="sb-title">Работа</div>
+      <button class="sb-item active" data-mode="boxes" onclick="switchMode('boxes')">
+        <svg><use href="#i-box"/></svg>Коробки<span class="cnt" id="sbBoxesCnt">0</span>
+      </button>
+      <button class="sb-item" data-mode="A" onclick="switchMode('A')">
+        <svg><use href="#i-bag"/></svg>Товар
+      </button>
+      <button class="sb-item" data-mode="G" onclick="switchMode('G')">
+        <svg><use href="#i-truck"/></svg>Карго
+      </button>
+    </div>
+    <div class="sb-section">
+      <div class="sb-title">Данные</div>
+      <button class="sb-item" data-mode="H" onclick="switchMode('H')">
+        <svg><use href="#i-clock"/></svg>История
+      </button>
+      <button class="sb-item" data-mode="F" onclick="switchMode('F')">
+        <svg><use href="#i-star"/></svg>Избранное
+      </button>
+      <button class="sb-item" data-mode="Cart" onclick="switchMode('Cart')">
+        <svg><use href="#i-bag"/></svg>Корзина<span class="cnt" id="sbCartCnt">0</span>
+      </button>
+    </div>
+    <div class="sb-section">
+      <div class="sb-title">Ещё</div>
+      <button class="sb-item" data-mode="C" onclick="switchMode('C')">
+        <svg><use href="#i-sliders"/></svg>Настройки
+      </button>
+      <button class="sb-item" data-mode="Analytics" onclick="switchMode('Analytics')">
+        <svg><use href="#i-chart"/></svg>Аналитика
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- SEARCH -->
+    <div class="search-bar">
+      <svg><use href="#i-search"/></svg>
+      <input type="text" id="globalSearchInput" placeholder="Поиск по всем товарам, заметкам, трекам…" oninput="globalSearch()">
+    </div>
+    <div id="globalSearchResults" class="search-results"></div>
+
+    <!-- MODE: BOXES LIST -->
+    <div id="modeboxes" class="mode active">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Коробки</h1>
+          <div class="page-sub">Все ваши заказы и упаковки</div>
+        </div>
+        <button class="btn" onclick="createNewBox()">
+          <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-plus"/></svg>
+          Новая коробка
+        </button>
       </div>
-      <button class="btn-secondary btn-small" onclick="backToBoxes()"><svg class="ic" style="transform:rotate(180deg)"><use href="#i-chev-r"/></svg> Назад</button>
+      <div id="boxesList" class="boxes-grid"></div>
     </div>
 
-    <div id="boxInfoWrap">
-      <label><svg class="ic"><use href="#i-pencil"/></svg> Название коробки</label>
-      <input type="text" id="boxName" placeholder="Заказ №15">
-      <label><svg class="ic"><use href="#i-truck"/></svg> Карго-компания</label>
-      <select id="boxCargo" onchange="onBoxCargoChange()"></select>
-      <label><svg class="ic"><use href="#i-key"/></svg> Номер ячейки</label>
-      <input type="text" id="boxCellCode" placeholder="Например: A-123">
-      <label><svg class="ic"><use href="#i-tag"/></svg> Тариф карго (за 1 кг)</label>
-      <select id="boxTariff" onchange="onBoxTariffChange()"><option value="">— Не выбран —</option></select>
-      <p class="field-hint">Тариф за кг заменяет строку «Карго», если она не заполнена. ТК и прочие расходы учитываются всегда.</p>
-      <div class="two-col">
-        <div><label><svg class="ic"><use href="#i-cal"/></svg> Дата заказа</label><input type="date" id="boxDate"></div>
-        <div><label><svg class="ic"><use href="#i-check"/></svg> Дата прибытия</label><input type="date" id="boxArrival"></div>
-      </div>
-      <label style="margin-top:8px;"><svg class="ic"><use href="#i-flag"/></svg> Статус</label>
-      <select id="boxStatus">
-        <option value="paid">Оплачен</option>
-        <option value="warehouse">На складе в Китае</option>
-        <option value="transit">В пути</option>
-        <option value="received">Получен</option>
-        <option value="problem">Проблема</option>
-      </select>
-
-      <label style="margin-top:10px;"><svg class="ic"><use href="#i-coins"/></svg> Курсы для этой коробки</label>
-      <div class="rate-row">
-        <div class="rate-block"><label>¥ → ₽</label><input type="number" id="boxRateCNY" placeholder="12.5" step="0.01"></div>
-        <div class="rate-block"><label>₮ → ₽</label><input type="number" id="boxRateUSDT" placeholder="92.0" step="0.01"></div>
-        <div class="rate-block"><label>$ → ₽</label><input type="number" id="boxRateUSD" placeholder="90.0" step="0.01"></div>
+    <!-- MODE: BOX EDIT -->
+    <div id="modeBoxEdit" class="mode">
+      <div class="page-head">
+        <div>
+          <button class="btn ghost sm" onclick="backToBoxes()" style="margin-bottom:8px">
+            <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;transform:rotate(180deg);vertical-align:-2px"><use href="#i-chev-r"/></svg>
+            Назад к коробкам
+          </button>
+          <h1 class="page-title" id="editBoxTitle">Редактирование коробки</h1>
+          <div class="page-sub">Параметры, треки и товары</div>
+        </div>
+        <div class="dd-wrap">
+          <button class="dot-btn" onclick="boxMenu(this)" style="font-size:22px">⋮</button>
+          <div class="dropdown left"></div>
+        </div>
       </div>
 
-      <label style="margin-top:10px;"><svg class="ic"><use href="#i-box"/></svg> Общие параметры коробки</label>
-      <div class="two-col">
-        <div><label><svg class="ic"><use href="#i-scale"/></svg> Полный вес (кг)</label><input type="number" id="boxTotalWeight" placeholder="0.00" step="0.01" oninput="onBoxWeightChange(this)"></div>
-        <div><label><svg class="ic"><use href="#i-hash"/></svg> Треков ожидаем</label><input type="number" id="boxTracksCount" placeholder="0" step="1" min="0"></div>
+      <div id="boxInfoWrap">
+        <div class="card">
+          <h3><svg><use href="#i-box"/></svg>Основное</h3>
+          <div class="form-grid">
+            <div class="field full">
+              <label><svg><use href="#i-pencil"/></svg>Название коробки</label>
+              <input type="text" id="boxName" placeholder="Заказ №15">
+            </div>
+            <div class="field">
+              <label><svg><use href="#i-truck"/></svg>Карго-компания</label>
+              <select id="boxCargo" onchange="onBoxCargoChange()"></select>
+            </div>
+            <div class="field">
+              <label><svg><use href="#i-key"/></svg>Номер ячейки</label>
+              <input type="text" id="boxCellCode" placeholder="Например: A-123">
+            </div>
+            <div class="field">
+              <label><svg><use href="#i-tag"/></svg>Тариф карго (за 1 кг)</label>
+              <select id="boxTariff" onchange="onBoxTariffChange()"><option value="">— Не выбран —</option></select>
+              <div class="hint">Тариф за кг заменяет строку «Карго», если она не заполнена. ТК и прочие расходы учитываются всегда.</div>
+            </div>
+            <div class="field">
+              <label><svg><use href="#i-flag"/></svg>Статус</label>
+              <select id="boxStatus">
+                <option value="paid">Оплачен</option>
+                <option value="warehouse">На складе в Китае</option>
+                <option value="transit">В пути</option>
+                <option value="received">Получен</option>
+                <option value="problem">Проблема</option>
+              </select>
+            </div>
+            <div class="field">
+              <label><svg><use href="#i-cal"/></svg>Дата заказа</label>
+              <input type="date" id="boxDate">
+            </div>
+            <div class="field">
+              <label><svg><use href="#i-check"/></svg>Дата прибытия</label>
+              <input type="date" id="boxArrival">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><svg><use href="#i-coins"/></svg>Курсы для этой коробки</h3>
+          <div class="form-grid-3">
+            <div class="field">
+              <label>¥ → ₽</label>
+              <input type="number" id="boxRateCNY" placeholder="12.5" step="0.01">
+            </div>
+            <div class="field">
+              <label>₮ → ₽</label>
+              <input type="number" id="boxRateUSDT" placeholder="92.0" step="0.01">
+            </div>
+            <div class="field">
+              <label>$ → ₽</label>
+              <input type="number" id="boxRateUSD" placeholder="90.0" step="0.01">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><svg><use href="#i-scale"/></svg>Общие параметры коробки</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label>Полный вес (кг)</label>
+              <input type="number" id="boxTotalWeight" placeholder="0.00" step="0.01" oninput="onBoxWeightChange(this)">
+            </div>
+            <div class="field">
+              <label>Треков ожидаем</label>
+              <input type="number" id="boxTracksCount" placeholder="0" step="1" min="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="card opt-hidden" id="boxCommissionCard">
+          <h3><svg><use href="#i-percent"/></svg>Комиссия и объёмный тариф</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label>Комиссия посредника (%)</label>
+              <input type="number" id="boxCommission" placeholder="из настроек" step="0.1">
+            </div>
+            <div class="field">
+              <label>Порог плотности (кг/м³)</label>
+              <input type="number" id="boxDensityThreshold" placeholder="100" step="1">
+            </div>
+            <div class="field">
+              <label>Тариф за 1 м³</label>
+              <input type="number" id="boxTariffM3" placeholder="0.00" step="0.01">
+            </div>
+            <div class="field">
+              <label>Валюта тарифа м³</label>
+              <select id="boxTariffM3Cur"><option value="USD">$</option><option value="CNY">¥</option><option value="RUB">₽</option><option value="USDT">₮</option></select>
+            </div>
+          </div>
+          <div class="hint">Комиссия пустая = берётся из настроек. Тариф за м³ нужен для расчёта доставки по объёму или по плотности.</div>
+        </div>
+
+        <div class="card">
+          <h3><svg><use href="#i-wallet"/></svg>Общие расходы на перевозку</h3>
+          <div class="form-grid">
+            <div class="field full">
+              <label>Карго</label>
+              <div class="input-row">
+                <input type="number" id="boxCargoTotal" placeholder="0" step="0.01">
+                <select id="boxCargoTotalCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select>
+                <button class="btn-secondary sm" onclick="toggleCargoSub()" title="Развернуть расходы карго">
+                  <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><use href="#i-chev-d"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="cargoSubWrap" class="opt-hidden" style="padding:12px 0 0 14px;border-left:3px solid var(--line);margin:12px 0 0 6px">
+            <div class="form-grid">
+              <div class="field"><label>Доставка</label><div class="input-row"><input type="number" id="boxCargoDel" placeholder="0" step="0.01"><select id="boxCargoDelCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
+              <div class="field"><label>Упаковка</label><div class="input-row"><input type="number" id="boxCargoPack" placeholder="0" step="0.01"><select id="boxCargoPackCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
+              <div class="field"><label>Страховка</label><div class="input-row"><input type="number" id="boxCargoIns" placeholder="0" step="0.01"><select id="boxCargoInsCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
+              <div class="field"><label>Перевалка</label><div class="input-row"><input type="number" id="boxCargoTrans" placeholder="0" step="0.01"><select id="boxCargoTransCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
+              <div class="field"><label>Другое</label><div class="input-row"><input type="number" id="boxCargoOther" placeholder="0" step="0.01"><select id="boxCargoOtherCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div></div>
+            </div>
+            <div class="hint">В расчёт берётся большее: сумма в строке «Карго» или сумма подпунктов. Поле «Доставка» подставляется само, если есть вес коробки и тариф.</div>
+          </div>
+          <div class="form-grid" style="margin-top:14px">
+            <div class="field">
+              <label><svg><use href="#i-truck2"/></svg>ТК</label>
+              <div class="input-row"><input type="number" id="boxDeliveryTK" placeholder="0" step="0.01"><select id="boxCurrencyTK"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+            </div>
+            <div class="field">
+              <label><svg><use href="#i-clip"/></svg>Прочее</label>
+              <div class="input-row"><input type="number" id="boxDeliveryExtra" placeholder="0" step="0.01"><select id="boxCurrencyExtra"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><svg><use href="#i-box"/></svg>Треки (упаковки)</h3>
+          <div class="hint" style="margin-bottom:12px">Цена и вес товара — общие за всё количество. Расчёт обновляется автоматически.</div>
+          <input type="text" id="searchBox" placeholder="Поиск внутри этой коробки…" oninput="filterItems()" style="margin-bottom:12px">
+          <div id="tracksList"></div>
+          <button class="btn-track" onclick="addTrack()">
+            <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><use href="#i-plus"/></svg>
+            Добавить трек (упаковку)
+          </button>
+          <div id="results"></div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Карточка комиссии: скрыта, включается через меню ⋮ коробки -->
-  <div class="card opt-hidden" id="boxCommissionCard">
-    <label><svg class="ic"><use href="#i-percent"/></svg> Комиссия и объёмный тариф</label>
-    <div class="two-col">
-      <div><label>Комиссия посредника (%)</label><input type="number" id="boxCommission" placeholder="из настроек" step="0.1"></div>
-      <div><label>Порог плотности (кг/м³)</label><input type="number" id="boxDensityThreshold" placeholder="100" step="1"></div>
+    <!-- MODE: A (Товар) -->
+    <div id="modeA" class="mode">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Быстрый расчёт товара</h1>
+          <div class="page-sub">Один товар — мгновенная себестоимость</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><svg><use href="#i-coins"/></svg>Параметры товара</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>Цена товара (общая)</label>
+            <div class="input-row"><input type="number" id="priceA" placeholder="0.00" step="0.01"><span class="addon">¥</span></div>
+          </div>
+          <div class="field">
+            <label>Вес (кг)</label>
+            <div class="input-row"><input type="number" id="weightA" placeholder="0.00" step="0.01"><span class="addon">кг</span></div>
+          </div>
+          <div class="field">
+            <label>Тариф доставки (¥ за 1 кг)</label>
+            <input type="number" id="rateA" placeholder="0.00" step="0.01">
+          </div>
+          <div class="field">
+            <label>Курс ¥ → ₽</label>
+            <input type="number" id="rateA_cny" placeholder="12.5" step="0.01">
+          </div>
+        </div>
+        <button class="btn" onclick="calcA()" style="margin-top:16px">
+          <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-chart"/></svg>
+          Рассчитать
+        </button>
+        <div id="resultsA" style="margin-top:16px"></div>
+      </div>
     </div>
-    <div class="two-col" style="margin-top:8px;">
-      <div><label>Тариф за 1 м³</label><input type="number" id="boxTariffM3" placeholder="0.00" step="0.01"></div>
-      <div><label>Валюта тарифа м³</label><select id="boxTariffM3Cur"><option value="USD">$</option><option value="CNY">¥</option><option value="RUB">₽</option><option value="USDT">₮</option></select></div>
-    </div>
-    <p class="field-hint">Комиссия пустая = берётся из настроек. Тариф за м³ нужен для расчёта доставки по объёму или по плотности.</p>
-  </div>
 
-  <div class="card">
-    <label><svg class="ic"><use href="#i-wallet"/></svg> Общие расходы на перевозку</label>
-
-    <div class="box-delivery-row">
-      <label><svg class="ic"><use href="#i-truck"/></svg> Карго</label>
-      <input type="number" id="boxCargoTotal" placeholder="0" step="0.01">
-      <select id="boxCargoTotalCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select>
-      <button class="btn-secondary btn-tiny" onclick="toggleCargoSub()" title="Развернуть расходы карго"><svg class="ic"><use href="#i-chev-d"/></svg></button>
-    </div>
-    <div id="cargoSubWrap" class="opt-hidden" style="padding:6px 0 6px 14px; border-left:2px solid var(--border); margin:0 0 8px 6px;">
-      <div class="box-delivery-row"><label>Доставка</label><input type="number" id="boxCargoDel" placeholder="0" step="0.01"><select id="boxCargoDelCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-      <div class="box-delivery-row"><label>Упаковка</label><input type="number" id="boxCargoPack" placeholder="0" step="0.01"><select id="boxCargoPackCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-      <div class="box-delivery-row"><label>Страховка</label><input type="number" id="boxCargoIns" placeholder="0" step="0.01"><select id="boxCargoInsCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-      <div class="box-delivery-row"><label>Перевалка</label><input type="number" id="boxCargoTrans" placeholder="0" step="0.01"><select id="boxCargoTransCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-      <div class="box-delivery-row"><label>Другое</label><input type="number" id="boxCargoOther" placeholder="0" step="0.01"><select id="boxCargoOtherCur"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-      <p class="field-hint">В расчёт берётся большее: сумма в строке «Карго» или сумма подпунктов. Поле «Доставка» подставляется само, если есть вес коробки и тариф.</p>
+    <!-- MODE: G (Карго) -->
+    <div id="modeG" class="mode">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Карго-компании</h1>
+          <div class="page-sub">Ваши перевозчики и их тарифы</div>
+        </div>
+        <button class="btn" onclick="showCargoForm()">
+          <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-plus"/></svg>
+          Добавить карго
+        </button>
+      </div>
+      <div class="card">
+        <div id="cargoList"></div>
+      </div>
+      <div id="cargoFormContainer"></div>
     </div>
 
-    <div class="box-delivery-row"><label><svg class="ic"><use href="#i-truck2"/></svg> ТК</label><input type="number" id="boxDeliveryTK" placeholder="0" step="0.01"><select id="boxCurrencyTK"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-    <div class="box-delivery-row"><label><svg class="ic"><use href="#i-clip"/></svg> Прочее</label><input type="number" id="boxDeliveryExtra" placeholder="0" step="0.01"><select id="boxCurrencyExtra"><option value="CNY">¥</option><option value="RUB">₽</option><option value="USD">$</option><option value="USDT">₮</option></select></div>
-  </div>
+    <!-- MODE: H (История) -->
+    <div id="modeH" class="mode">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">История расчётов</h1>
+          <div class="page-sub">Сохранённые версии коробок</div>
+        </div>
+      </div>
+      <div class="card">
+        <div id="historyList"></div>
+      </div>
+    </div>
 
-  <div class="card">
-    <label><svg class="ic"><use href="#i-box"/></svg> Треки (упаковки)</label>
-    <p class="field-hint">Цена и вес товара — общие за всё количество. Расчёт обновляется автоматически.</p>
-    <input type="text" id="searchBox" placeholder="Поиск внутри этой коробки…" oninput="filterItems()" style="margin-bottom:8px;">
-    <div id="tracksList"></div>
-    <button class="btn-track" onclick="addTrack()"><svg class="ic"><use href="#i-plus"/></svg> Добавить трек (упаковку)</button>
-    <div id="results"></div>
-  </div>
+    <!-- MODE: F (Избранное) -->
+    <div id="modeF" class="mode">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Избранные товары</h1>
+          <div class="page-sub">Товары, добавленные в избранное из меню</div>
+        </div>
+      </div>
+      <div class="card">
+        <div id="favList"></div>
+      </div>
+    </div>
+
+    <!-- MODE: C (Настройки) -->
+    <div id="modeC" class="mode">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Настройки</h1>
+          <div class="page-sub">Параметры по умолчанию и данные</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><svg><use href="#i-sliders"/></svg>Настройки</h3>
+        <div class="toggle-row"><span><svg><use href="#i-moon"/></svg>Тёмная тема</span><label class="switch"><input type="checkbox" id="darkToggle" onchange="toggleDark()"><span class="slider"></span></label></div>
+        <div class="toggle-row"><span><svg><use href="#i-search"/></svg>Компактный режим (ПК)</span><label class="switch"><input type="checkbox" id="compactToggle" onchange="toggleCompact()"><span class="slider"></span></label></div>
+        <div class="toggle-row"><span><svg><use href="#i-percent"/></svg>Комиссия по умолчанию (%)</span><input type="number" id="commissionRate" placeholder="0" step="0.1" style="width:90px"></div>
+        <div class="toggle-row"><span><svg><use href="#i-coins"/></svg>Курс по умолчанию ¥ → ₽</span><input type="number" id="defaultRateCNY" placeholder="12.5" step="0.01" style="width:100px"></div>
+        <div class="toggle-row"><span><svg><use href="#i-coins"/></svg>Курс по умолчанию ₮ → ₽</span><input type="number" id="defaultRateUSDT" placeholder="92.0" step="0.01" style="width:100px"></div>
+        <div class="toggle-row"><span><svg><use href="#i-coins"/></svg>Курс по умолчанию $ → ₽</span><input type="number" id="defaultRateUSD" placeholder="90.0" step="0.01" style="width:100px"></div>
+      </div>
+      <div class="card">
+        <h3><svg><use href="#i-save"/></svg>Данные</h3>
+        <div style="display:grid;gap:10px">
+          <button class="btn-secondary" onclick="exportAllData()">
+            <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-down"/></svg>
+            Экспорт (резерв)
+          </button>
+          <button class="btn-secondary" onclick="document.getElementById('importFile').click()">
+            <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-up"/></svg>
+            Импорт из файла
+          </button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllData(event)">
+          <button class="btn-secondary" onclick="toggleImportText()">
+            <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-clip"/></svg>
+            Импорт текстом (если файл не работает)
+          </button>
+          <textarea id="importText" placeholder="Вставь сюда содержимое файла бэкапа (.json) полностью" style="display:none;margin-top:8px;min-height:120px"></textarea>
+          <button class="btn-secondary" id="applyTextBtn" style="display:none;margin-top:6px" onclick="importFromText()">
+            <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-check"/></svg>
+            Применить вставленный текст
+          </button>
+          <button class="btn-danger" style="width:100%;margin-top:10px;padding:11px" onclick="clearAllData()">
+            <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-trash"/></svg>
+            Удалить всё
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE: SEARCH -->
+    <div id="modesearch" class="mode">
+      <div class="card"><p class="field-hint">Поиск переехал в строку сверху.</p></div>
+    </div>
+
+  </main>
 </div>
 
-<div id="modeA" class="mode">
-  <div class="card">
-    <label><svg class="ic"><use href="#i-coins"/></svg> Цена товара (общая)</label>
-    <div class="currency-field"><input type="number" id="priceA" placeholder="0.00" step="0.01"><span class="cur-sym">¥</span></div>
-    <label><svg class="ic"><use href="#i-scale"/></svg> Вес (кг)</label>
-    <input type="number" id="weightA" placeholder="0.00" step="0.01">
-    <label><svg class="ic"><use href="#i-truck"/></svg> Тариф доставки (¥ за 1 кг)</label>
-    <input type="number" id="rateA" placeholder="0.00" step="0.01">
-    <label><svg class="ic"><use href="#i-coins"/></svg> Курс ¥ → ₽</label>
-    <input type="number" id="rateA_cny" placeholder="12.5" step="0.01">
-    <button onclick="calcA()"><svg class="ic"><use href="#i-chart"/></svg> Рассчитать</button>
-    <div id="resultsA"></div>
-  </div>
-</div>
-
-<div id="modeG" class="mode">
-  <div class="card"><label><svg class="ic"><use href="#i-truck"/></svg> Мои карго-компании</label><div id="cargoList"></div><button class="btn-secondary" onclick="showCargoForm()"><svg class="ic"><use href="#i-plus"/></svg> Добавить карго</button></div>
-  <div id="cargoFormContainer"></div>
-</div>
-
-<div id="modeH" class="mode">
-  <div class="card"><label><svg class="ic"><use href="#i-clock"/></svg> История расчётов</label><div id="historyList"></div></div>
-</div>
-
-<div id="modeF" class="mode">
-  <div class="card"><label><svg class="ic"><use href="#i-star"/></svg> Избранные товары</label><div id="favList"></div></div>
-</div>
-
-<div id="modesearch" class="mode">
-  <div class="card"><p class="field-hint">Поиск переехал в строку под вкладками.</p></div>
-</div>
-
-<div id="modeC" class="mode">
-  <div class="card">
-    <label><svg class="ic"><use href="#i-sliders"/></svg> Настройки</label>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-moon"/></svg> Тёмная тема</span><label class="switch"><input type="checkbox" id="darkToggle" onchange="toggleDark()"><span class="slider"></span></label></div>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-search"/></svg> Компактный режим (ПК)</span><label class="switch"><input type="checkbox" id="compactToggle" onchange="toggleCompact()"><span class="slider"></span></label></div>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-percent"/></svg> Комиссия по умолчанию (%)</span><input type="number" id="commissionRate" placeholder="0" step="0.1" style="width:80px; margin:0;"></div>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-coins"/></svg> Курс по умолчанию ¥ → ₽</span><input type="number" id="defaultRateCNY" placeholder="12.5" step="0.01" style="width:92px; margin:0;"></div>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-coins"/></svg> Курс по умолчанию ₮ → ₽</span><input type="number" id="defaultRateUSDT" placeholder="92.0" step="0.01" style="width:92px; margin:0;"></div>
-    <div class="toggle-row"><span><svg class="ic"><use href="#i-coins"/></svg> Курс по умолчанию $ → ₽</span><input type="number" id="defaultRateUSD" placeholder="90.0" step="0.01" style="width:92px; margin:0;"></div>
-  </div>
-  <div class="card">
-    <label><svg class="ic"><use href="#i-save"/></svg> Данные</label>
-    <button class="btn-secondary" onclick="exportAllData()"><svg class="ic"><use href="#i-down"/></svg> Экспорт (резерв)</button>
-    <button class="btn-secondary" onclick="document.getElementById('importFile').click()"><svg class="ic"><use href="#i-up"/></svg> Импорт из файла</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllData(event)">
-    <button class="btn-secondary" onclick="toggleImportText()"><svg class="ic"><use href="#i-clip"/></svg> Импорт текстом (если файл не работает)</button>
-    <textarea id="importText" placeholder="Вставь сюда содержимое файла бэкапа (.json) полностью" style="display:none; margin-top:8px; min-height:120px;"></textarea>
-    <button class="btn-secondary" id="applyTextBtn" style="display:none; margin-top:6px;" onclick="importFromText()"><svg class="ic"><use href="#i-check"/></svg> Применить вставленный текст</button>
-    <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="clearAllData()"><svg class="ic"><use href="#i-trash"/></svg> Удалить всё</button>
-  </div>
-</div>
-
+<!-- SCROLL BUTTONS -->
 <div class="scroll-btns">
-  <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Наверх"><svg class="ic"><use href="#i-chev-u"/></svg></button>
-  <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})" title="Вниз"><svg class="ic"><use href="#i-chev-d"/></svg></button>
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Наверх"><svg><use href="#i-chev-u"/></svg></button>
+  <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})" title="Вниз"><svg><use href="#i-chev-d"/></svg></button>
 </div>
 
+<!-- MODALS -->
 <div id="photoModal" class="modal pv" onclick="if(event.target===this)closePhotoModal()">
-  <button class="pv-close" onclick="closePhotoModal()"><svg class="ic"><use href="#i-x"/></svg></button>
+  <button class="pv-close" onclick="closePhotoModal()"><svg><use href="#i-x"/></svg></button>
   <button class="pv-prev" onclick="pvStep(-1)">‹</button>
   <img id="modalPhoto" src="">
   <button class="pv-next" onclick="pvStep(1)">›</button>
@@ -345,14 +789,17 @@
 
 <div id="massRateModal" class="modal" onclick="if(event.target===this)closeMassRateModal()">
   <div class="modal-content">
-    <div class="modal-head"><h2><svg class="ic"><use href="#i-refresh"/></svg> Обновление курсов</h2><button class="modal-close" onclick="closeMassRateModal()"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="modal-head"><h2><svg><use href="#i-refresh"/></svg>Обновление курсов</h2><button class="modal-close" onclick="closeMassRateModal()"><svg><use href="#i-x"/></svg></button></div>
     <div class="radio-group">
       <label><input type="radio" name="massRateMode" value="all" checked> Ко всем товарам</label>
       <label><input type="radio" name="massRateMode" value="custom"> Только со своим курсом</label>
       <label><input type="radio" name="massRateMode" value="no-custom"> Только без своего курса</label>
     </div>
-    <button onclick="applyMassRate()"><svg class="ic"><use href="#i-check"/></svg> Применить</button>
-    <button class="btn-secondary" onclick="closeMassRateModal()">Отмена</button>
+    <button class="btn" onclick="applyMassRate()">
+      <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px"><use href="#i-check"/></svg>
+      Применить
+    </button>
+    <button class="btn-secondary" onclick="closeMassRateModal()" style="width:100%;margin-top:8px;padding:11px">Отмена</button>
   </div>
 </div>
 
@@ -378,290 +825,31 @@
 <script src="check.js"></script>
 <script>initApp();</script>
 <script src="nav.js"></script>
- <script src="analytics.js"></script> 
-<style>
-/* ===== современный компактный вид плиток коробки ===== */
+<script src="analytics.js"></script>
 
-/* сама плитка: компактная, с тонкой рамкой */
-.uxt {
-  padding: 9px 11px !important;
-  min-height: auto !important;
-  border: 1px solid var(--line, #E0DBCC) !important;
-  border-radius: 6px !important;
-  background: var(--surface, #FBFAF6) !important;
-  box-shadow: 0 1px 2px rgba(38,37,31,.04) !important;
-  transition: transform .15s, box-shadow .15s, border-color .15s;
-}
-.uxt:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(38,37,31,.08);
-  border-color: var(--green, #3F6B4C);
-}
-.uxt.drag-slot { opacity: .4; }
-
-/* заголовок плитки: маленькая серая подпись, НЕ капс */
-.uxt-h {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-.uxt-l {
-  font-size: 10px !important;
-  font-weight: 600 !important;
-  letter-spacing: .3px !important;
-  text-transform: none !important;
-  color: var(--ink3, #9B9689) !important;
-  margin: 0 !important;
-}
-.uxt-t {
-  display: flex;
-  gap: 3px;
-  opacity: 0;
-  transition: opacity .15s;
-}
-.uxt:hover .uxt-t { opacity: 1; }
-.uxt-t button {
-  background: none !important;
-  border: none !important;
-  padding: 2px !important;
-  color: var(--ink3) !important;
-  cursor: pointer;
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.uxt-t button:hover { color: var(--amber, #C08A2E); }
-.uxt-t button svg { width: 12px; height: 12px; }
-
-/* тело плитки: поле/селект */
-.uxt-b input,
-.uxt-b select,
-.uxt-b textarea {
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  color: var(--green-d, #2F5239) !important;
-  padding: 4px 6px !important;
-  margin: 0 !important;
-  border: none !important;
-  background: transparent !important;
-  width: 100% !important;
-  font-variant-numeric: tabular-nums;
-}
-.uxt-b input:focus,
-.uxt-b select:focus,
-.uxt-b textarea:focus {
-  background: var(--card, #fff) !important;
-  border-radius: 4px !important;
-  box-shadow: 0 0 0 2px var(--amber, #C08A2E) !important;
-  outline: none !important;
-}
-.uxt-b label {
-  display: none !important; /* прячем дублирующие label внутри плиток */
-}
-
-/* широкие плитки */
-.uxt.w2 { grid-column: span 2; }
-.uxt.w3 { grid-column: span 3; }
-
-/* тулбар плиток: компактнее */
-.ux-toolbar {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-  padding: 6px 0;
-}
-.ux-chip {
-  padding: 5px 10px !important;
-  font-size: 12px !important;
-  border-radius: 4px !important;
-  border: 1px solid var(--line, #E0DBCC) !important;
-  background: var(--surface, #FBFAF6) !important;
-  color: var(--ink2, #6B675B) !important;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-weight: 600;
-}
-.ux-chip:hover { background: var(--green-s, #E4EDE5); color: var(--green-d); }
-.ux-chip.on { background: var(--green, #3F6B4C); color: #fff; border-color: var(--green); }
-.ux-chip.still { cursor: default; border-style: dashed; }
-.ux-chip.still:hover { background: var(--surface); }
-.ux-chip svg { width: 13px; height: 13px; }
-
-/* скрытые плитки */
-.ux-hidden {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  align-items: center;
-  padding: 6px 0;
-  font-size: 12px;
-  color: var(--ink3);
-}
-.ux-hidden .t { font-weight: 600; margin-right: 4px; }
-
-/* строка названия коробки */
-.ux-namebar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line, #E0DBCC);
-}
-.ux-namebar #boxName {
-  font-size: 18px !important;
-  font-weight: 800 !important;
-  color: var(--green-d, #2F5239) !important;
-  border: none !important;
-  background: transparent !important;
-  padding: 4px 0 !important;
-  flex: 1;
-}
-.ux-namebar #boxName:focus {
-  background: var(--card) !important;
-  border-radius: 4px !important;
-  padding: 4px 8px !important;
-  box-shadow: 0 0 0 2px var(--amber) !important;
-}
-.ux-namebar .dd-wrap { flex: none; }
-.ux-logo {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  object-fit: contain;
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-
-/* свёрнутый трек: компактная сводка */
-.ux-sum {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: 8px 12px;
-  margin: 6px 0;
-  background: var(--surface);
-  border-radius: 5px;
-  font-size: 12.5px;
-  color: var(--ink2);
-  cursor: pointer;
-}
-.ux-sum b { color: var(--green-d); font-variant-numeric: tabular-nums; }
-.ux-sum .hintline { margin-left: auto; font-size: 11px; color: var(--ink3); }
-
-/* тулбар треков */
-#uxTrackBar {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-/* подсказки ⓘ */
-.ux-i {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink3);
-  font-size: 10px;
-  font-weight: 700;
-  font-style: normal;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: help;
-  padding: 0;
-  line-height: 1;
-}
-.ux-i.wide { right: 8px; }
-.ux-i:hover, .ux-i.on { background: var(--amber); color: #fff; border-color: var(--amber); }
-#uxTip {
-  position: fixed;
-  z-index: 400;
-  background: var(--ink, #26251F);
-  color: var(--bg, #F2F0E9);
-  padding: 10px 13px;
-  border-radius: 6px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  max-width: 300px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.25);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .15s;
-}
-#uxTip.on { opacity: 1; }
-#uxTip b { display: block; margin-bottom: 4px; color: var(--amber); font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
-
-/* drag-ghost плитки */
-.ux-ghost {
-  position: fixed;
-  z-index: 500;
-  background: var(--green, #3F6B4C);
-  color: #fff;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 8px 24px rgba(0,0,0,.3);
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ux-ghost svg { width: 14px; height: 14px; }
-.ux-line {
-  height: 3px;
-  background: var(--amber);
-  border-radius: 2px;
-  margin: 2px 0;
-}
-
-/* логотип карго в форме */
-.ux-logobox {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-top: 10px;
-  padding: 10px;
-  background: var(--surface);
-  border-radius: 6px;
-  border: 1px dashed var(--line);
-}
-.ux-logobox img, .ux-logobox .ph {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  object-fit: contain;
-  background: var(--card);
-  border: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-.ux-logobox .ph svg { width: 22px; height: 22px; color: var(--ink3); }
-
-/* логотип в шапке коробки */
-.ux-namebar .ux-logo {
-  width: 32px;
-  height: 32px;
-}
-</style>
+<script>
+/* ===== Sidebar active state ===== */
+(function(){
+  var orig=window.switchMode;
+  window.switchMode=function(m){
+    orig(m);
+    document.querySelectorAll('.sb-item').forEach(function(el){
+      el.classList.toggle('active',el.getAttribute('data-mode')===m);
+    });
+    if(m==='boxes'){
+      var boxes=load(K.boxes,[]);
+      var cnt=Array.isArray(boxes)?boxes.length:0;
+      var el=document.getElementById('sbBoxesCnt');
+      if(el)el.textContent=cnt;
+    }
+  };
+  /* mobile sidebar toggle via burger in nav.js */
+  document.addEventListener('click',function(e){
+    if(e.target.closest('.cnv-burger')){
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+  });
+})();
+</script>
 </body>
 </html>
