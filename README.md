@@ -1,0 +1,2 @@
+Адрес бэкенда продублирован в 5 файлах
+Один и тот же https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net вписан отдельно в app.js, index.html, cargo.html, account.html (и, скорее всего, pay.html). Если сменишь адрес — придётся править 5 мест. Минимум сейчас: запиши этот список в README (ниже), чтобы не искать. Правильно (позже, по одному файлу с проверкой): добавить в sale-config.js строку api: "https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net", и в каждом файле читать window.SALE.api вместо вписанного адреса.
