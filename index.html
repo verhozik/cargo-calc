@@ -6,6 +6,30 @@
 <title>Карго Калькулятор — себестоимость товара из Китая за 10 секунд</title>
 <meta name="description" content="Считайте полную себестоимость товара из Китая: цена, доставка по Китаю, карго, комиссия. Сравнение предложений, корзина закупок, печать этикеток.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233F6B4C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5v8l9 5 9-5V8z'/%3E%3Cpath d='M3 8l9 5 9-5'/%3E%3Cpath d='M12 13v8'/%3E%3C/svg%3E">
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {
+            if (document.scripts[j].src === r) { return; }
+        }
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0];
+        k.async=1; k.src=r; a.parentNode.insertBefore(k,a);
+    })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+
+    ym(115212869, 'init', {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true,
+        webvisor:true,
+        ecommerce:"dataLayer"
+    });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/115212869" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+
 <script src="sale-config.js"></script>
 <style>
 :root{
@@ -140,7 +164,7 @@ footer a{color:var(--ink2);margin:0 8px}
   <p>Web-приложение для тех, кто закупает товары из Китая и считает себестоимость с учётом курса, карго и комиссии. Работает в браузере на телефоне и компьютере.</p>
   <div class="cta">
     <a href="#price" class="btn">Выбрать тариф</a>
-    <a href="cargo.html?demo=1" class="btn ghost">Открыть демо-версию</a>
+    <a href="cargo.html?demo=1" class="btn ghost" onclick="ym(115212869, 'reachGoal', 'demo_click'); return true;">Открыть демо-версию</a>
   </div>
   <div class="stats">
     <div class="stat"><b>14</b><span>дней trial бесплатно</span></div>
@@ -207,12 +231,23 @@ footer a{color:var(--ink2);margin:0 8px}
 </section>
 
 <!-- FOOTER -->
-<footer>
-  <div id="legalLine" style="margin-bottom:10px"></div>
-  <div>
-    <a href="cargo.html">Калькулятор</a>
-    <a href="account.html">Кабинет</a>
-    <a href="admin.html">Админка</a>
+<footer style="padding:40px 0 30px;border-top:1px solid var(--line);margin-top:40px;text-align:center;color:var(--ink3);font-size:13px;position:relative;z-index:1">
+  <div id="legalLine" style="margin-bottom:16px"></div>
+  <div style="margin-bottom: 24px;">
+    <a href="cargo.html" style="color:var(--ink2);margin:0 10px;text-decoration:none;font-weight:600">Калькулятор</a>
+    <a href="account.html" style="color:var(--ink2);margin:0 10px;text-decoration:none;font-weight:600">Кабинет</a>
+    <a href="admin.html" style="color:var(--ink2);margin:0 10px;text-decoration:none;font-weight:600">Админка</a>
+  </div>
+  <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);">
+    <p style="margin: 0 0 10px 0; font-weight: 600; color: var(--ink2);">ИП Верхозина И.С. | ИНН: 381009739206 | ОГРНИП: 322508100061052</p>
+    <p style="margin: 0 0 10px 0;">
+      <a href="privacy.html" style="color: var(--green-d); text-decoration: none; margin: 0 8px; border-bottom: 1px dashed var(--line);">Политика обработки персональных данных</a>
+      <span style="color: var(--ink3);">•</span>
+      <a href="offer.html" style="color: var(--green-d); text-decoration: none; margin: 0 8px; border-bottom: 1px dashed var(--line);">Публичная оферта</a>
+    </p>
+    <p style="margin: 0;">
+      Поддержка: <a href="mailto:iverhozina@mail.ru" style="color: var(--green-d); text-decoration: none; font-weight: 600;">iverhozina@mail.ru</a>
+    </p>
   </div>
 </footer>
 
@@ -271,17 +306,22 @@ footer a{color:var(--ink2);margin:0 8px}
   function render() {
     C = S.contacts || {}; R = S.requisites || {};
     document.getElementById("tariffs").innerHTML = (S.tariffs || []).map(function (t) {
-      return "<div class='tar" + (t.hit ? " hit" : "") + "'><h3>" + t.name + "</h3><div class='price'>" + Number(t.price).toLocaleString("ru-RU") + " ₽</div><div class='per'>" + t.period + "</div><ul>" + (t.desc || []).map(function (d) { return "<li>" + d + "</li>"; }).join("") + "</ul><button class='btn" + (t.hit ? "" : " ghost") + "' data-buy='" + t.id + "'>Оформить</button></div>";
+      return "<div class='tar" + (t.hit ? " hit" : "") + "'><h3>" + t.name + "</h3><div class='price'>" + Number(t.price).toLocaleString("ru-RU") + " ₽</div><div class='per'>" + t.period + "</div><ul>" + (t.desc || []).map(function (d) { return "<li>" + d + "</li>"; }).join("") + "</ul><button class='btn" + (t.hit ? "" : " ghost") + "' data-buy='" + t.id + "' onclick=\"ym(115212869, 'reachGoal', 'tariff_' + t.id); return true;\">Оформить</button></div>";
     }).join("");
+    
+    var supportLink = "mailto:" + (C.mail || "") + "?subject=" + encodeURIComponent("Вопрос по Карго Калькулятору");
     document.getElementById("contactReq").innerHTML =
-      "<div><b>Email поддержки:</b> <a href='mailto:" + (C.mail || "") + "'>" + (C.mail || "—") + "</a></div>" +
+      "<div><b>Email поддержки:</b> <a href='" + supportLink + "'>" + (C.mail || "—") + "</a></div>" +
       "<div><b>Контактное лицо:</b> " + (C.ownerName || "—") + "</div>" +
-      "<div style='margin-top:10px'><a class='btn ghost sm' href='mailto:" + (C.mail || "") + "?subject=" + encodeURIComponent("Вопрос по Карго Калькулятору") + "'>Написать в поддержку</a></div>";
+      "<div style='margin-top:10px'><a class='btn ghost sm' href='" + supportLink + "' onclick=\"ym(115212869, 'reachGoal', 'support_click'); return true;\">Написать в поддержку</a></div>";
+      
     document.getElementById("legalReq").innerHTML =
       "<div><b>" + (R.type || "—") + "</b></div><div>" + (R.name || "—") + "</div><div><b>ИНН:</b> " + (R.inn || "—") + "</div><div><b>ОГРНИП:</b> " + (R.ogrnip || "—") + "</div>";
     document.getElementById("legalLine").textContent = (R.type || "") + " " + (R.name || "") + ", ИНН " + (R.inn || "") + ". " + (S.legal || "");
   }
+  
   function tariff(id) { var f = null; (S.tariffs || []).forEach(function (t) { if (t.id === id) f = t; }); return f; }
+  
   function sync() {
     var ok = document.getElementById("bmConsent").checked && /.+@.+\..+/.test(document.getElementById("bmEmail").value);
     var send = document.getElementById("bmSend");
@@ -291,6 +331,7 @@ footer a{color:var(--ink2);margin:0 8px}
     var text = "Заявка на доступ «Карго Калькулятор». Тариф: " + cur.name + " (" + cur.price + " ₽, " + cur.period + "). Email: " + document.getElementById("bmEmail").value + (document.getElementById("bmNote").value ? ". Комментарий: " + document.getElementById("bmNote").value : "");
     send.href = "mailto:" + (C.mail || "") + "?subject=" + encodeURIComponent("Заявка: " + cur.name) + "&body=" + encodeURIComponent(text);
   }
+  
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-buy]"); if (!b) return;
     cur = tariff(b.getAttribute("data-buy"));
@@ -366,7 +407,6 @@ footer a{color:var(--ink2);margin:0 8px}
   };
   document.getElementById("amPass").addEventListener("keydown", function (e) { if (e.key === "Enter") document.getElementById("amBtn").click(); });
 
-  /* если пользователь не вошёл и нажимает «Войти» в шапке — открываем модалку */
   document.addEventListener("click", function (e) {
     var t = e.target.closest("a");
     if (!t) return;
@@ -378,13 +418,5 @@ footer a{color:var(--ink2);margin:0 8px}
   });
 })();
 </script>
-<footer style="margin-top: 40px; padding: 20px; text-align: center; font-size: 13px; color: #666; border-top: 1px solid #eee; background: #fafafa;">
-  <p style="margin: 0 0 8px 0;">ИП Верхозина И.С. | ИНН: 381009739206 | ОГРНИП: 322508100061052</p>
-  <p style="margin: 0;">
-    <a href="privacy.html" style="color: #0055ff; text-decoration: none; margin: 0 8px;">Политика обработки персональных данных</a> • 
-    <a href="offer.html" style="color: #0055ff; text-decoration: none; margin: 0 8px;">Публичная оферта</a>
-  </p>
-  <p style="margin: 8px 0 0 0;">Поддержка: <a href="mailto:iverhozina@mail.ru" style="color: #0055ff;">iverhozina@mail.ru</a></p>
-</footer>
 </body>
 </html>
