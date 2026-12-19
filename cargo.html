@@ -859,678 +859,133 @@ a:hover{text-decoration:underline}
 #uxTip {
   display: none !important;
 }
-</style>
 <style>
-<style>
-/* ===== ОТКЛЮЧАЕМ СИСТЕМУ ПЛИТОК ИЗ CALC.JS ===== */
-#boxTiles,
+/* ===== ОТКЛЮЧАЕМ ПЛИТКИ И КНОПКИ УПРАВЛЕНИЯ ===== */
+
+/* Скрываем весь тулбар плиток */
 #uxTileBar,
 #uxHidden,
-.ux-toolbar,
-.ux-namebar {
+.ux-toolbar {
   display: none !important;
 }
 
-/* Показываем оригинальные поля */
-#boxInfoWrap > .card,
-#boxInfoWrap > label,
-#boxInfoWrap > input,
-#boxInfoWrap > select,
-#boxInfoWrap > .two-col,
-#boxInfoWrap > .rate-row,
-#boxInfoWrap > .box-delivery-row,
-#boxInfoWrap > .field-hint,
-#boxInfoWrap > p {
-  display: block !important;
+/* Скрываем кнопки ↔ и 👁 во всех возможных местах */
+.uxt-t,
+.uxt-t button,
+button[data-tw],
+button[data-th],
+.uxt-h button,
+.uxt button[title*="Ширина"],
+.uxt button[title*="Скрыть"] {
+  display: none !important;
 }
 
-/* ===== КАРТОЧКИ: ЧИСТЫЙ ДИЗАЙН ===== */
-#modeBoxEdit .card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 20px;
-  margin-bottom: 14px;
-  box-shadow: 0 2px 8px rgba(38,37,31,.06);
+/* Убираем лишние подписи под заголовками плиток */
+.uxt .field-hint,
+.uxt .hint {
+  display: none !important;
 }
 
-#modeBoxEdit .card > label:first-child {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .3px;
-  text-transform: uppercase;
-  color: var(--green-d);
-  margin-bottom: 16px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--green-s);
+/* Делаем плитки компактными */
+.uxt {
+  padding: 6px 10px !important;
+  margin-bottom: 4px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 6px !important;
+  background: var(--surface) !important;
 }
 
-#modeBoxEdit .card > label:first-child svg {
-  width: 16px;
-  height: 16px;
-  stroke: var(--green);
-  fill: none;
-  stroke-width: 1.8;
+.uxt-h {
+  margin-bottom: 2px !important;
 }
 
-/* ===== ПОЛЯ: КОМПАКТНЫЕ И ПОНЯТНЫЕ ===== */
-#modeBoxEdit label {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink2);
-  margin-bottom: 5px;
-  text-transform: none;
-  letter-spacing: 0;
+.uxt-l {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--ink2) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
 }
 
-#modeBoxEdit label svg {
-  width: 12px;
-  height: 12px;
-  stroke: var(--ink3);
-  fill: none;
-  stroke-width: 1.8;
-  vertical-align: -1px;
-  margin-right: 3px;
+.uxt-b input,
+.uxt-b select {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--green-d) !important;
+  padding: 6px 8px !important;
 }
 
-#modeBoxEdit input[type="text"],
-#modeBoxEdit input[type="number"],
-#modeBoxEdit input[type="date"],
-#modeBoxEdit select,
-#modeBoxEdit textarea {
-  width: 100%;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-  transition: all .15s;
-  box-sizing: border-box;
+/* Широкие плитки на всю ширину */
+.uxt.w2,
+.uxt.w3 {
+  grid-column: 1 / -1 !important;
 }
 
-#modeBoxEdit input:focus,
-#modeBoxEdit select:focus,
-#modeBoxEdit textarea:focus {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px var(--green-s);
-  outline: none;
+/* Сетка плиток: 2 колонки */
+#boxTiles {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 6px !important;
 }
 
-#modeBoxEdit select {
-  cursor: pointer;
-  appearance: auto;
-}
-
-/* ===== КУРСЫ: ОДИН БЛОК В ТРИ КОЛОНКИ ===== */
-#modeBoxEdit .rate-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-#modeBoxEdit .rate-block {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-#modeBoxEdit .rate-block label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink2);
-  margin: 0;
-}
-
-#modeBoxEdit .rate-block input {
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--green-d);
-}
-
-/* ===== ДВУХКОЛОНОЧНАЯ СЕТКА ===== */
-#modeBoxEdit .two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-#modeBoxEdit .two-col > div {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-/* ===== РАСХОДЫ: СТРОКИ ===== */
-#modeBoxEdit .box-delivery-row {
-  display: grid;
-  grid-template-columns: 140px 1fr 70px 32px;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 8px;
-  padding: 8px 10px;
-  background: var(--surface);
-  border-radius: 6px;
-  border: 1px solid var(--line);
-}
-
-#modeBoxEdit .box-delivery-row label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-#modeBoxEdit .box-delivery-row label svg {
-  width: 14px;
-  height: 14px;
-  stroke: var(--green);
-}
-
-#modeBoxEdit .box-delivery-row input {
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--card);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--green-d);
-}
-
-#modeBoxEdit .box-delivery-row select {
-  padding: 8px 6px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--card);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-}
-
-#modeBoxEdit .box-delivery-row button {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--card);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#modeBoxEdit .box-delivery-row button svg {
-  width: 14px;
-  height: 14px;
-  stroke: var(--ink2);
-}
-
-/* ===== ПОДПИСИ-ПОДСКАЗКИ ===== */
-#modeBoxEdit .field-hint,
-#modeBoxEdit p.field-hint {
-  font-size: 11px;
-  color: var(--ink3);
-  font-style: italic;
-  margin: 8px 0 0 0;
-  padding-left: 12px;
-  border-left: 2px solid var(--amber-s);
-}
-
-/* ===== КНОПКИ ДЕЙСТВИЙ ===== */
-#modeBoxEdit button[onclick*="backToBoxes"] {
-  background: var(--surface);
-  color: var(--green-d);
-  border: 1.5px solid var(--green);
-  padding: 8px 14px;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 13px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-#modeBoxEdit button[onclick*="backToBoxes"]:hover {
-  background: var(--green-s);
-}
-
-#modeBoxEdit .dot-btn {
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--card);
-  font-size: 18px;
-  color: var(--ink2);
-}
-
-#modeBoxEdit .dot-btn:hover {
-  background: var(--green-s);
-  color: var(--green-d);
-}
-
-/* ===== ТРЕКИ: КОМПАКТНЫЕ КАРТОЧКИ ===== */
-.track-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  margin-bottom: 10px;
-  overflow: hidden;
-}
-
-.track-head {
-  background: var(--surface);
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-
-.track-head:hover {
-  background: var(--green-s);
-}
-
-.track-title {
-  flex: 1;
-  font-weight: 700;
-  color: var(--green-d);
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.track-title svg {
-  width: 16px;
-  height: 16px;
-  stroke: var(--green);
-}
-
-.track-head-actions {
-  display: flex;
-  gap: 6px;
-}
-
-.track-fields {
-  padding: 14px;
-}
-
-.track-fields label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink2);
-  margin-bottom: 4px;
-  display: block;
-}
-
-.track-fields input {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--surface);
-  font-size: 13px;
-  font-weight: 600;
-  box-sizing: border-box;
-}
-
-.track-fields-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.track-china-delivery {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--line);
-}
-
-.track-items {
-  padding: 14px;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.track-items-head {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--green-d);
-  text-transform: uppercase;
-  letter-spacing: .4px;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.track-items-head svg {
-  width: 14px;
-  height: 14px;
-  stroke: var(--green);
-}
-
-.btn-track {
-  width: 100%;
-  padding: 12px;
-  background: var(--green);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.btn-track:hover {
-  background: var(--green-d);
-}
-
-.btn-track svg {
-  width: 16px;
-  height: 16px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
-}
-
-/* ===== ТОВАРЫ: КОМПАКТНЫЕ КАРТОЧКИ ===== */
-.item-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 12px;
-  margin-bottom: 8px;
-}
-
-.item-card.defect {
-  border-color: var(--clay);
-  background: var(--clay-s);
-}
-
-.item-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.defect-badge {
-  font-size: 11px;
-  color: var(--clay);
-  font-weight: 700;
-  display: none;
-  align-items: center;
-  gap: 4px;
-}
-
-.item-card.defect .defect-badge {
-  display: inline-flex;
-}
-
-.photos-gallery {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.photo-thumb {
-  position: relative;
-  width: 52px;
-  height: 52px;
-  border-radius: 5px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-}
-
-.photo-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.del-photo {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  background: var(--clay);
-  color: #fff;
-  border: none;
-  border-radius: 50%;
-  width: 18px;
-  height: 18px;
-  font-size: 11px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.add-photo-btn,
-.add-camera-btn {
-  width: 52px;
-  height: 52px;
-  border: 2px dashed var(--line);
-  border-radius: 5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink3);
-  cursor: pointer;
-  background: var(--surface);
-}
-
-.add-photo-btn:hover,
-.add-camera-btn:hover {
-  border-color: var(--green);
-  color: var(--green);
-}
-
-.add-photo-btn svg,
-.add-camera-btn svg {
-  width: 18px;
-  height: 18px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.8;
-}
-
-.itemName {
-  width: 100%;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 10px;
-  box-sizing: border-box;
-}
-
-.item-details {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.price-row {
-  display: flex;
-  gap: 8px;
-  align-items: stretch;
-}
-
-.currency-field {
-  flex: 1;
-  position: relative;
-}
-
-.currency-field input {
-  width: 100%;
-  padding: 8px 28px 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 700;
-  box-sizing: border-box;
-}
-
-.currency-field input:focus {
-  border-color: var(--green);
-  outline: none;
-}
-
-.cur-sym {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--ink3);
-  font-size: 11px;
-  font-weight: 700;
-  pointer-events: none;
-}
-
-.cur-sym.small {
-  font-size: 10px;
-}
-
-.qty-row label,
-.margin-row label,
-.note-row label,
-.custom-rate-row label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink2);
-  margin-bottom: 4px;
-  display: block;
-}
-
-.qty-row input,
-.margin-row input,
-.note-row textarea,
-.custom-rate-row input {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--surface);
-  font-size: 13px;
-  font-weight: 600;
-  box-sizing: border-box;
-}
-
-.note-row textarea {
-  min-height: 50px;
-  resize: vertical;
-}
-
-.mp-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.mp-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-weight: 800;
-  font-size: 12px;
-  flex: none;
-}
-
-.mp-row input {
-  flex: 1;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--surface);
-  font-size: 13px;
-}
-
-.mp-link-actions {
-  display: flex;
-  gap: 4px;
-}
-
-.btn-tiny {
-  padding: 5px 8px;
-  border: none;
-  border-radius: 4px;
-  font-size: 11px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.btn-info {
-  background: var(--steel-s);
-  color: var(--steel);
-}
-
-.btn-danger {
-  background: var(--clay-s);
-  color: var(--clay);
-}
-
-.item-live {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line);
-  font-size: 12px;
-  color: var(--ink2);
-}
-
-/* ===== АДАПТИВ ===== */
 @media (max-width: 700px) {
-  #modeBoxEdit .rate-row,
-  #modeBoxEdit .two-col,
-  .track-fields-grid {
-    grid-template-columns: 1fr;
+  #boxTiles {
+    grid-template-columns: 1fr !important;
   }
-  
-  #modeBoxEdit .box-delivery-row {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-  
-  #modeBoxEdit .box-delivery-row button {
-    width: 100%;
-  }
+}
+
+/* ===== ЗАМЕНА "TRIAL" НА "ПРОБНЫЙ ПЕРИОД" ===== */
+/* Визуально через CSS — скрываем старое слово */
+#trialCounterBar b:first-child,
+#freeTierBar b:first-child {
+  visibility: hidden;
+  position: relative;
+}
+#trialCounterBar b:first-child::after,
+#freeTierBar b:first-child::after {
+  visibility: visible;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+#trialCounterBar b:first-child::after {
+  content: "Пробный период";
+}
+#freeTierBar b:first-child::after {
+  content: "Бесплатный тариф";
 }
 </style>
+
+<script>
+// Замена "Trial" на "Пробный период" в полоске и pill-индикаторе
+(function(){
+  function replaceTrial(){
+    // Полоска trial
+    var bar = document.getElementById('trialCounterBar');
+    if (bar) {
+      var html = bar.innerHTML;
+      if (html.indexOf('Trial:') > -1) {
+        bar.innerHTML = html.replace(/Trial:/g, 'Пробный период:');
+      }
+    }
+    // Pill в шапке
+    var pill = document.getElementById('trialPill');
+    if (pill && pill.textContent.indexOf('Trial') > -1) {
+      pill.textContent = pill.textContent.replace(/Trial/g, 'Пробный период');
+    }
+    // Любые другие вхождения в body
+    document.querySelectorAll('*').forEach(function(el){
+      if (el.children.length === 0 && el.textContent && el.textContent.indexOf('Trial') > -1) {
+        el.textContent = el.textContent.replace(/Trial/g, 'Пробный период');
+      }
+    });
+  }
+  // Запускаем сразу и потом при изменениях DOM
+  replaceTrial();
+  var obs = new MutationObserver(replaceTrial);
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+
 </body>
 </html>
