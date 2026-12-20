@@ -1,15 +1,15 @@
-/* quick.js — быстрый расчёт товара.
-   По умолчанию карго по весу; объём/габариты/плотность — режим с галкой.
+/* quick.js — быстрый расчёт товара (финальная сборка).
+   Вес по умолчанию; объём/габариты/плотность — режим с галкой.
    Компания подставляет тариф, норматив, порог, режим и минималку.
-   Комиссия зеркалит коробку (база / фикс / мин). Цена — за штуку или за всё.
-   На мобильных итог дублируется липкой мини-строкой. */
+   Комиссия зеркалит коробку (база / фикс / мин). Цена за штуку или за всё.
+   Сверка с фактом открытой коробки, резерв на брак, последние расчёты,
+   варианты, пресеты, мини-итог на мобильных, Ctrl+Enter = вариант. */
 (function (C) {
   "use strict";
   if (!C || C.QK) return;
   var U = C.U, S = C.S, E = C.E, V = C.V, esc = U.esc, fmt = U.fmt, N = U.N;
   var KEY = 'cargo_quick_v1';
 
-  /* стили мини-строки внедряются модулем, других файлов не трогаем */
   if (!document.getElementById('qkCss')) {
     var st = document.createElement('style'); st.id = 'qkCss';
     st.textContent =
@@ -25,15 +25,23 @@
     document.head.appendChild(st);
   }
 
+  function per(n) {
+    n = N(n);
+    return n < 10
+      ? n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
+      : fmt(n);
+  }
+
   function defaults() {
     return { name:'', price:'', priceCur:'CNY', pricePer:false, qty:1, weight:'',
       volMode:false, vol:'', l:'', w:'', h:'', mode:'sborny', norm:200, thr:100, tariffM3:'', m3Cur:'USD',
       china:'', tariff:'', tariffCur:'CNY', companyId:'', minCharge:'',
       comm:'', commBase:'goods_delivery', commFixed:'', commMin:'',
-      pack:'', target:'', rate:'',
-      __init:false, presets:[], variants:[] };
+      pack:'', defectPct:'', target:'', rate:'',
+      __init:false, presets:[], variants:[], recents:[] };
   }
   S.quick = Object.assign(defaults(), U.read(KEY, null) || {});
+  if (!Array.isArray(S.quick.recents)) S.quick.recents = [];
   function save() { U.write(KEY, S.quick); }
 
   function prefill() {
@@ -95,14 +103,31 @@
     if (N(p.commFixed) > 0) cmK += Math.round(N(p.commFixed) * 100);
     if (N(p.commMin) > 0) cmK = Math.max(cmK, Math.round(N(p.commMin) * 100));
     var exK = Math.round(N(p.pack) * 100);
-    var totK = gK + chK + caK + cmK + exK;
-    var per = totK / 100 / q;
+    var baseTotK = gK + chK + caK + cmK + exK;
+    var resK = Math.round(baseTotK * (N(p.defectPct) / 100));
+    var totK = baseTotK + resK;
+    var perK = Math.round(totK / q);
     var revK = Math.round(N(p.target) * q * 100);
     var margK = revK - totK;
     return { q:q, gK:gK, gPerK:Math.round(gK/q), chK:chK, caK:caK, rawCaK:rawCaK, minK:minK, minApplied:minApplied,
-      cmK:cmK, exK:exK, totK:totK, per:per, basis:basis, vol:vol, dens:dens,
+      cmK:cmK, exK:exK, resK:resK, totK:totK, per:perK/100, basis:basis, vol:vol, dens:dens,
       wPer:q > 0 ? w/q : 0, revK:revK, margK:margK, margPct: revK > 0 ? margK/revK*100 : 0,
-      minFor: function (mp) { return per / (1 - mp/100); }, r:r };
+      minFor: function (mp) { return (perK/100) / (1 - mp/100); }, r:r };
+  }
+
+  /* сверка прикидки с фактом открытой коробки */
+  function fact(c) {
+    var b = E.boxById(S.boxId);
+    if (!b || !S.quick.name) return null;
+    var nm = String(S.quick.name).trim().toLowerCase();
+    if (!nm) return null;
+    var cc = E.compute(b), rec = null;
+    for (var i = 0; i < cc.items.length; i++) {
+      if (String(cc.items[i].it.name || '').trim().toLowerCase() === nm) { rec = cc.items[i]; break; }
+    }
+    if (!rec) return null;
+    var diff = c.per - rec.per;
+    return { box:b.name, fper:rec.per, diff:diff, pct: rec.per > 0 ? diff/rec.per*100 : 0, goodsPer: rec.goods/rec.q };
   }
 
   function commLabel() {
@@ -113,49 +138,95 @@
     return s;
   }
 
+  /* собственная полоса состава — без переноса чужих узлов */
+  function paintBar(c) {
+    var qb = U.$('qkBar'), ql = U.$('qkLeg'); if (!qb || !ql) return;
+    var parts = [
+      { k:'Товар', v:c.gK, col:'var(--green)' },
+      { k:'Китай', v:c.chK, col:'var(--moss)' },
+      { k:'Карго', v:c.caK, col:'var(--amber)' },
+      { k:'Комиссия', v:c.cmK, col:'var(--steel)' }
+    ];
+    if (c.exK > 0) parts.push({ k:'Прочее', v:c.exK, col:'var(--teal)' });
+    if (c.resK > 0) parts.push({ k:'Резерв на брак', v:c.resK, col:'var(--clay)' });
+    var tot = parts.reduce(function (a, x) { return a + x.v; }, 0);
+    if (tot <= 0) { qb.innerHTML = ''; ql.innerHTML = '<div class="r" style="color:var(--ink2)">Заполните цену и вес — состав появится здесь.</div>'; return; }
+    qb.innerHTML = parts.filter(function (x) { return x.v > 0; }).map(function (x) {
+      return '<i style="width:' + (x.v/tot*100).toFixed(2) + '%;background:' + x.col + '" title="' + x.k + ': ' + fmt(x.v/100) + ' ₽"></i>';
+    }).join('');
+    ql.innerHTML = parts.map(function (x) {
+      return '<div class="r"><i style="background:' + x.col + '"></i><span class="k">' + x.k + '</span><span class="pct">' + Math.round(x.v/tot*100) + '%</span><b>' + fmt(x.v/100) + ' ₽</b></div>';
+    }).join('');
+  }
+
   function resultHTML(c) {
     var p = S.quick;
     var h = '<label>Себестоимость позиции</label><div class="tot">' + fmt(c.totK/100) + ' ₽</div>'
-      + '<div class="srow"><span>За штуку (' + c.q + ' шт)</span><b>' + fmt(c.per) + ' ₽</b></div>'
+      + '<div class="srow"><span>За штуку (' + c.q + ' шт)</span><b>' + per(c.per) + ' ₽</b></div>'
       + '<div class="srow"><span>Товар' + (p.pricePer ? ' (за шт × ' + c.q + ')' : '') + '</span><b>' + fmt(c.gK/100) + ' ₽</b></div>'
       + '<div class="srow"><span>Доставка по Китаю</span><b>' + fmt(c.chK/100) + ' ₽</b></div>'
       + '<div class="srow"><span>Карго</span><b>' + fmt(c.caK/100) + ' ₽</b></div>'
       + '<div class="srow"><span>' + esc(commLabel()) + '</span><b>' + fmt(c.cmK/100) + ' ₽</b></div>'
       + (c.exK ? '<div class="srow"><span>Прочее</span><b>' + fmt(c.exK/100) + ' ₽</b></div>' : '')
+      + (c.resK ? '<div class="srow"><span>Резерв на брак ' + (N(p.defectPct)||0) + '%</span><b>' + fmt(c.resK/100) + ' ₽</b></div>' : '')
       + '<div class="hint" style="margin:6px 0 4px">База карго: ' + esc(c.basis)
       + (p.volMode && c.vol > 0 ? ' · объём ' + c.vol.toFixed(3) + ' м³ · плотность ' + c.dens.toFixed(0) + ' кг/м³' : '') + '</div>'
       + (c.minApplied ? '<div class="hint" style="margin:0 0 4px">Тариф дал ' + fmt(c.rawCaK/100) + ' ₽, применена минималка ' + fmt(c.minK/100) + ' ₽.</div>' : '')
       + (!p.volMode && N(p.weight) <= 0 ? '<div class="note warn" style="margin:4px 0 8px">Укажите вес — без него карго не посчитается.</div>' : '')
       + (N(p.price) <= 0 ? '<div class="note warn" style="margin:4px 0 8px">Укажите цену товара.</div>' : '')
       + '<label style="margin-top:6px">Состав</label><div class="compbar" id="qkBar"></div><div class="compleg" id="qkLeg"></div>';
+
+    var f = fact(c);
+    if (f) {
+      var cls = Math.abs(f.pct) <= 2 ? 'ok' : Math.abs(f.pct) <= 10 ? 'warn' : 'bad';
+      h += '<div class="note ' + cls + '" style="margin-top:8px">Факт в коробке «' + esc(f.box) + '»: ' + per(f.fper) + ' ₽/шт. Прикидка ' + per(c.per) + ' ₽/шт, расхождение ' + (f.diff >= 0 ? '+' : '') + fmt(f.diff) + ' ₽ (' + f.pct.toFixed(1) + '%).</div>'
+        + '<button class="btn sm sec" style="margin-top:5px" data-qkact="usefact">Подставить цену факта</button>';
+    }
+
     if (N(p.target) > 0) {
       var ok = c.margK >= 0;
       h += '<div class="note ' + (ok ? 'ok' : 'bad') + '" style="margin-top:8px">Продажа ' + fmt(N(p.target)) + ' ₽/шт → маржа ' + fmt(c.margK/100) + ' ₽ (' + c.margPct.toFixed(1) + '%)</div>';
     }
-    h += '<div class="hint">Мин. цена продажи: при марже 20% — ' + fmt(c.minFor(20)) + ' ₽, при 30% — ' + fmt(c.minFor(30)) + ' ₽, при 50% — ' + fmt(c.minFor(50)) + ' ₽ за штуку.</div>';
+    h += '<div class="hint">Мин. цена продажи: при марже 20% — ' + per(c.minFor(20)) + ' ₽, при 30% — ' + per(c.minFor(30)) + ' ₽, при 50% — ' + per(c.minFor(50)) + ' ₽ за штуку.</div>';
     h += '<div style="display:grid;gap:5px;margin-top:10px">'
       + '<button class="btn" data-qkact="variant">Зафиксировать вариант</button>'
       + '<button class="btn sec" data-qkact="tocart">В корзину</button>'
       + '<button class="btn sec" data-qkact="tobox">В открытую коробку</button>'
       + '<button class="btn sec" data-qkact="copy">Скопировать расчёт</button>'
       + '</div>';
-    if (S.quick.variants.length) {
-      var best = S.quick.variants.slice().sort(function (a,b) { return a.per - b.per; })[0];
-      h += '<label style="margin-top:10px">Варианты</label>' + S.quick.variants.map(function (v, i) {
-        return '<div class="qk-var' + (v === best ? ' best' : '') + '"><span>' + esc(v.label) + '</span><b>' + fmt(v.per) + ' ₽/шт' + (v === best ? ' ★' : ' (+' + fmt(v.per - best.per) + ')') + '</b><button class="btn sm dgr" data-qkact="delvar" data-i="' + i + '" aria-label="Удалить вариант">✕</button></div>';
+
+    if (p.variants.length) {
+      var best = p.variants.slice().sort(function (a,b) { return a.per - b.per; })[0];
+      h += '<label style="margin-top:10px">Варианты</label>' + p.variants.map(function (v, i) {
+        return '<div class="qk-var' + (v === best ? ' best' : '') + '"><span>' + esc(v.label) + '</span><b>' + per(v.per) + ' ₽/шт' + (v === best ? ' ★' : ' (+' + per(v.per - best.per) + ')') + '</b><button class="btn sm dgr" data-qkact="delvar" data-i="' + i + '" aria-label="Удалить вариант">✕</button></div>';
       }).join('') + '<button class="btn sm sec" style="margin-top:5px" data-qkact="clearvar">Очистить варианты</button>';
     }
+
+    if (p.recents.length) {
+      h += '<label style="margin-top:10px">Последние расчёты</label>' + p.recents.map(function (x, i) {
+        return '<div class="qk-var"><span>' + esc(x.name) + ' · ' + new Date(x.ts).toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' }) + '</span><b>' + per(x.per) + ' ₽/шт</b>'
+          + '<span style="display:flex;gap:3px"><button class="btn sm sec" data-qkact="recent" data-i="' + i + '" aria-label="Восстановить расчёт">↺</button><button class="btn sm dgr" data-qkact="delrecent" data-i="' + i + '" aria-label="Удалить из истории">✕</button></span></div>';
+      }).join('');
+    }
     return h;
+  }
+
+  function pushRecent(c) {
+    var p = S.quick, snap = {};
+    Object.keys(p).forEach(function (k) { if (['presets','variants','recents','__init'].indexOf(k) < 0) snap[k] = p[k]; });
+    var key = JSON.stringify(snap);
+    p.recents = p.recents.filter(function (x) { return x.key !== key; });
+    p.recents.unshift({ ts:Date.now(), key:key, name:p.name || 'Товар', per:c.per, totK:c.totK, params:snap });
+    if (p.recents.length > 5) p.recents.length = 5;
+    save();
   }
 
   function paint() {
     var c = calc();
     var res = U.$('qkRes'); if (res) res.innerHTML = resultHTML(c);
-    if (V.paintComp) V.paintComp({ totals:{ goods:c.gK/100, china:c.chK/100, cargo:c.caK/100, comm:c.cmK/100, defectLoss:0 }, items:[] });
-    var bar = U.$('compBar'), leg = U.$('compLeg'), qb = U.$('qkBar'), ql = U.$('qkLeg');
-    if (bar && qb) { qb.innerHTML = bar.innerHTML; ql.innerHTML = leg.innerHTML; bar.innerHTML = ''; leg.innerHTML = ''; }
+    paintBar(c);
     var mini = U.$('qkMini');
-    if (mini) mini.innerHTML = '<span>Итог <b>' + fmt(c.totK/100) + ' ₽</b></span><span>' + fmt(c.per) + ' ₽/шт</span>'
+    if (mini) mini.innerHTML = '<span>Итог <b>' + fmt(c.totK/100) + ' ₽</b></span><span>' + per(c.per) + ' ₽/шт</span>'
       + (N(S.quick.target) > 0 ? '<span class="m" style="color:' + (c.margK >= 0 ? 'var(--green-d)' : 'var(--clay)') + '">маржа ' + fmt(c.margK/100) + ' ₽</span>' : '');
   }
 
@@ -177,7 +248,7 @@
       + '</div>'
       + '<label style="display:flex;align-items:center;gap:8px;margin:6px 0 0;font:600 12px/1.3 inherit;color:var(--label);cursor:pointer;text-transform:none;letter-spacing:0;white-space:normal">'
       + '<input type="checkbox" data-qk="pricePer" style="width:16px;height:16px;accent-color:var(--green)"' + (p.pricePer ? ' checked' : '') + '> Цена указана за штуку</label>'
-      + '<div class="hint">Цена за штуку: ' + fmt(c.gPerK/100) + ' ₽ · вес на штуку: ' + c.wPer.toFixed(3) + ' кг</div>'
+      + '<div class="hint">Цена за штуку: ' + per(c.gPerK/100) + ' ₽ · вес на штуку: ' + c.wPer.toFixed(3) + ' кг</div>'
       + '</div>';
 
     h += '<div class="card">'
@@ -213,7 +284,8 @@
 
     h += '<div class="card"><label style="margin-bottom:8px">Продажа</label><div class="tfields">'
       + '<div><label for="qk-target">Цена продажи, ₽/шт</label><input id="qk-target" type="number" step="0.01" data-qk="target" value="' + esc(p.target) + '"></div>'
-      + '</div></div>';
+      + '<div><label for="qk-defect">Резерв на брак, %</label><input id="qk-defect" type="number" step="0.1" data-qk="defectPct" value="' + esc(p.defectPct) + '" placeholder="0"></div>'
+      + '</div><div class="hint">Резерв добавляется к себестоимости и учитывается в марже — так прикидка ближе к реальности китайского карго.</div></div>';
 
     h += '</div><aside class="qk-res"><div class="card" id="qkRes">' + resultHTML(c) + '</div></aside></div>';
     h += '<div class="qk-mini" id="qkMini"></div>';
@@ -263,34 +335,55 @@
     var b = e.target.closest && e.target.closest('[data-qkact]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     var a = b.getAttribute('data-qkact'), i = +b.getAttribute('data-i'), c = calc(), p = S.quick;
+    function priceForStore() {
+      var q = Math.max(1, parseInt(p.qty) || 1);
+      var v = p.pricePer ? N(p.price) * q : N(p.price);
+      return String(Math.round(v * 100) / 100);
+    }
     if (a === 'variant') {
       p.variants.push({ label:(p.name || 'Товар') + ' · ' + c.basis, per:c.per, totK:c.totK, ts:Date.now() });
       if (p.variants.length > 6) p.variants.shift();
-      save(); paint(); C.fx.toast('Вариант зафиксирован');
+      pushRecent(c); save(); paint(); C.fx.toast('Вариант зафиксирован');
     }
     if (a === 'delvar') { p.variants.splice(i,1); save(); paint(); }
     if (a === 'clearvar') { p.variants = []; save(); paint(); }
+    if (a === 'recent') {
+      var rc = p.recents[i]; if (!rc) return;
+      Object.keys(rc.params).forEach(function (k) { p[k] = rc.params[k]; });
+      save(); C.render(); C.fx.toast('Расчёт восстановлен');
+    }
+    if (a === 'delrecent') { p.recents.splice(i,1); save(); paint(); }
+    if (a === 'usefact') {
+      var f = fact(c); if (!f) return;
+      p.pricePer = true; p.priceCur = 'RUB'; p.price = String(Math.round(f.goodsPer * 100) / 100);
+      save(); C.render(); C.fx.toast('Цена факта подставлена: ' + per(f.goodsPer) + ' ₽/шт');
+    }
     if (a === 'tocart') {
-      E.pushItemToCart({ name:p.name || 'Товар', priceCNY:p.priceCur==='CNY' ? (p.pricePer ? N(p.price)*Math.max(1,parseInt(p.qty)||1) : p.price) : '', priceRUB:p.priceCur==='RUB' ? (p.pricePer ? N(p.price)*Math.max(1,parseInt(p.qty)||1) : p.price) : '', qty:p.qty, weightTotal:p.weight, note:'', marketplaceUrl:'' }, { chinaDelivery:p.china });
-      C.store.persist(); C.fx.toast('Добавлено в корзину: ' + fmt(c.per) + ' ₽/шт');
+      E.pushItemToCart({ name:p.name || 'Товар', priceCNY:p.priceCur==='CNY' ? priceForStore() : '', priceRUB:p.priceCur==='RUB' ? priceForStore() : '', qty:p.qty, weightTotal:p.weight, note:'', marketplaceUrl:'' }, { chinaDelivery:p.china });
+      pushRecent(c); C.store.persist(); C.fx.toast('Добавлено в корзину: ' + per(c.per) + ' ₽/шт');
     }
     if (a === 'tobox') {
       var box = E.boxById(S.boxId);
       if (!box || !(box.tracks||[]).length) { C.fx.toast('Откройте коробку с треком'); return; }
-      box.tracks[0].items.push({ name:p.name || 'Товар', priceCNY:p.priceCur==='CNY' ? (p.pricePer ? N(p.price)*Math.max(1,parseInt(p.qty)||1) : p.price) : '', priceRUB:p.priceCur==='RUB' ? (p.pricePer ? N(p.price)*Math.max(1,parseInt(p.qty)||1) : p.price) : '', qty:p.qty, weightTotal:p.weight, customRate:'', targetPrice:p.target, note:'', marketplaceUrl:'', defect:false, photos:[] });
-      C.store.persist(); C.fx.toast('Добавлено в трек ' + (box.tracks[0].trackCode || '1'));
+      box.tracks[0].items.push({ name:p.name || 'Товар', priceCNY:p.priceCur==='CNY' ? priceForStore() : '', priceRUB:p.priceCur==='RUB' ? priceForStore() : '', qty:p.qty, weightTotal:p.weight, customRate:'', targetPrice:p.target, note:'', marketplaceUrl:'', defect:false, photos:[] });
+      pushRecent(c); C.store.persist(); C.fx.toast('Добавлено в трек ' + (box.tracks[0].trackCode || '1'));
     }
     if (a === 'copy') {
+      var f2 = fact(c);
       var txt = 'Расчёт: ' + (p.name || 'товар') + '\nЦена ' + (p.price||0) + ' ' + (p.priceCur==='CNY'?'¥':'₽') + (p.pricePer?' за штуку':' за всё') + ' · ' + p.qty + ' шт · ' + (p.weight||0) + ' кг\n'
         + 'Товар ' + fmt(c.gK/100) + ' ₽\nКитай ' + fmt(c.chK/100) + ' ₽\nКарго ' + fmt(c.caK/100) + ' ₽ (' + c.basis + (c.minApplied ? ', минималка ' + fmt(c.minK/100) + ' ₽' : '') + ')\n'
-        + commLabel() + ' ' + fmt(c.cmK/100) + ' ₽\nИтого ' + fmt(c.totK/100) + ' ₽ · ' + fmt(c.per) + ' ₽/шт'
-        + (N(p.target) ? '\nМаржа при ' + p.target + ' ₽: ' + fmt(c.margK/100) + ' ₽ (' + c.margPct.toFixed(1) + '%)' : '');
+        + commLabel() + ' ' + fmt(c.cmK/100) + ' ₽'
+        + (c.resK ? '\nРезерв на брак ' + (N(p.defectPct)||0) + '% ' + fmt(c.resK/100) + ' ₽' : '')
+        + '\nИтого ' + fmt(c.totK/100) + ' ₽ · ' + per(c.per) + ' ₽/шт'
+        + (N(p.target) ? '\nМаржа при ' + p.target + ' ₽: ' + fmt(c.margK/100) + ' ₽ (' + c.margPct.toFixed(1) + '%)' : '')
+        + (f2 ? '\nФакт в коробке «' + f2.box + '»: ' + per(f2.fper) + ' ₽/шт (' + (f2.diff >= 0 ? '+' : '') + f2.pct.toFixed(1) + '%)' : '');
+      pushRecent(c);
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { C.fx.toast('Скопировано'); }, function () { C.fx.toast('Скопируйте вручную'); });
       else C.fx.toast('Скопируйте вручную');
     }
     if (a === 'savepreset') {
       var nm = prompt('Название пресета', p.name || 'Пресет'); if (!nm) return;
-      var cp = {}; Object.keys(p).forEach(function (k) { if (k !== 'presets' && k !== 'variants' && k !== '__init') cp[k] = p[k]; });
+      var cp = {}; Object.keys(p).forEach(function (k) { if (['presets','variants','recents','__init'].indexOf(k) < 0) cp[k] = p[k]; });
       p.presets.push({ name:nm, params:cp }); save(); C.render(); C.fx.toast('Пресет сохранён');
     }
     if (a === 'applypreset') {
@@ -300,11 +393,11 @@
     }
     if (a === 'delpreset') { p.presets.splice(i,1); save(); C.render(); }
     if (a === 'reset') {
-      var keep = { presets:p.presets, variants:p.variants, __init:true };
+      var keep = { presets:p.presets, variants:p.variants, recents:p.recents, __init:true };
       S.quick = Object.assign(defaults(), keep); save(); C.render();
     }
   }, true);
 
-  C.QK = { calc: calc, paint: paint };
+  C.QK = { calc: calc, paint: paint, fact: fact };
   if (S.view === 'goods') C.render();
 })(window.CC);
