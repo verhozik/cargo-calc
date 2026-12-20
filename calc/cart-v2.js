@@ -1,8 +1,9 @@
-/* cart-v2.js — новая корзина с двумя режимами, списками, группами и сравнением маркетплейсов.
-   Режимы: 'personal' (для себя) и 'pro' (профи для логистов).
+/* cart-v2.js — новая корзина с двумя режимами (Закупки и Профи), списками, группами и сравнением маркетплейсов.
+   Режимы: 'shopping' (Закупки) и 'pro' (Профи для логистов).
    Списки: 4 базовых + пользовательские.
    Группы: предустановленные + свои.
-   Маркетплейсы: Китай (1688, Taobao, Pinduoduo) + Россия (Ozon, WB, YM, MM). */
+   Маркетплейсы: Китай (1688, Taobao, Pinduoduo) + Россия (Ozon, WB, YM, MM).
+   Товары имеют ту же структуру что в треках коробок для совместимости. */
 (function (C) {
   "use strict";
   var U = C.U, S = C.S, E = C.E;
@@ -10,7 +11,7 @@
 
   // ---------- НАСТРОЙКИ ----------
   CT.MODES = {
-    personal: { name: 'Для себя', icon: '🛍️', desc: 'Покупки для себя и семьи' },
+    shopping: { name: 'Закупки', icon: '🛍️', desc: 'Покупки для себя и через посредников' },
     pro: { name: 'Профи', icon: '💼', desc: 'Для логистов и выкупщиков' }
   };
 
@@ -47,7 +48,7 @@
   CT.init = function () {
     if (!S.cartV2) {
       S.cartV2 = {
-        mode: 'personal', // 'personal' или 'pro'
+        mode: 'shopping', // 'shopping' или 'pro'
         items: [], // список товаров
         customLists: [], // пользовательские списки
         customGroups: [], // пользовательские группы
@@ -83,6 +84,11 @@
         qty: item.qty || 1,
         weightTotal: item.weightTotal,
         note: item.note,
+        priceCNY: '',
+        priceRUB: '',
+        marketplaceUrl: '',
+        photos: [],
+        defect: false,
         offers: item.offers || [],
         list: 'want',
         group: 'other'
@@ -94,7 +100,7 @@
 
   // ---------- РЕЖИМЫ ----------
   CT.getMode = function () {
-    return S.cartV2.mode || 'personal';
+    return S.cartV2.mode || 'shopping';
   };
 
   CT.setMode = function (mode) {
@@ -109,8 +115,8 @@
     return CT.getMode() === 'pro';
   };
 
-  CT.isPersonal = function () {
-    return CT.getMode() === 'personal';
+  CT.isShopping = function () {
+    return CT.getMode() === 'shopping';
   };
 
   // ---------- СПИСКИ ----------
@@ -225,17 +231,22 @@
   };
 
   // ---------- ТОВАРЫ ----------
+  /* Структура товара полностью совместима с товаром в треке коробки */
   CT.addItem = function (data) {
     var item = {
       id: Date.now() + Math.random(),
       name: data.name || 'Товар',
       qty: data.qty || 1,
       weightTotal: data.weightTotal || '',
+      priceCNY: data.priceCNY || '',
+      priceRUB: data.priceRUB || '',
       note: data.note || '',
+      marketplaceUrl: data.marketplaceUrl || '',
+      photos: data.photos || [],
+      defect: data.defect || false,
       offers: data.offers || [],
       list: data.list || 'want',
       group: data.group || 'other',
-      image: data.image || null,
       createdAt: Date.now(),
       updatedAt: Date.now()
     };
@@ -306,6 +317,17 @@
       createdAt: Date.now()
     };
     item.offers.push(o);
+    
+    // Если это первое предложение - копируем цену в основные поля
+    if (item.offers.length === 1) {
+      if (o.currency === 'CNY') {
+        item.priceCNY = String(o.price);
+      } else if (o.currency === 'RUB') {
+        item.priceRUB = String(o.price);
+      }
+      item.marketplaceUrl = o.url;
+    }
+    
     item.updatedAt = Date.now();
     
     // Автоматически перемещаем в "Сравниваю" если больше одного предложения
@@ -328,9 +350,33 @@
 
   CT.getBestOffer = function (itemId) {
     var item = CT.getItem(itemId);
-    if (!item || !item.offers.length) return null;
+    if (!item) return null;
+    
     var p = E.cp();
     var best = null, bestPrice = Infinity;
+    
+    // Если нет предложений - используем основные поля цены
+    if (!item.offers.length) {
+      if (item.priceCNY || item.priceRUB) {
+        var calc = E.offerCalc(item, {
+          priceCNY: item.priceCNY,
+          priceRUB: item.priceRUB,
+          chinaDelivery: 0
+        }, p);
+        return {
+          offer: {
+            supplier: 'Основная цена',
+            url: item.marketplaceUrl,
+            price: item.priceCNY ? U.N(item.priceCNY) : U.N(item.priceRUB),
+            currency: item.priceCNY ? 'CNY' : 'RUB',
+            chinaDelivery: 0
+          },
+          calc: calc
+        };
+      }
+      return null;
+    }
+    
     item.offers.forEach(function (o) {
       var c = E.offerCalc(item, o, p);
       if (c.per < bestPrice) {
@@ -459,6 +505,8 @@
         itemId: item.id,
         name: item.name,
         qty: item.qty,
+        priceCNY: item.priceCNY,
+        priceRUB: item.priceRUB,
         offers: item.offers,
         date: Date.now()
       });
@@ -475,6 +523,8 @@
     CT.addItem({
       name: hist.name,
       qty: hist.qty,
+      priceCNY: hist.priceCNY,
+      priceRUB: hist.priceRUB,
       offers: hist.offers,
       list: 'want',
       group: 'other'
@@ -549,6 +599,7 @@
     box.name = 'Из корзины ' + new Date().toLocaleDateString('ru-RU');
     
     // Создаём трек и добавляем товары
+    // Структура полностью совместима с треком в коробке
     var track = {
       id: Date.now() + Math.random(),
       trackCode: 'Из корзины',
@@ -558,14 +609,14 @@
         var best = CT.getBestOffer(item.id);
         return {
           name: item.name,
-          priceCNY: best && best.offer.currency === 'CNY' ? String(best.offer.price) : '',
-          priceRUB: best && best.offer.currency === 'RUB' ? String(best.offer.price) : '',
           qty: item.qty,
           weightTotal: item.weightTotal,
+          priceCNY: best ? String(best.offer.price) : item.priceCNY,
+          priceRUB: best && best.offer.currency === 'RUB' ? String(best.offer.price) : item.priceRUB,
           note: item.note,
-          marketplaceUrl: best ? best.offer.url : '',
-          photos: [],
-          defect: false
+          marketplaceUrl: best ? best.offer.url : item.marketplaceUrl,
+          photos: item.photos || [],
+          defect: item.defect || false
         };
       })
     };
@@ -587,6 +638,86 @@
     C.fx.toast('Создана коробка с ' + items.length + ' товарами');
   };
 
+  // ---------- ЗАЯВКА ВЫКУПЩИКУ ----------
+  CT.buyerRequest = function (listId) {
+    var items = listId ? CT.getItemsInList(listId) : CT.getFilteredItems();
+    if (!items.length) {
+      C.fx.toast('Нет товаров для заявки');
+      return;
+    }
+    
+    // Группируем по поставщикам
+    var bySup = {};
+    items.forEach(function (item) {
+      var best = CT.getBestOffer(item.id);
+      if (!best) return;
+      
+      var sup = best.offer.supplier || 'Поставщик';
+      if (!bySup[sup]) bySup[sup] = [];
+      
+      bySup[sup].push({
+        name: item.name,
+        qty: parseInt(item.qty) || 1,
+        price: best.offer.price,
+        cur: best.offer.currency,
+        url: best.offer.url,
+        china: best.offer.chinaDelivery
+      });
+    });
+    
+    // Формируем текст заявки
+    var text = 'Заявка выкупщику\n\n';
+    
+    Object.keys(bySup).forEach(function (s) {
+      text += 'Поставщик: ' + s + '\n';
+      bySup[s].forEach(function (x) {
+        text += '· ' + x.name + ' — ' + x.qty + ' шт';
+        if (x.price) text += ' × ' + x.price + ' ' + x.cur;
+        if (x.china) text += ' · доставка по Китаю ' + x.china + ' ¥';
+        text += '\n';
+        if (x.url) text += '  ' + x.url + '\n';
+      });
+      text += '\n';
+    });
+    
+    // Итоги
+    var stats = CT.getStats(listId);
+    text += 'Итого: ' + U.fmt(stats.totalPrice) + ' ₽';
+    if (stats.totalSavings > 0) {
+      text += '\nЭкономия на сравнении: ' + U.fmt(stats.totalSavings) + ' ₽';
+    }
+    
+    text += C.brand.textFooter();
+    
+    // Открываем диалог с заявкой
+    C.A.open('Заявка выкупщику',
+      '<textarea id="buyerText" rows="20" style="width:100%;font-family:monospace;font-size:13px">' + C.U.esc(text) + '</textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:12px">' +
+      '<button class="btn" id="buyerCopy">Копировать</button>' +
+      '<button class="btn" id="buyerTxt">Скачать .txt</button>' +
+      '</div>');
+    
+    C.U.$('buyerCopy').onclick = function () {
+      var ta = C.U.$('buyerText');
+      ta.select();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(ta.value).then(function () {
+          C.fx.toast('Скопировано');
+        }, function () {
+          try { document.execCommand('copy'); C.fx.toast('Скопировано'); }
+          catch (e) { C.fx.toast('Скопируйте вручную'); }
+        });
+      } else {
+        try { document.execCommand('copy'); C.fx.toast('Скопировано'); }
+        catch (e) { C.fx.toast('Скопируйте вручную'); }
+      }
+    };
+    
+    C.U.$('buyerTxt').onclick = function () {
+      C.U.download('zayavka.txt', C.U.$('buyerText').value, 'text/plain;charset=utf-8');
+    };
+  };
+
   // ---------- ЭКСПОРТ ----------
   CT.exportList = function (listId) {
     var items = CT.getItemsInList(listId);
@@ -596,17 +727,17 @@
     }
     
     var p = E.cp();
-    var head = ['Название', 'Кол-во', 'Вес кг', 'Лучшая цена', 'Валюта', 'Поставщик', 'Ссылка'];
+    var head = ['Название', 'Кол-во', 'Вес кг', 'Цена ¥', 'Цена ₽', 'Поставщик', 'Ссылка'];
     var rows = items.map(function (item) {
       var best = CT.getBestOffer(item.id);
       return [
         item.name,
         item.qty,
         item.weightTotal || '',
-        best ? best.offer.price : '',
-        best ? best.offer.currency : '',
+        item.priceCNY || (best && best.offer.currency === 'CNY' ? String(best.offer.price) : ''),
+        item.priceRUB || (best && best.offer.currency === 'RUB' ? String(best.offer.price) : ''),
         best ? best.offer.supplier : '',
-        best ? best.offer.url : ''
+        best ? best.offer.url : item.marketplaceUrl
       ];
     });
     
@@ -617,7 +748,7 @@
       + C.brand.textFooter();
     
     var list = CT.getList(listId);
-    U.download('cart-' + (list ? list.name : 'list') + '.csv', '\uFEFF' + text, 'text/csv;charset=utf-8');
+    C.U.download('cart-' + (list ? list.name : 'list') + '.csv', '\uFEFF' + text, 'text/csv;charset=utf-8');
     C.fx.toast('CSV скачан');
   };
 
@@ -645,6 +776,9 @@
                   name: cols[0] || 'Товар',
                   qty: parseInt(cols[1]) || 1,
                   weightTotal: cols[2] || '',
+                  priceCNY: cols[3] || '',
+                  priceRUB: cols[4] || '',
+                  marketplaceUrl: cols[6] || '',
                   list: 'want',
                   group: 'other'
                 });
