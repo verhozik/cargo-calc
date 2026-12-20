@@ -1,9 +1,22 @@
 /* app.js — роутер экранов, события, drag, доступ, старт.
-   Демо-режим (?demo=1): данные-пример в памяти, записи отключены. */
+   Проверка доступа запускается ПЕРВОЙ; любая ошибка выводится на экран,
+   поэтому «зависшая проверка» больше невозможна. */
 (function (C) {
   "use strict";
   var U = C.U, S = C.S, E = C.E, V = C.V, A = C.A, N = U.N;
   var chartRAF = 0, dragId = null, dragCartId = null;
+  var GATE_INITIAL = 'Проверка доступа…';
+
+  function fail(msg) {
+    var g = U.$('gateMsg'); if (g) g.textContent = msg;
+    var ga = U.$('gateActions'); if (ga) ga.style.display = 'flex';
+    var gt = U.$('gate'); if (gt) gt.style.display = 'flex';
+  }
+  function on(id, fn) { var e = U.$(id); if (e) e.onclick = fn; }
+
+  window.addEventListener('error', function (e) {
+    fail('Ошибка скрипта: ' + (e.message || 'неизвестная') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''));
+  });
 
   C.render = function () {
     U.$('cntBoxes').textContent = S.boxes.length;
@@ -247,41 +260,58 @@
     dragId = null; C.render();
   });
 
+  /* ---------- доступ: запускается ПЕРВЫМ ---------- */
   function gate() {
     if (location.search.indexOf('demo=1') > -1) {
       S.demo = true;
-      U.$('gate').style.display = 'none';
+      var g0 = U.$('gate'); if (g0) g0.style.display = 'none';
       boot();
       return;
     }
     var t = C.auth.tok();
-    if (!t) { U.$('gateMsg').textContent = 'Войдите, чтобы продолжить работу'; U.$('gateActions').style.display = 'flex'; return; }
-    fetch(C.API + '/auth/me', { headers:{ 'Authorization':'Bearer ' + t } })
+    if (!t) { fail('Войдите, чтобы продолжить работу'); return; }
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+    fetch(C.API + '/auth/me', { headers:{ 'Authorization':'Bearer ' + t }, signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d.error) { localStorage.removeItem('cargo_token'); U.$('gateMsg').textContent = 'Сессия истекла — войдите снова'; U.$('gateActions').style.display = 'flex'; return; }
+        clearTimeout(timer);
+        if (d.error) { localStorage.removeItem('cargo_token'); fail('Сессия истекла — войдите снова'); return; }
         if (d.access) localStorage.setItem('cargo_access','1'); else localStorage.removeItem('cargo_access');
-        U.$('gate').style.display = 'none';
+        var g = U.$('gate'); if (g) g.style.display = 'none';
         if (d.access) {
           fetch(C.API + '/data', { headers:{ 'Authorization':'Bearer ' + t } })
             .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (dd) { if (dd && dd.data) { Object.keys(dd.data).forEach(function (k) { U.write(k, dd.data[k]); }); C.store.load(); C.render(); } })
-            .catch(function(){});
-        }
-        boot();
+            .then(function (dd) { if (dd && dd.data) { Object.keys(dd.data).forEach(function (k) { U.write(k, dd.data[k]); }); } })
+            .catch(function(){})
+            .then(function () { boot(); });
+        } else boot();
       })
-      .catch(function (err) { U.$('gateMsg').textContent = 'Ошибка связи: ' + (err && err.message || err); U.$('gateActions').style.display = 'flex'; });
+      .catch(function (err) {
+        clearTimeout(timer);
+        fail('Сервер не ответил: ' + ((err && err.message) || 'сеть недоступна') + '. Обновите страницу или откройте демо-режим.');
+      });
+    setTimeout(function () {
+      var g = U.$('gate'), m = U.$('gateMsg');
+      if (g && g.style.display !== 'none' && m && m.textContent === GATE_INITIAL) {
+        fail('Проверка доступа не завершилась. Обновите страницу или откройте демо-режим.');
+      }
+    }, 15000);
   }
   function boot() {
-    if (S.demo) seedDemo(); else C.store.load();
-    C.theme(); C.render();
+    try {
+      if (S.demo) seedDemo(); else C.store.load();
+      C.theme(); C.render();
+    } catch (err) {
+      fail('Ошибка запуска: ' + (err && err.message || err));
+    }
   }
 
-  U.$('dClose').onclick = A.close;
-  U.$('scrim').onclick = A.close;
-  U.$('gateDemo').onclick = function () { location.href = 'cargo.html?demo=1'; };
-  U.$('themeBtn').onclick = function () { S.settings.dark = !S.settings.dark; C.store.persist(); C.theme(); };
-  window.addEventListener('resize', function () { if (S.view === 'analytics') { cancelAnimationFrame(chartRAF); chartRAF = requestAnimationFrame(V.drawChart); } });
-
   gate();
+
+  on('dClose', function () { A.close(); });
+  on('scrim', function () { A.close(); });
+  on('gateDemo', function () { location.href = 'cargo.html?demo=1'; });
+  on('themeBtn', function () { S.settings.dark = !S.settings.dark; C.store.persist(); C.theme(); });
+  window.addEventListener('resize', function () { if (S.view === 'analytics') { cancelAnimationFrame(chartRAF); chartRAF = requestAnimationFrame(V.drawChart); } });
 })(window.CC);
