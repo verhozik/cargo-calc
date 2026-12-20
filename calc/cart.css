@@ -566,3 +566,23 @@ body.ct-compact .ct-op .land small{display:none}
     grid-template-columns: 1fr;
   }
 }
+/* Drag & Drop стили */
+.cart-item.dragging {
+  opacity: 0.4;
+  transform: scale(0.98);
+  transition: all 0.15s;
+}
+.list-tab.drag-over {
+  background: var(--accent, #1a73e8) !important;
+  color: white !important;
+  border-color: var(--accent, #1a73e8) !important;
+  transform: scale(1.05);
+  transition: all 0.15s;
+  box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
+}
+.cart-item {
+  cursor: grab;
+}
+.cart-item:active {
+  cursor: grabbing;
+}
