@@ -1,11 +1,13 @@
 /* core.js — константы, состояние, утилиты, хранилище, доступ, тосты и undo.
    Фотографии хранятся локально и НЕ попадают в серверную синхронизацию.
    В демо-режиме любые записи отключены.
-   Текущая вкладка (view) сохраняется вместе с остальными данными. */
+   Текущая вкладка (view) сохраняется вместе с остальными данными.
+   Брендирование экспорта и копирования — через C.brand.* */
 window.CC = window.CC || {};
 (function (C) {
   "use strict";
   C.API = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+  C.site = 'cargo-calc.ru';
   C.K = { rates:'cargo_rates', history:'cargo_history', settings:'cargo_settings', cargo:'cargo_companies',
           boxes:'cargo_boxes', currentBox:'cargo_current_box', favorites:'cargo_favorites',
           cart:'cargo_cart_v1', view:'cargo_view' };
@@ -102,5 +104,40 @@ window.CC = window.CC || {};
     document.body.classList.toggle('dark', !!C.S.settings.dark);
     document.body.classList.toggle('compact', !!C.S.settings.compact);
     var b = C.U.$('themeBtn'); if (b) b.textContent = C.S.settings.dark ? 'Светлая тема' : 'Тёмная тема';
+  };
+
+  /* ---------- брендирование экспорта и копирования ----------
+     - В подписке: ненавязчивая подпись с сайтом
+     - В демо / на бесплатном тарифе: с намёком на подписку
+     - В JSON-бэкап подпись НЕ попадает (там это сломает импорт) */
+  C.brand = {
+    line: function () {
+      var paid = C.auth.access();
+      return paid
+        ? 'Карго Калькулятор · ' + C.site
+        : 'Карго Калькулятор · ' + C.site + ' · оформите подписку для полного доступа';
+    },
+    /* Для текстовых экспортов: две строки в конце, с пустой строкой-разделителем */
+    textFooter: function () {
+      var paid = C.auth.access();
+      var base = '\n\n—\nКарго Калькулятор · ' + C.site;
+      if (!paid) base += '\nОформите подписку для полного доступа: экспорт, синхронизация и безлимит коробок.';
+      return base;
+    },
+    /* Для CSV/Excel: две строки-комментарии в начале файла, совместимые с Excel */
+    csvHeader: function () {
+      var paid = C.auth.access();
+      var line1 = 'Карго Калькулятор · ' + C.site;
+      var line2 = paid ? 'Подписка активна' : 'Оформите подписку для полного доступа';
+      return '"' + line1 + '"\n"' + line2 + '"\n';
+    },
+    /* Для HTML-печати этикеток: шапка с логотипом и сайтом */
+    htmlHeader: function () {
+      var paid = C.auth.access();
+      return '<div style="grid-column:1/-1;border-bottom:2px solid #000;padding-bottom:4mm;margin-bottom:4mm;display:flex;justify-content:space-between;align-items:baseline">'
+        + '<b style="font-size:16px">Карго Калькулятор</b>'
+        + '<span style="font-size:11px">' + C.site + (paid ? '' : ' · подписка') + '</span>'
+        + '</div>';
+    }
   };
 })(window.CC);
