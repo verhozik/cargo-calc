@@ -1,4 +1,6 @@
-/* engine.js — вся математика: коробка, распределение, корзина. Без DOM. */
+/* engine.js — вся математика: коробка, распределение, корзина. Без DOM.
+   Все суммы считаются и суммируются в целых копейках: разбивка итога
+   всегда сходится с суммой позиций. */
 (function (C) {
   "use strict";
   var U = C.U, S = C.S;
@@ -92,8 +94,9 @@
       });
       E.allocK(amt, w).forEach(function (v, i) { extraShares[i] += v; });
     });
+
     var out = [], tOut = [], idx = 0;
-    var sumGoods = 0, sumChina = 0, sumCargo = 0, sumComm = 0, sumTotal = 0, defectLoss = 0, qty = 0;
+    var sG = 0, sCh = 0, sCa = 0, sCm = 0, sTo = 0, defK = 0, qty = 0;
     var defectMode = b.defectMode || 'separate';
     tracks.forEach(function (tr) {
       var cw = E.weightBasis(tr.list, tr.iw, tr.inq, Math.max(tr.eff, tr.iw + tr.inq * (tr.iwq > 0 ? tr.iw / tr.iwq : 0)));
@@ -102,32 +105,36 @@
       tr.list.forEach(function (x, ii) {
         var dK = poolShares[idx] + extraShares[idx]; idx++;
         var cK = chinaShares[ii];
-        var baseK = commBase === 'goods' ? Math.round(x.g * 100) : Math.round(x.g * 100) + cK + dK;
+        var gK = Math.round(x.g * 100);
+        var baseK = commBase === 'goods' ? gK : gK + cK + dK;
         var cmK = Math.round(baseK * pct);
         if (U.N(b.commFixed) > 0) cmK += Math.round(U.N(b.commFixed) * 100);
         if (U.N(b.commMin) > 0) cmK = Math.max(cmK, Math.round(U.N(b.commMin) * 100));
-        var totK = Math.round(x.g * 100) + cK + dK + cmK;
-        var rec = { it:x.it, t:tr.t, q:x.q, w:x.w, goods:x.g, china:cK/100, cargo:dK/100, comm:cmK/100,
-                    total:totK/100, per:totK/100/x.q, margin:U.N(x.it.targetPrice)*x.q - totK/100, defect:!!x.it.defect };
+        var totK = gK + cK + dK + cmK;
+        var rec = { it:x.it, t:tr.t, q:x.q, w:x.w, goods:gK/100, china:cK/100, cargo:dK/100, comm:cmK/100,
+                    total:totK/100, per:(totK/100)/x.q, margin:U.N(x.it.targetPrice)*x.q - totK/100, defect:!!x.it.defect,
+                    missW: (!x.it.defect && x.w <= 0), missP: (!x.it.defect && gK <= 0) };
         out.push(rec);
-        if (rec.defect) defectLoss += rec.total;
-        else { sumGoods+=x.g; sumChina+=rec.china; sumCargo+=rec.cargo; sumComm+=rec.comm; sumTotal+=rec.total; qty+=x.q;
-               tG+=x.g; tCh+=rec.china; tCa+=rec.cargo; tCm+=rec.comm; tTo+=rec.total; }
-        if (!rec.defect && x.w <= 0) problems.push({ text:'Без веса: ' + (x.it.name||'товар'), tid:tr.t.id, ii:ii, field:'weightTotal' });
-        if (!rec.defect && x.g <= 0) problems.push({ text:'Без цены: ' + (x.it.name||'товар'), tid:tr.t.id, ii:ii, field:'priceCNY' });
+        if (rec.defect) defK += totK;
+        else { sG+=gK; sCh+=cK; sCa+=dK; sCm+=cmK; sTo+=totK; qty+=x.q;
+               tG+=gK; tCh+=cK; tCa+=dK; tCm+=cmK; tTo+=totK; }
+        if (rec.missW) problems.push({ text:'Без веса: ' + (x.it.name||'товар'), tid:tr.t.id, ii:ii, field:'weightTotal' });
+        if (rec.missP) problems.push({ text:'Без цены: ' + (x.it.name||'товар'), tid:tr.t.id, ii:ii, field:'priceCNY' });
       });
-      tOut.push({ t:tr.t, goods:tG, china:tCh, cargo:tCa, comm:tCm, total:tTo, eff:tr.eff, vol:tr.vol });
+      tOut.push({ t:tr.t, goods:tG/100, china:tCh/100, cargo:tCa/100, comm:tCm/100, total:tTo/100, eff:tr.eff, vol:tr.vol });
     });
-    if (defectMode === 'spread' && defectLoss > 0 && sumTotal > 0) {
+    if (defectMode === 'spread' && defK > 0 && sTo > 0) {
       var live = out.filter(function (x) { return !x.defect; });
-      var sh = E.allocK(Math.round(defectLoss * 100), live.map(function (x) { return x.total; }));
-      live.forEach(function (x, i) { x.total += sh[i]/100; x.per = x.total/x.q; x.margin = U.N(x.it.targetPrice)*x.q - x.total; sumTotal += sh[i]/100; });
+      var sh = E.allocK(defK, live.map(function (x) { return Math.round(x.total * 100); }));
+      live.forEach(function (x, i) {
+        x.total += sh[i]/100; x.per = x.total/x.q; x.margin = U.N(x.it.targetPrice)*x.q - x.total; sTo += sh[i];
+      });
     }
     if (!r.cny) problems.push({ text:'Не задан курс ¥', field:'rateCNY' });
     if (U.N(b.tracksCount) > (b.tracks||[]).length) problems.push({ text:'Не хватает треков: ' + (U.N(b.tracksCount) - (b.tracks||[]).length) });
     return { items:out, tracks:tOut, problems:problems, prelim:prelim, mode:mode, pool:poolBase, rates:r,
-      totals:{ goods:sumGoods, china:sumChina, cargo:sumCargo, comm:sumComm, total:sumTotal, weight:boxW, qty:qty, vol:volAll,
-               defectLoss: defectMode === 'separate' ? defectLoss : 0 } };
+      totals:{ goods:sG/100, china:sCh/100, cargo:sCa/100, comm:sCm/100, total:sTo/100, weight:boxW, qty:qty, vol:volAll,
+               defectLoss: defectMode === 'separate' ? defK/100 : 0 } };
   };
 
   /* ---- корзина ---- */
@@ -137,12 +144,12 @@
   E.setCp = function (k, v) { S.settings.cart = S.settings.cart || {}; S.settings.cart[k] = v; C.store.persist(); };
   E.offerCalc = function (it, o, p) {
     var q = Math.max(1, parseInt(it.qty) || 1), w = U.N(it.weightTotal);
-    var goods = U.N(o.priceRUB) || U.N(o.priceCNY) * p.rate;
-    var china = U.N(o.chinaDelivery) * p.rate;
-    var cargo = w * p.tariff * p.rate;
-    var comm = (goods + china + cargo) * (p.comm / 100);
-    var total = goods + china + cargo + comm;
-    return { goods:goods, china:china, cargo:cargo, comm:comm, total:total, per:total/q, q:q };
+    var gK = Math.round((U.N(o.priceRUB) || U.N(o.priceCNY) * p.rate) * 100);
+    var chK = Math.round(U.N(o.chinaDelivery) * p.rate * 100);
+    var caK = Math.round(w * p.tariff * p.rate * 100);
+    var cmK = Math.round((gK + chK + caK) * (p.comm / 100));
+    var totK = gK + chK + caK + cmK;
+    return { goods:gK/100, china:chK/100, cargo:caK/100, comm:cmK/100, total:totK/100, per:(totK/100)/q, q:q };
   };
   E.cartEval = function (it, p) {
     var offers = (it.offers || []).map(function (o) { return { o:o, c:E.offerCalc(it, o, p) }; });
@@ -184,7 +191,7 @@
     flat.forEach(function (x) {
       var name = x.name || x.title || x.product || 'Товар', key = String(name).trim().toLowerCase();
       if (!map[key]) map[key] = { id:Date.now()+Math.random(), name:name, qty:x.qty||x.count||1,
-        weightTotal: x.weightTotal != null ? x.weightTotal : (x.weight||''), note:x.note||'', received:'', receivedQty:'', offers:[] };
+        weightTotal: x.weightTotal != null ? x.weightTotal : (x.weight||''), note:x.note||'', received:'', receivedQty:'', receiveNote:'', offers:[] };
       map[key].offers.push({ id:Date.now()+Math.random(),
         supplier: x.supplier || x.shop || U.hostOf(x.url || x.marketplaceUrl || x.link || ''),
         url: x.url || x.marketplaceUrl || x.link || '',
@@ -198,7 +205,7 @@
     var key = String(it.name || 'Товар').trim().toLowerCase();
     var target = S.cart.find(function (x) { return String(x.name).trim().toLowerCase() === key; });
     if (!target) { target = { id:Date.now()+Math.random(), name:it.name||'Товар', qty:it.qty||1,
-      weightTotal:it.weightTotal||'', note:it.note||'', received:'', receivedQty:'', offers:[] }; S.cart.push(target); }
+      weightTotal:it.weightTotal||'', note:it.note||'', received:'', receivedQty:'', receiveNote:'', offers:[] }; S.cart.push(target); }
     var o = { id:Date.now()+Math.random(), supplier:U.hostOf(it.marketplaceUrl||'')||'Поставщик',
       url:it.marketplaceUrl||'', priceCNY:it.priceCNY||'', priceRUB:it.priceRUB||'', chinaDelivery:'', note:it.note||'' };
     if (track) o.chinaDelivery = track.chinaDelivery || '';
