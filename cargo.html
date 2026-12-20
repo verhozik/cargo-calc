@@ -6,13 +6,13 @@
 <title>Карго Калькулятор</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#3F6B4C">
-<link rel="stylesheet" href="calc/calc.css?v=9">
+<link rel="stylesheet" href="calc/calc.css?v=10">
 </head>
 <body>
 <div id="gate"><div class="box"><h2>Карго Калькулятор</h2><p id="gateMsg" style="color:var(--ink2)">Проверка доступа…</p><div id="gateActions" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn" href="index.html">Войти / Регистрация</a><button class="btn sec" id="gateDemo">Демо-режим</button><button class="btn sec" id="gateLocal" style="display:none">Открыть без сервера</button></div></div></div>
 
 <script>
-/* Страховка: если какой-то модуль не загрузился или упал, экран сам покажет причину. */
+/* Страховка: если модуль не загрузился или упал, экран сам покажет причину. */
 window.__ccErr = null;
 window.addEventListener('error', function (e) {
   window.__ccErr = (e.message || 'ошибка') + ' @ ' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || '?');
@@ -28,7 +28,7 @@ setTimeout(function () {
   if (!CC.A) miss.push('actions.js');
   if (!CC.render) miss.push('app.js');
   var txt = 'Калькулятор не запустился. ';
-  if (miss.length) txt += 'Не загрузились модули: ' + miss.join(', ') + '. Проверьте, что файлы лежат в папке calc/, а ссылки ниже указаны с версией ?v=9.';
+  if (miss.length) txt += 'Не загрузились модули: ' + miss.join(', ') + '. Проверьте, что файлы лежат в папке calc/, а ссылки указаны с версией ?v=10.';
   else if (window.__ccErr) txt += 'Ошибка: ' + window.__ccErr;
   else txt += 'Модули на месте, но сервер доступа не ответил. Нажмите Ctrl+F5 или откройте локально.';
   m.textContent = txt;
@@ -75,11 +75,11 @@ document.addEventListener('click', function (e) {
 <div id="toasts"></div>
 <input type="file" id="importFile" accept="application/json" style="display:none">
 
-<script src="nav.js?v=9"></script>
-<script src="calc/core.js?v=9"></script>
-<script src="calc/engine.js?v=9"></script>
-<script src="calc/views.js?v=9"></script>
-<script src="calc/actions.js?v=9"></script>
-<script src="calc/app.js?v=9"></script>
+<script src="nav.js?v=10"></script>
+<script src="calc/core.js?v=10"></script>
+<script src="calc/engine.js?v=10"></script>
+<script src="calc/views.js?v=10"></script>
+<script src="calc/actions.js?v=10"></script>
+<script src="calc/app.js?v=10"></script>
 </body>
 </html>
