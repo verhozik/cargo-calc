@@ -1,13 +1,11 @@
 /* quick.js — быстрый расчёт товара (финальная сборка).
-   Вес по умолчанию; объём/габариты/плотность — режим с галкой.
-   Компания подставляет тариф, норматив, порог, режим и минималку.
-   Комиссия зеркалит коробку (база / фикс / мин). Цена за штуку или за всё.
-   Сверка с фактом открытой коробки, резерв на брак, последние расчёты,
-   варианты, пресеты, мини-итог на мобильных, Ctrl+Enter = вариант. */
+   Комиссия и объём — режимы под галками. Цена в ¥ и ₽ с автопересчётом.
+   Вставка товара — через выбор коробки и трека. Действия с данными
+   (корзина, вставка, копирование) закрыты в демо и на бесплатном тарифе. */
 (function (C) {
   "use strict";
   if (!C || C.QK) return;
-  var U = C.U, S = C.S, E = C.E, V = C.V, esc = U.esc, fmt = U.fmt, N = U.N;
+  var U = C.U, S = C.S, E = C.E, V = C.V, A = C.A, esc = U.esc, fmt = U.fmt, N = U.N;
   var KEY = 'cargo_quick_v1';
 
   if (!document.getElementById('qkCss')) {
@@ -31,18 +29,27 @@
       ? n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
       : fmt(n);
   }
+  function blocked() { return S.demo || C.auth.locked(); }
+  function blockTitle() { return S.demo ? 'В демо-режиме только просмотр' : 'Доступно в подписке'; }
 
   function defaults() {
-    return { name:'', price:'', priceCur:'CNY', pricePer:false, qty:1, weight:'',
+    return { name:'', priceCNY:'', priceRUB:'', priceSrc:'CNY', pricePer:false, qty:1, weight:'',
       volMode:false, vol:'', l:'', w:'', h:'', mode:'sborny', norm:200, thr:100, tariffM3:'', m3Cur:'USD',
       china:'', tariff:'', tariffCur:'CNY', companyId:'', minCharge:'',
-      comm:'', commBase:'goods_delivery', commFixed:'', commMin:'',
+      commMode:false, comm:'', commBase:'goods_delivery', commFixed:'', commMin:'',
       pack:'', defectPct:'', target:'', rate:'',
       __init:false, presets:[], variants:[], recents:[] };
   }
   S.quick = Object.assign(defaults(), U.read(KEY, null) || {});
+  if (S.quick.price !== undefined && !S.quick.priceCNY && !S.quick.priceRUB) {
+    if (S.quick.priceCur === 'RUB') S.quick.priceRUB = S.quick.price; else S.quick.priceCNY = S.quick.price;
+  }
+  if (S.quick.commMode === undefined) S.quick.commMode = N(S.quick.comm) > 0 || N(S.quick.commFixed) > 0 || N(S.quick.commMin) > 0;
+  delete S.quick.price; delete S.quick.priceCur;
   if (!Array.isArray(S.quick.recents)) S.quick.recents = [];
   function save() { U.write(KEY, S.quick); }
+
+  function rateVal() { return N(S.quick.rate) || N(S.settings.rateCNY) || 12.5; }
 
   function prefill() {
     if (S.quick.__init) return;
@@ -67,11 +74,12 @@
 
   function calc() {
     var p = S.quick;
-    var r = { cny:N(p.rate) || N(S.settings.rateCNY) || 12.5, usd:N(S.settings.rateUSD) || 90, usdt:N(S.settings.rateUSDT) || 92 };
+    var r = { cny:rateVal(), usd:N(S.settings.rateUSD) || 90, usdt:N(S.settings.rateUSDT) || 92 };
     function cur(v, c) { v = N(v); return c === 'RUB' ? v : c === 'USD' ? v*r.usd : c === 'USDT' ? v*r.usdt : v*r.cny; }
     var q = Math.max(1, parseInt(p.qty) || 1);
-    var priceTotal = p.pricePer ? N(p.price) * q : N(p.price);
-    var gK = Math.round(cur(priceTotal, p.priceCur) * 100);
+    var totCNY = p.pricePer ? N(p.priceCNY) * q : N(p.priceCNY);
+    var totRUB = p.pricePer ? N(p.priceRUB) * q : N(p.priceRUB);
+    var gK = p.priceSrc === 'RUB' ? Math.round(totRUB * 100) : Math.round(totCNY * r.cny * 100);
     var chK = Math.round(cur(p.china, 'CNY') * 100);
     var w = N(p.weight);
     var caK = 0, rawCaK = 0, basis = '', vol = 0, dens = 0, minApplied = false;
@@ -98,10 +106,13 @@
     var minK = Math.round(N(p.minCharge) * 100);
     if (minK > 0 && caK < minK) { caK = minK; minApplied = true; }
 
-    var baseK = p.commBase === 'goods' ? gK : gK + chK + caK;
-    var cmK = Math.round(baseK * (N(p.comm) / 100));
-    if (N(p.commFixed) > 0) cmK += Math.round(N(p.commFixed) * 100);
-    if (N(p.commMin) > 0) cmK = Math.max(cmK, Math.round(N(p.commMin) * 100));
+    var cmK = 0;
+    if (p.commMode) {
+      var baseK = p.commBase === 'goods' ? gK : gK + chK + caK;
+      cmK = Math.round(baseK * (N(p.comm) / 100));
+      if (N(p.commFixed) > 0) cmK += Math.round(N(p.commFixed) * 100);
+      if (N(p.commMin) > 0) cmK = Math.max(cmK, Math.round(N(p.commMin) * 100));
+    }
     var exK = Math.round(N(p.pack) * 100);
     var baseTotK = gK + chK + caK + cmK + exK;
     var resK = Math.round(baseTotK * (N(p.defectPct) / 100));
@@ -115,7 +126,6 @@
       minFor: function (mp) { return (perK/100) / (1 - mp/100); }, r:r };
   }
 
-  /* сверка прикидки с фактом открытой коробки */
   function fact(c) {
     var b = E.boxById(S.boxId);
     if (!b || !S.quick.name) return null;
@@ -138,7 +148,6 @@
     return s;
   }
 
-  /* собственная полоса состава — без переноса чужих узлов */
   function paintBar(c) {
     var qb = U.$('qkBar'), ql = U.$('qkLeg'); if (!qb || !ql) return;
     var parts = [
@@ -166,14 +175,14 @@
       + '<div class="srow"><span>Товар' + (p.pricePer ? ' (за шт × ' + c.q + ')' : '') + '</span><b>' + fmt(c.gK/100) + ' ₽</b></div>'
       + '<div class="srow"><span>Доставка по Китаю</span><b>' + fmt(c.chK/100) + ' ₽</b></div>'
       + '<div class="srow"><span>Карго</span><b>' + fmt(c.caK/100) + ' ₽</b></div>'
-      + '<div class="srow"><span>' + esc(commLabel()) + '</span><b>' + fmt(c.cmK/100) + ' ₽</b></div>'
+      + (p.commMode ? '<div class="srow"><span>' + esc(commLabel()) + '</span><b>' + fmt(c.cmK/100) + ' ₽</b></div>' : '')
       + (c.exK ? '<div class="srow"><span>Прочее</span><b>' + fmt(c.exK/100) + ' ₽</b></div>' : '')
       + (c.resK ? '<div class="srow"><span>Резерв на брак ' + (N(p.defectPct)||0) + '%</span><b>' + fmt(c.resK/100) + ' ₽</b></div>' : '')
       + '<div class="hint" style="margin:6px 0 4px">База карго: ' + esc(c.basis)
       + (p.volMode && c.vol > 0 ? ' · объём ' + c.vol.toFixed(3) + ' м³ · плотность ' + c.dens.toFixed(0) + ' кг/м³' : '') + '</div>'
       + (c.minApplied ? '<div class="hint" style="margin:0 0 4px">Тариф дал ' + fmt(c.rawCaK/100) + ' ₽, применена минималка ' + fmt(c.minK/100) + ' ₽.</div>' : '')
       + (!p.volMode && N(p.weight) <= 0 ? '<div class="note warn" style="margin:4px 0 8px">Укажите вес — без него карго не посчитается.</div>' : '')
-      + (N(p.price) <= 0 ? '<div class="note warn" style="margin:4px 0 8px">Укажите цену товара.</div>' : '')
+      + (N(p.priceCNY) <= 0 && N(p.priceRUB) <= 0 ? '<div class="note warn" style="margin:4px 0 8px">Укажите цену товара.</div>' : '')
       + '<label style="margin-top:6px">Состав</label><div class="compbar" id="qkBar"></div><div class="compleg" id="qkLeg"></div>';
 
     var f = fact(c);
@@ -188,11 +197,13 @@
       h += '<div class="note ' + (ok ? 'ok' : 'bad') + '" style="margin-top:8px">Продажа ' + fmt(N(p.target)) + ' ₽/шт → маржа ' + fmt(c.margK/100) + ' ₽ (' + c.margPct.toFixed(1) + '%)</div>';
     }
     h += '<div class="hint">Мин. цена продажи: при марже 20% — ' + per(c.minFor(20)) + ' ₽, при 30% — ' + per(c.minFor(30)) + ' ₽, при 50% — ' + per(c.minFor(50)) + ' ₽ за штуку.</div>';
+
+    var dis = blocked() ? ' disabled title="' + blockTitle() + '"' : '';
     h += '<div style="display:grid;gap:5px;margin-top:10px">'
       + '<button class="btn" data-qkact="variant">Зафиксировать вариант</button>'
-      + '<button class="btn sec" data-qkact="tocart">В корзину</button>'
-      + '<button class="btn sec" data-qkact="tobox">В открытую коробку</button>'
-      + '<button class="btn sec" data-qkact="copy">Скопировать расчёт</button>'
+      + '<button class="btn sec"' + dis + ' data-qkact="tocart">В корзину</button>'
+      + '<button class="btn sec"' + dis + ' data-qkact="tobox">В коробку…</button>'
+      + '<button class="btn sec"' + dis + ' data-qkact="copy">Скопировать расчёт</button>'
       + '</div>';
 
     if (p.variants.length) {
@@ -230,6 +241,57 @@
       + (N(S.quick.target) > 0 ? '<span class="m" style="color:' + (c.margK >= 0 ? 'var(--green-d)' : 'var(--clay)') + '">маржа ' + fmt(c.margK/100) + ' ₽</span>' : '');
   }
 
+  /* ---------- панель выбора коробки и трека ---------- */
+  function trackOpts(bx) {
+    var ts = (bx && bx.tracks) || [];
+    return ts.map(function (t, i) { return '<option value="' + i + '">' + esc(t.trackCode || ('Трек ' + (i+1))) + '</option>'; }).join('')
+      + '<option value="new">＋ Новый трек</option>';
+  }
+  function bindPicker() {
+    var bs = U.$('qpBox'), ts = U.$('qpTrack'), go = U.$('qpGo');
+    if (!bs) return;
+    bs.onchange = function () {
+      var bx = E.boxById(+bs.value);
+      ts.innerHTML = bx ? trackOpts(bx) : '<option value="new">Первый трек</option>';
+    };
+    go.onclick = function () {
+      var p = S.quick, c = calc();
+      var target;
+      if (bs.value === 'new') {
+        if (C.auth.locked() && S.boxes.length >= 1) { C.fx.toast('На бесплатном тарифе доступна 1 коробка.'); return; }
+        target = E.blankBox(); target.name = p.name ? 'Коробка · ' + p.name : 'Коробка из расчёта';
+        S.boxes.push(target);
+      } else target = E.boxById(+bs.value);
+      if (!target) { C.fx.toast('Коробка не найдена'); return; }
+      target.tracks = target.tracks || [];
+      var t;
+      if (ts.value === 'new' || !target.tracks.length) {
+        t = { id:Date.now()+Math.random(), trackCode:'Новый трек', weight:'', chinaDelivery:'', length:'', width:'', height:'', items:[] };
+        target.tracks.push(t);
+      } else t = target.tracks[+ts.value];
+      var q = Math.max(1, parseInt(p.qty) || 1);
+      var totCNY = p.pricePer ? N(p.priceCNY) * q : N(p.priceCNY);
+      var totRUB = p.pricePer ? N(p.priceRUB) * q : N(p.priceRUB);
+      t.items.push({ name:p.name || 'Товар',
+        priceCNY: totCNY ? String(Math.round(totCNY*100)/100) : '',
+        priceRUB: totRUB ? String(Math.round(totRUB*100)/100) : '',
+        qty:p.qty, weightTotal:p.weight, customRate:'', targetPrice:p.target, note:'', marketplaceUrl:'', defect:false, photos:[] });
+      pushRecent(c); C.store.persist(); A.close();
+      C.fx.toast('Вставлено в «' + target.name + '» · ' + (t.trackCode || 'новый трек'));
+    };
+  }
+  function boxPicker() {
+    A.open('Куда вставить товар',
+      '<label for="qpBox">Коробка</label><select id="qpBox">'
+      + S.boxes.map(function (b) { return '<option value="' + b.id + '"' + (b.id === S.boxId ? ' selected' : '') + '>' + esc(b.name) + '</option>'; }).join('')
+      + '<option value="new">＋ Новая коробка</option></select>'
+      + '<label for="qpTrack" style="margin-top:8px">Трек</label><select id="qpTrack">'
+      + trackOpts(E.boxById(S.boxId) || S.boxes[0]) + '</select>'
+      + '<div class="hint">Товар вставится с ценой ¥/₽, количеством, весом и ценой продажи из расчёта.</div>'
+      + '<button class="btn" style="margin-top:10px;width:100%" id="qpGo">Вставить</button>');
+    bindPicker();
+  }
+
   V.goods = function () {
     prefill();
     var p = S.quick, c = calc();
@@ -242,13 +304,15 @@
 
     h += '<div class="card"><label style="margin-bottom:8px">Товар</label><div class="tfields">'
       + '<div><label for="qk-name">Название</label><input id="qk-name" data-qk="name" value="' + esc(p.name) + '" placeholder="Для корзины и коробки"></div>'
-      + '<div><label for="qk-price">Цена товара</label><div class="irow"><input id="qk-price" type="number" step="0.01" data-qk="price" value="' + esc(p.price) + '"><select data-qk="priceCur" style="flex:0 0 62px"><option value="CNY"' + (p.priceCur==='CNY'?' selected':'') + '>¥</option><option value="RUB"' + (p.priceCur==='RUB'?' selected':'') + '>₽</option></select></div></div>'
       + '<div><label for="qk-qty">Количество, шт</label><input id="qk-qty" type="number" data-qk="qty" value="' + esc(p.qty) + '"></div>'
       + '<div><label for="qk-weight">Вес общий, кг</label><input id="qk-weight" type="number" step="0.01" data-qk="weight" value="' + esc(p.weight) + '"></div>'
+      + '</div><div class="tfields" style="margin-top:6px">'
+      + '<div><label for="qk-pcny">Цена, ¥</label><input id="qk-pcny" type="number" step="0.01" data-qk="priceCNY" value="' + esc(p.priceCNY) + '"></div>'
+      + '<div><label for="qk-prub">Цена, ₽</label><input id="qk-prub" type="number" step="0.01" data-qk="priceRUB" value="' + esc(p.priceRUB) + '"></div>'
       + '</div>'
       + '<label style="display:flex;align-items:center;gap:8px;margin:6px 0 0;font:600 12px/1.3 inherit;color:var(--label);cursor:pointer;text-transform:none;letter-spacing:0;white-space:normal">'
       + '<input type="checkbox" data-qk="pricePer" style="width:16px;height:16px;accent-color:var(--green)"' + (p.pricePer ? ' checked' : '') + '> Цена указана за штуку</label>'
-      + '<div class="hint">Цена за штуку: ' + per(c.gPerK/100) + ' ₽ · вес на штуку: ' + c.wPer.toFixed(3) + ' кг</div>'
+      + '<div class="hint">Цена за штуку: ' + per(c.gPerK/100) + ' ₽ · вес на штуку: ' + c.wPer.toFixed(3) + ' кг · курс ¥ = ' + rateVal() + ' ₽</div>'
       + '</div>';
 
     h += '<div class="card">'
@@ -259,13 +323,19 @@
       + '<div><label for="qk-china">Доставка по Китаю, ¥</label><input id="qk-china" type="number" step="0.01" data-qk="china" value="' + esc(p.china) + '"></div>'
       + '<div><label for="qk-tariff">Тариф карго</label><div class="irow"><input id="qk-tariff" type="number" step="0.01" data-qk="tariff" value="' + esc(p.tariff) + '"><select data-qk="tariffCur" style="flex:0 0 62px">' + ['CNY','USD','RUB'].map(function (x) { return '<option' + (x===p.tariffCur?' selected':'') + '>' + x + '</option>'; }).join('') + '</select></div></div>'
       + '<div><label for="qk-min">Минималка, ₽</label><input id="qk-min" type="number" step="0.01" data-qk="minCharge" value="' + esc(p.minCharge) + '"></div>'
-      + '<div><label for="qk-comm">Комиссия, %</label><input id="qk-comm" type="number" step="0.1" data-qk="comm" value="' + esc(p.comm) + '"></div>'
-      + '<div><label for="qk-commbase">База комиссии</label><select id="qk-commbase" data-qk="commBase"><option value="goods_delivery"' + (p.commBase==='goods_delivery'?' selected':'') + '>Товары + доставка</option><option value="goods"' + (p.commBase==='goods'?' selected':'') + '>Только товары</option></select></div>'
-      + '<div><label for="qk-commfix">Комиссия фикс, ₽</label><input id="qk-commfix" type="number" step="0.01" data-qk="commFixed" value="' + esc(p.commFixed) + '"></div>'
-      + '<div><label for="qk-commmin">Комиссия мин, ₽</label><input id="qk-commmin" type="number" step="0.01" data-qk="commMin" value="' + esc(p.commMin) + '"></div>'
       + '<div><label for="qk-pack">Прочее, ₽</label><input id="qk-pack" type="number" step="0.01" data-qk="pack" value="' + esc(p.pack) + '"></div>'
       + '<div><label for="qk-rate">Курс ¥</label><input id="qk-rate" type="number" step="0.01" data-qk="rate" value="' + esc(p.rate) + '"></div>'
-      + '</div>';
+      + '</div>'
+      + '<label style="display:flex;align-items:center;gap:8px;margin:10px 0 0;font:600 12px/1.3 inherit;color:var(--label);cursor:pointer;text-transform:none;letter-spacing:0;white-space:normal">'
+      + '<input type="checkbox" data-qk="commMode" style="width:16px;height:16px;accent-color:var(--green)"' + (p.commMode ? ' checked' : '') + '> Учитывать комиссию</label>';
+    if (p.commMode) {
+      h += '<div class="tfields" style="margin-top:6px">'
+        + '<div><label for="qk-comm">Комиссия, %</label><input id="qk-comm" type="number" step="0.1" data-qk="comm" value="' + esc(p.comm) + '"></div>'
+        + '<div><label for="qk-commbase">База комиссии</label><select id="qk-commbase" data-qk="commBase"><option value="goods_delivery"' + (p.commBase==='goods_delivery'?' selected':'') + '>Товары + доставка</option><option value="goods"' + (p.commBase==='goods'?' selected':'') + '>Только товары</option></select></div>'
+        + '<div><label for="qk-commfix">Комиссия фикс, ₽</label><input id="qk-commfix" type="number" step="0.01" data-qk="commFixed" value="' + esc(p.commFixed) + '"></div>'
+        + '<div><label for="qk-commmin">Комиссия мин, ₽</label><input id="qk-commmin" type="number" step="0.01" data-qk="commMin" value="' + esc(p.commMin) + '"></div>'
+        + '</div>';
+    }
 
     if (p.volMode) {
       h += '<div style="border-top:1px dashed var(--line);margin-top:10px;padding-top:10px">'
@@ -285,25 +355,46 @@
     h += '<div class="card"><label style="margin-bottom:8px">Продажа</label><div class="tfields">'
       + '<div><label for="qk-target">Цена продажи, ₽/шт</label><input id="qk-target" type="number" step="0.01" data-qk="target" value="' + esc(p.target) + '"></div>'
       + '<div><label for="qk-defect">Резерв на брак, %</label><input id="qk-defect" type="number" step="0.1" data-qk="defectPct" value="' + esc(p.defectPct) + '" placeholder="0"></div>'
-      + '</div><div class="hint">Резерв добавляется к себестоимости и учитывается в марже — так прикидка ближе к реальности китайского карго.</div></div>';
+      + '</div><div class="hint">Резерв добавляется к себестоимости и учитывается в марже.</div></div>';
 
     h += '</div><aside class="qk-res"><div class="card" id="qkRes">' + resultHTML(c) + '</div></aside></div>';
     h += '<div class="qk-mini" id="qkMini"></div>';
     return h;
   };
 
+  /* живой пересчёт; автоконвертация цен */
   document.addEventListener('input', function (e) {
     var t = e.target, k = t.getAttribute && t.getAttribute('data-qk');
     if (!k) return;
-    e.stopPropagation();
-    S.quick[k] = t.value; save(); paint();
+    var p = S.quick, r = rateVal();
+    if (k === 'priceCNY') {
+      p.priceSrc = 'CNY';
+      p.priceCNY = t.value;
+      p.priceRUB = t.value === '' ? '' : String(Math.round(N(t.value) * r * 100) / 100);
+      var ru = U.$('qk-prub'); if (ru) ru.value = p.priceRUB;
+    } else if (k === 'priceRUB') {
+      p.priceSrc = 'RUB';
+      p.priceRUB = t.value;
+      p.priceCNY = t.value === '' ? '' : String(Math.round(N(t.value) / r * 100) / 100);
+      var cn = U.$('qk-pcny'); if (cn) cn.value = p.priceCNY;
+    } else if (k === 'rate') {
+      p.rate = t.value;
+      if (p.priceSrc === 'CNY' && p.priceCNY !== '') {
+        p.priceRUB = String(Math.round(N(p.priceCNY) * r * 100) / 100);
+        var ru2 = U.$('qk-prub'); if (ru2) ru2.value = p.priceRUB;
+      } else if (p.priceSrc === 'RUB' && p.priceRUB !== '') {
+        p.priceCNY = String(Math.round(N(p.priceRUB) / r * 100) / 100);
+        var cn2 = U.$('qk-pcny'); if (cn2) cn2.value = p.priceCNY;
+      }
+    } else p[k] = t.value;
+    save(); paint();
   }, true);
   document.addEventListener('change', function (e) {
     var t = e.target, k = t.getAttribute && t.getAttribute('data-qk');
     if (!k) return;
-    e.stopPropagation();
     if (k === 'volMode') { S.quick.volMode = t.checked; save(); C.render(); return; }
     if (k === 'pricePer') { S.quick.pricePer = t.checked; save(); C.render(); return; }
+    if (k === 'commMode') { S.quick.commMode = t.checked; save(); C.render(); return; }
     if (k === 'companyId') {
       S.quick.companyId = t.value;
       var comp = E.company(+t.value || null);
@@ -335,11 +426,7 @@
     var b = e.target.closest && e.target.closest('[data-qkact]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     var a = b.getAttribute('data-qkact'), i = +b.getAttribute('data-i'), c = calc(), p = S.quick;
-    function priceForStore() {
-      var q = Math.max(1, parseInt(p.qty) || 1);
-      var v = p.pricePer ? N(p.price) * q : N(p.price);
-      return String(Math.round(v * 100) / 100);
-    }
+    if ((a === 'tocart' || a === 'tobox' || a === 'copy') && blocked()) { C.fx.toast(blockTitle()); return; }
     if (a === 'variant') {
       p.variants.push({ label:(p.name || 'Товар') + ' · ' + c.basis, per:c.per, totK:c.totK, ts:Date.now() });
       if (p.variants.length > 6) p.variants.shift();
@@ -355,26 +442,24 @@
     if (a === 'delrecent') { p.recents.splice(i,1); save(); paint(); }
     if (a === 'usefact') {
       var f = fact(c); if (!f) return;
-      p.pricePer = true; p.priceCur = 'RUB'; p.price = String(Math.round(f.goodsPer * 100) / 100);
+      p.pricePer = true; p.priceSrc = 'RUB'; p.priceRUB = String(Math.round(f.goodsPer * 100) / 100);
+      p.priceCNY = String(Math.round(f.goodsPer / rateVal() * 100) / 100);
       save(); C.render(); C.fx.toast('Цена факта подставлена: ' + per(f.goodsPer) + ' ₽/шт');
     }
     if (a === 'tocart') {
-      E.pushItemToCart({ name:p.name || 'Товар', priceCNY:p.priceCur==='CNY' ? priceForStore() : '', priceRUB:p.priceCur==='RUB' ? priceForStore() : '', qty:p.qty, weightTotal:p.weight, note:'', marketplaceUrl:'' }, { chinaDelivery:p.china });
+      E.pushItemToCart({ name:p.name || 'Товар',
+        priceCNY: p.priceCNY || '', priceRUB: p.priceRUB || '',
+        qty:p.qty, weightTotal:p.weight, note:'', marketplaceUrl:'' }, { chinaDelivery:p.china });
       pushRecent(c); C.store.persist(); C.fx.toast('Добавлено в корзину: ' + per(c.per) + ' ₽/шт');
     }
-    if (a === 'tobox') {
-      var box = E.boxById(S.boxId);
-      if (!box || !(box.tracks||[]).length) { C.fx.toast('Откройте коробку с треком'); return; }
-      box.tracks[0].items.push({ name:p.name || 'Товар', priceCNY:p.priceCur==='CNY' ? priceForStore() : '', priceRUB:p.priceCur==='RUB' ? priceForStore() : '', qty:p.qty, weightTotal:p.weight, customRate:'', targetPrice:p.target, note:'', marketplaceUrl:'', defect:false, photos:[] });
-      pushRecent(c); C.store.persist(); C.fx.toast('Добавлено в трек ' + (box.tracks[0].trackCode || '1'));
-    }
+    if (a === 'tobox') { boxPicker(); }
     if (a === 'copy') {
       var f2 = fact(c);
-      var txt = 'Расчёт: ' + (p.name || 'товар') + '\nЦена ' + (p.price||0) + ' ' + (p.priceCur==='CNY'?'¥':'₽') + (p.pricePer?' за штуку':' за всё') + ' · ' + p.qty + ' шт · ' + (p.weight||0) + ' кг\n'
+      var txt = 'Расчёт: ' + (p.name || 'товар') + '\nЦена ' + (p.priceCNY||0) + ' ¥ = ' + (p.priceRUB||0) + ' ₽' + (p.pricePer?' за штуку':' за всё') + ' · ' + p.qty + ' шт · ' + (p.weight||0) + ' кг\n'
         + 'Товар ' + fmt(c.gK/100) + ' ₽\nКитай ' + fmt(c.chK/100) + ' ₽\nКарго ' + fmt(c.caK/100) + ' ₽ (' + c.basis + (c.minApplied ? ', минималка ' + fmt(c.minK/100) + ' ₽' : '') + ')\n'
-        + commLabel() + ' ' + fmt(c.cmK/100) + ' ₽'
-        + (c.resK ? '\nРезерв на брак ' + (N(p.defectPct)||0) + '% ' + fmt(c.resK/100) + ' ₽' : '')
-        + '\nИтого ' + fmt(c.totK/100) + ' ₽ · ' + per(c.per) + ' ₽/шт'
+        + (p.commMode ? commLabel() + ' ' + fmt(c.cmK/100) + ' ₽\n' : '')
+        + (c.resK ? 'Резерв на брак ' + (N(p.defectPct)||0) + '% ' + fmt(c.resK/100) + ' ₽\n' : '')
+        + 'Итого ' + fmt(c.totK/100) + ' ₽ · ' + per(c.per) + ' ₽/шт'
         + (N(p.target) ? '\nМаржа при ' + p.target + ' ₽: ' + fmt(c.margK/100) + ' ₽ (' + c.margPct.toFixed(1) + '%)' : '')
         + (f2 ? '\nФакт в коробке «' + f2.box + '»: ' + per(f2.fper) + ' ₽/шт (' + (f2.diff >= 0 ? '+' : '') + f2.pct.toFixed(1) + '%)' : '');
       pushRecent(c);
