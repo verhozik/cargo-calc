@@ -1,4 +1,4 @@
-/* actions.js —抽屉-панели, экспорт, этикетки, тесты */
+/* actions.js — панели-ящик, экспорт, этикетки, тесты, фото с лимитом и сжатием. */
 (function (C) {
   "use strict";
   var U = C.U, S = C.S, E = C.E, V = C.V, esc = U.esc, fmt = U.fmt, N = U.N;
@@ -61,11 +61,9 @@
     if (!S.favorites.length) { C.fx.toast('Избранное пусто'); return; }
     A.open('Из избранного', S.favorites.map(function (x) { return '<div class="srow"><span>' + esc(x.name) + '</span><button class="btn sec sm" data-fp="' + x.id + '">Добавить</button></div>'; }).join(''));
     U.$('dBody').querySelectorAll('[data-fp]').forEach(function (btn) {
-      btn.onclick = function () {
-        var b = E.boxById(S.boxId), t = b.tracks.find(function (x) { return String(x.id) === String(tid); });
+      btn.onclick = function () { var b = E.boxById(S.boxId); var t = b.tracks.find(function (x) { return String(x.id) === String(tid); });
         t.items.push(JSON.parse(JSON.stringify(S.favorites.find(function (y) { return y.id === +btn.getAttribute('data-fp'); }))));
-        C.store.persist(); A.close(); C.render(); C.fx.toast('Добавлено');
-      };
+        C.store.persist(); A.close(); C.render(); C.fx.toast('Добавлено'); };
     });
   };
   A.histView = function (id) {
@@ -77,11 +75,9 @@
     var c = E.compute(E.boxById(S.boxId));
     A.open('Проблемы', c.problems.map(function (p, i) { return '<div class="srow"><span>' + esc(p.text) + '</span>' + (p.field ? '<button class="btn sec sm" data-pf="' + i + '">К полю</button>' : '') + '</div>'; }).join('') || '<div class="empty">Проблем нет</div>');
     U.$('dBody').querySelectorAll('[data-pf]').forEach(function (btn) {
-      btn.onclick = function () {
-        var p = c.problems[+btn.getAttribute('data-pf')]; A.close();
+      btn.onclick = function () { var p = c.problems[+btn.getAttribute('data-pf')]; A.close();
         var sel = p.tid ? '[data-t="' + p.tid + '"][data-i="' + p.ii + '"][data-if="' + p.field + '"]' : '[data-b="' + p.field + '"]';
-        var el = document.querySelector(sel); if (el) { el.scrollIntoView({ behavior:'smooth', block:'center' }); el.focus(); }
-      };
+        var el = document.querySelector(sel); if (el) { el.scrollIntoView({ behavior:'smooth', block:'center' }); el.focus(); } };
     });
   };
   A.massRate = function () {
@@ -110,19 +106,19 @@
       }); }); });
       U.$('sres').innerHTML = out.slice(0,30).map(function (x, i) { return '<div class="srow"><span>' + esc(x.it.name||'Товар') + ' <span style="color:var(--ink3)">· ' + esc(x.b.name) + '</span></span><button class="btn sec sm" data-sr="' + i + '">Открыть</button></div>'; }).join('') || '<div class="empty">Ничего не найдено</div>';
       U.$('sres').querySelectorAll('[data-sr]').forEach(function (btn) {
-        btn.onclick = function () {
-          var x = out[+btn.getAttribute('data-sr')]; S.boxId = x.b.id; S.view = 'editor'; A.close(); C.render();
-          setTimeout(function () { var el = document.querySelector('[data-t="' + x.t.id + '"][data-i="' + x.ii + '"][data-if="name"]'); if (el) { el.scrollIntoView({ behavior:'smooth', block:'center' }); el.focus(); } }, 60);
-        };
+        btn.onclick = function () { var x = out[+btn.getAttribute('data-sr')]; S.boxId = x.b.id; S.view = 'editor'; A.close(); C.render();
+          setTimeout(function () { var el = document.querySelector('[data-t="' + x.t.id + '"][data-i="' + x.ii + '"][data-if="name"]'); if (el) { el.scrollIntoView({ behavior:'smooth', block:'center' }); el.focus(); } }, 60); };
       });
     };
   };
   A.photoView = function (tid, ii, pi) {
     var b = E.boxById(S.boxId), t = b.tracks.find(function (x) { return String(x.id) === String(tid); }), it = t.items[ii];
-    A.open('Фото', '<img src="' + it.photos[pi] + '" style="width:100%;border-radius:8px"><button class="btn dgr" style="margin-top:10px" id="delPhoto">Удалить фото</button>');
+    A.open('Фото', '<img src="' + it.photos[pi] + '" style="width:100%;border:1px solid var(--line)"><div class="hint" style="margin-top:6px">Фото хранится только на этом устройстве и не синхронизируется.</div><button class="btn dgr" style="margin-top:10px" id="delPhoto">Удалить фото</button>');
     U.$('delPhoto').onclick = function () { it.photos.splice(pi,1); C.store.persist(); A.close(); C.render(); };
   };
   A.addPhoto = function (t, it) {
+    it.photos = it.photos || [];
+    if (it.photos.length >= C.PHOTO_MAX) { C.fx.toast('Максимум ' + C.PHOTO_MAX + ' фото на товар'); return; }
     var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
     inp.onchange = function () {
       var file = inp.files[0]; if (!file) return;
@@ -130,11 +126,16 @@
       r.onload = function () {
         var img = new Image();
         img.onload = function () {
-          var cv = document.createElement('canvas'), M = 500, w = img.width, h = img.height;
+          var M = C.PHOTO_PX, w = img.width, h = img.height;
           if (w > h) { if (w > M) { h *= M/w; w = M; } } else { if (h > M) { w *= M/h; h = M; } }
-          cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img,0,0,w,h);
-          it.photos = it.photos || []; it.photos.push(cv.toDataURL('image/jpeg',.7)); C.store.persist(); C.render();
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h));
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          it.photos.push(cv.toDataURL('image/jpeg', C.PHOTO_Q));
+          C.store.persist(); C.render();
+          C.fx.toast('Фото добавлено (' + it.photos.length + ' из ' + C.PHOTO_MAX + ')');
         };
+        img.onerror = function () { C.fx.toast('Не удалось прочитать изображение'); };
         img.src = r.result;
       };
       r.readAsDataURL(file);
@@ -162,17 +163,18 @@
     function save() {
       var name = U.$('ciName').value.trim(); if (!name) { C.fx.toast('Введите название'); return null; }
       if (it) { it.name = name; it.qty = U.$('ciQty').value||1; it.weightTotal = U.$('ciW').value; it.note = U.$('ciNote').value; }
-      else { it = { id:Date.now()+Math.random(), name:name, qty:U.$('ciQty').value||1, weightTotal:U.$('ciW').value, note:U.$('ciNote').value, received:'', receivedQty:'', offers:[] }; S.cart.push(it); }
+      else { it = { id:Date.now()+Math.random(), name:name, qty:U.$('ciQty').value||1, weightTotal:U.$('ciW').value, note:U.$('ciNote').value, received:'', receivedQty:'', receiveNote:'', offers:[] }; S.cart.push(it); }
       C.store.persist(); return it;
     }
     U.$('ciCancel').onclick = A.close;
-    if (it) U.$('ciAddOffer').onclick = function () { var saved = save(); if (saved) A.offerForm(saved.id, null); };
+    if (it) U.$('ciAddOffer').onclick = function () { if (save()) A.offerForm(it.id, null); };
     U.$('ciSave').onclick = function () { if (save()) { A.close(); C.render(); C.fx.toast('Позиция сохранена'); } };
   };
   A.offerForm = function (itemId, oid) {
     var it = S.cart.find(function (x) { return String(x.id) === String(itemId); }); if (!it) return;
     var o = oid ? (it.offers||[]).find(function (y) { return String(y.id) === String(oid); }) : null;
-    A.open(o ? 'Предложение' : 'Новое предложение', '<label>Поставщик</label><input id="ofSup" value="' + esc(o?o.supplier:'') + '"><label style="margin-top:8px">Ссылка</label><input id="ofUrl" value="' + esc(o?o.url:'') + '"><div class="tfields" style="margin-top:8px">' + V.f('Цена ¥ (общая)','<input type="number" step="0.01" id="ofCny" value="' + esc(o?o.priceCNY:'') + '">') + V.f('Цена ₽ (общая)','<input type="number" step="0.01" id="ofRub" value="' + esc(o?o.priceRUB:'') + '">') + V.f('Доставка по Китаю ¥','<input type="number" step="0.01" id="ofChina" value="' + esc(o?o.chinaDelivery:'') + '">') + '</div><label style="margin-top:8px">Заметка</label><textarea id="ofNote">' + esc(o?o.note||'':'') + '</textarea><div id="ofCalc" style="margin-top:10px"></div><div style="display:flex;gap:6px;margin-top:12px"><button class="btn" id="ofSave">Сохранить</button><button class="btn sec" id="ofCancel">Отмена</button></div>');
+    A.open(o ? 'Предложение · ' + it.name : 'Новое предложение · ' + it.name,
+      '<label>Поставщик</label><input id="ofSup" value="' + esc(o?o.supplier:'') + '"><label style="margin-top:8px">Доставка по Китаю, ¥</label><input type="number" step="0.01" id="ofChina" value="' + esc(o?o.chinaDelivery:'') + '"><label style="margin-top:8px">Ссылка на товар</label><input id="ofUrl" value="' + esc(o?o.url:'') + '"><div class="tfields" style="margin-top:8px">' + V.f('Цена ¥ (за всё количество)','<input type="number" step="0.01" id="ofCny" value="' + esc(o?o.priceCNY:'') + '">') + V.f('Цена ₽ (за всё количество)','<input type="number" step="0.01" id="ofRub" value="' + esc(o?o.priceRUB:'') + '">') + '</div><label style="margin-top:8px">Заметка</label><textarea id="ofNote">' + esc(o?o.note||'':'') + '</textarea><div id="ofCalc" style="margin-top:10px"></div><div style="display:flex;gap:6px;margin-top:12px"><button class="btn" id="ofSave">Сохранить</button><button class="btn sec" id="ofCancel">Отмена</button></div>');
     function preview() {
       var c = E.offerCalc(it, { priceCNY:U.$('ofCny').value, priceRUB:U.$('ofRub').value, chinaDelivery:U.$('ofChina').value }, E.cp());
       U.$('ofCalc').innerHTML = '<div class="srow"><span>Товар</span><b>' + fmt(c.goods) + ' ₽</b></div><div class="srow"><span>Доставка по Китаю</span><b>' + fmt(c.china) + ' ₽</b></div><div class="srow"><span>Карго</span><b>' + fmt(c.cargo) + ' ₽</b></div><div class="srow"><span>Комиссия</span><b>' + fmt(c.comm) + ' ₽</b></div><div class="srow"><span>Себестоимость</span><b>' + fmt(c.total) + ' ₽ · ' + fmt(c.per) + ' ₽/шт</b></div>';
@@ -183,12 +185,12 @@
       var data = { supplier:U.$('ofSup').value || U.hostOf(U.$('ofUrl').value), url:U.$('ofUrl').value,
         priceCNY:U.$('ofCny').value, priceRUB:U.$('ofRub').value, chinaDelivery:U.$('ofChina').value, note:U.$('ofNote').value };
       if (o) Object.assign(o, data); else { it.offers = it.offers || []; it.offers.push(Object.assign({ id:Date.now()+Math.random() }, data)); }
-      C.store.persist(); A.close(); C.render(); C.fx.toast('Предложение сохранено');
+      A.close(); C.store.persist(); C.render(); C.fx.toast('Предложение сохранено');
     };
   };
   A.receive = function (id) {
     var it = S.cart.find(function (x) { return String(x.id) === String(id); }); if (!it) return;
-    A.open('Приёмка: ' + it.name, '<label>Результат</label><select id="rcState"><option value="">— не отмечено —</option><option value="ok">Принято полностью</option><option value="short">Недокомплект</option><option value="defect">Брак</option><option value="missing">Не пришло</option></select><label style="margin-top:8px">Принято, шт</label><input type="number" id="rcQty" value="' + esc(it.receivedQty||'') + '"><label style="margin-top:8px">Комментарий</label><textarea id="rcNote">' + esc(it.receiveNote||'') + '</textarea><div class="hint">Ожидалось: ' + esc(it.qty||1) + ' шт</div><button class="btn" style="margin-top:12px" id="rcSave">Сохранить</button>');
+    A.open('Приёмка · ' + it.name, '<label>Результат</label><select id="rcState"><option value="">— не отмечено —</option><option value="ok">Принято полностью</option><option value="short">Недокомплект</option><option value="defect">Брак</option><option value="missing">Не пришло</option></select><label style="margin-top:8px">Принято, шт</label><input type="number" id="rcQty" value="' + esc(it.receivedQty||'') + '"><label style="margin-top:8px">Комментарий</label><textarea id="rcNote">' + esc(it.receiveNote||'') + '</textarea><div class="hint">Ожидалось: ' + esc(it.qty||1) + ' шт</div><button class="btn" style="margin-top:12px" id="rcSave">Сохранить</button>');
     U.$('rcState').value = it.received || '';
     U.$('rcSave').onclick = function () { it.received = U.$('rcState').value; it.receivedQty = U.$('rcQty').value; it.receiveNote = U.$('rcNote').value; C.store.persist(); A.close(); C.render(); C.fx.toast('Приёмка отмечена'); };
   };
@@ -196,7 +198,9 @@
     var p = E.cp();
     var pool = (ids && ids.length) ? S.cart.filter(function (x) { return S.cartSel[x.id]; }) : E.cartList().map(function (x) { return x.it; });
     if (!pool.length) { C.fx.toast('Нет позиций для переноса'); return; }
-    A.open('Перенести в коробку', '<div class="hint" style="margin-bottom:10px">Берётся лучшее предложение каждой позиции. Корзина очищается перед загрузкой.</div>' + S.boxes.map(function (x) { return '<button class="btn sec" style="width:100%;margin-bottom:6px" data-cb="' + x.id + '">' + esc(x.name) + '</button>'; }).join('') + '<button class="btn" style="width:100%" data-cb="new">＋ Новая коробка</button>');
+    A.open('Перенести в коробку', '<div class="note ok">Берётся лучшее предложение каждой позиции. Корзина очищается перед загрузкой.</div>'
+      + S.boxes.map(function (b) { return '<button class="btn sec" style="width:100%;margin-bottom:6px;text-align:left" data-cb="' + b.id + '">' + esc(b.name) + '</button>'; }).join('')
+      + '<button class="btn" style="width:100%" data-cb="new">＋ Новая коробка</button>');
     U.$('dBody').querySelectorAll('[data-cb]').forEach(function (btn) {
       btn.onclick = function () {
         var v = btn.getAttribute('data-cb'), target;
@@ -206,11 +210,11 @@
           var e = E.cartEval(it, p), o = e.best ? e.best.o : (it.offers||[])[0] || {};
           return { name:it.name, priceCNY:o.priceCNY||'', priceRUB:o.priceRUB||'', qty:it.qty||1, weightTotal:it.weightTotal||'', customRate:'', targetPrice:'', note:it.note||'', marketplaceUrl:o.url||'', defect:false, photos:[] };
         });
-        var china = pool.reduce(function (a, it) { var e = E.cartEval(it,p), o = e.best ? e.best.o : (it.offers||[])[0] || {}; return a + N(o.chinaDelivery); }, 0);
+        var china = pool.reduce(function (a, it) { var e = E.cartEval(it, p), o = e.best ? e.best.o : (it.offers||[])[0] || {}; return a + N(o.chinaDelivery); }, 0);
         C.fx.cartSnap();
         S.cart = S.cart.filter(function (x) { return pool.indexOf(x) < 0; }); S.cartSel = {};
         target.tracks.push({ id:Date.now()+Math.random(), trackCode:'Из корзины', weight:'', chinaDelivery:china?String(china):'', length:'', width:'', height:'', items:items });
-        C.store.persist(); S.boxId = target.id; S.view = 'editor'; A.close(); C.render();
+        S.boxId = target.id; S.view = 'editor'; A.close(); C.store.persist(); C.render();
         C.fx.toast('Перенесено позиций: ' + items.length, C.fx.cartUndo);
       };
     });
@@ -231,7 +235,9 @@
     var t = E.cartTotals();
     text += 'Итого по лучшим предложениям: ' + fmt(t.sum) + ' ₽\nЭкономия на сравнении: ' + fmt(t.save) + ' ₽';
     A.open('Заявка выкупщику', '<textarea id="buyerText" style="min-height:300px">' + esc(text) + '</textarea><div style="display:flex;gap:6px;margin-top:10px"><button class="btn" id="buyerCopy">Скопировать</button><button class="btn sec" id="buyerTxt">Скачать .txt</button></div>');
-    U.$('buyerCopy').onclick = function () { var ta = U.$('buyerText'); ta.select(); try { document.execCommand('copy'); C.fx.toast('Скопировано'); } catch (e) { C.fx.toast('Скопируйте вручную'); } };
+    U.$('buyerCopy').onclick = function () { var ta = U.$('buyerText'); ta.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(function () { C.fx.toast('Скопировано'); }, function () { try { document.execCommand('copy'); C.fx.toast('Скопировано'); } catch (e) { C.fx.toast('Скопируйте вручную'); } });
+      else { try { document.execCommand('copy'); C.fx.toast('Скопировано'); } catch (e) { C.fx.toast('Скопируйте вручную'); } } };
     U.$('buyerTxt').onclick = function () { U.download('zayavka.txt', U.$('buyerText').value, 'text/plain;charset=utf-8'); };
   };
 
@@ -250,12 +256,13 @@
   A.labels = function () {
     var b = E.boxById(S.boxId); if (!b) { C.fx.toast('Откройте коробку'); return; }
     var w = window.open('', '_blank'); if (!w) { C.fx.toast('Разрешите всплывающие окна'); return; }
-    var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Этикетки</title><style>body{font:12px Arial;margin:0;padding:10mm;display:grid;grid-template-columns:repeat(2,1fr);gap:6mm}.lb{border:1px solid #000;padding:4mm;break-inside:avoid}.lb h3{margin:0 0 2mm;font-size:14px}.lb .row{display:flex;justify-content:space-between;margin:1mm 0}.lb svg{width:100%;height:12mm}</style></head><body>';
+    var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Этикетки</title><style>body{font:12px Arial;margin:0;padding:10mm;display:grid;grid-template-columns:repeat(2,1fr);gap:6mm}.lb{border:1px solid #000;padding:4mm;break-inside:avoid;border-radius:3px}.lb h3{margin:0 0 2mm;font-size:14px}.lb .row{display:flex;justify-content:space-between;margin:1mm 0}.lb svg{width:100%;height:12mm}</style></head><body>';
     (b.tracks||[]).forEach(function (t) {
       var q = (t.items||[]).reduce(function (a,i) { return a + Math.max(1, parseInt(i.qty)||1); }, 0);
       html += '<div class="lb"><h3>' + esc(b.name) + '</h3><div class="row"><span>Ячейка</span><b>' + esc(b.cellCode||'—') + '</b></div><div class="row"><span>Трек</span><b>' + esc(t.trackCode||'—') + '</b></div><div class="row"><span>Мест / шт</span><b>1 / ' + q + '</b></div><div class="row"><span>Вес, кг</span><b>' + esc(t.weight||'—') + '</b></div>' + A.code128(String(t.trackCode || b.id)) + '</div>';
     });
-    w.document.write(html + '</body></html>'); w.document.close(); setTimeout(function () { w.print(); }, 350);
+    html += '</body></html>';
+    w.document.write(html); w.document.close(); setTimeout(function () { w.print(); }, 350);
   };
 
   /* ---- экспорт ---- */
@@ -276,9 +283,11 @@
   };
   A.cartCsv = function () {
     var head = ['Товар','Кол-во','Вес кг','Поставщик','Ссылка','Цена ¥','Цена ₽','Доставка Китаю ¥','Товар ₽','Китай ₽','Карго ₽','Комиссия ₽','Себестоимость ₽','₽/шт','Лучший','Приёмка'], rows = [];
-    E.cartList().forEach(function (x) { x.e.offers.forEach(function (y) {
-      rows.push([x.it.name, x.e.qty, x.it.weightTotal||'', y.o.supplier||'', y.o.url||'', y.o.priceCNY||'', y.o.priceRUB||'', y.o.chinaDelivery||'', fmt(y.c.goods), fmt(y.c.china), fmt(y.c.cargo), fmt(y.c.comm), fmt(y.c.total), fmt(y.c.per), x.e.best && x.e.best.o === y.o ? 'да' : '', x.it.received||'']);
-    }); });
+    E.cartList().forEach(function (x) {
+      x.e.offers.forEach(function (y) {
+        rows.push([x.it.name, x.e.qty, x.it.weightTotal||'', y.o.supplier||'', y.o.url||'', y.o.priceCNY||'', y.o.priceRUB||'', y.o.chinaDelivery||'', fmt(y.c.goods), fmt(y.c.china), fmt(y.c.cargo), fmt(y.c.comm), fmt(y.c.total), fmt(y.c.per), x.e.best && x.e.best.o === y.o ? 'да' : '', x.it.received||'']);
+      });
+    });
     U.download('cargo-cart.csv', '\uFEFF' + [head].concat(rows).map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g,'""') + '"'; }).join(';'); }).join('\n'), 'text/csv;charset=utf-8');
     C.fx.toast('CSV корзины скачан');
   };
@@ -302,11 +311,12 @@
     var c = E.compute(b);
     ok('Товары пересчитаны по курсу', Math.round(c.totals.goods) === 1500);
     ok('Доставка по Китаю распределена', Math.round(c.totals.china) === 100);
-    ok('Сумма позиций сходится с итогом', Math.abs(c.items.reduce(function (a,x) { return a+x.total; },0) - c.totals.total) < 0.02);
+    ok('Сумма позиций сходится с итогом', Math.abs(c.items.reduce(function (a,x) { return a + Math.round(x.total*100); }, 0) - Math.round(c.totals.total*100)) < 1);
+    ok('Разбивка сходится с итогом', Math.abs(Math.round((c.totals.goods + c.totals.china + c.totals.cargo + c.totals.comm)*100) - Math.round(c.totals.total*100)) === 0);
     var b2 = E.blankBox(); b2.rateCNY = '10'; b2.cargoTotal = '300'; b2.cargoTotalCur = 'CNY';
     b2.tracks = [{ id:1, items:[{name:'A',priceCNY:'10',qty:1,weightTotal:''},{name:'B',priceCNY:'10',qty:1,weightTotal:''}] }];
     var c2 = E.compute(b2);
-    ok('Все без веса — карго поровну', Math.abs(c2.items[0].cargo - c2.items[1].cargo) < 0.02 && Math.round(c2.totals.cargo) === 3000);
+    ok('Все без веса — карго поровну', Math.abs(c2.items[0].cargo - c2.items[1].cargo) < 0.005 && Math.round(c2.totals.cargo) === 3000);
     var b3 = E.blankBox(); b3.rateCNY = '10'; b3.commission = '10';
     b3.tracks = [{ id:1, items:[{name:'A',priceCNY:'100',qty:1,weightTotal:'1',defect:true},{name:'B',priceCNY:'100',qty:1,weightTotal:'1'}] }];
     var c3 = E.compute(b3);
