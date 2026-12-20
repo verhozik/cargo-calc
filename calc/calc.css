@@ -354,6 +354,24 @@ body.compact .kpi b{font-size:14px}
   body:has(#cq) #main{grid-template-columns:1fr}
   .topline h1{font-size:15px}
 }
+/* ---------- сворачиваемые группы (details/summary) ---------- */
+.group{border:1px solid var(--line);border-left:3px solid var(--green);margin-bottom:8px;background:var(--card)}
+.group[open]{box-shadow:0 2px 6px rgba(38,37,31,.05)}
+.group>summary{padding:8px 10px;cursor:pointer;font:700 13px/1.3 inherit;color:var(--green-d);list-style:none;display:flex;align-items:center;gap:8px;user-select:none}
+.group>summary::-webkit-details-marker{display:none}
+.group>summary::marker{display:none}
+.group>summary::after{content:'▾';margin-left:auto;font-size:11px;color:var(--ink3);transition:transform .18s}
+.group:not([open])>summary::after{transform:rotate(-90deg)}
+.group>.bd{padding:10px;border-top:1px solid var(--line)}
+.group:not([open])>.bd{display:none}
+.group>summary:hover{background:var(--green-s)}
+
+/* ---------- скрытые подписи для экранных дикторов ---------- */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ---------- подсветка полей с ошибками ---------- */
+.field-error{border-color:var(--amber)!important;background:var(--amber-s)!important;box-shadow:inset 0 0 0 1px var(--amber)!important}
+.field-error:focus{outline:2px solid var(--amber)!important;outline-offset:1px}
 @media print{
   .side,.toolbar,.topline .sp,#cnv,#toasts,#scrim,#drawer,.summary .btn,.check,.ct-op .acts{display:none!important}
   body{padding:0;background:#fff;color:#000}
