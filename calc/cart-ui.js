@@ -1,6 +1,6 @@
 /* cart-ui.js — интерфейс корзины: вкладки, группы, карточки товаров, модалки.
-   Работает вместе с cart-v2.js (логика) и engine.js (расчёты).
-   Режимы: Закупки (для себя) и Профи (для логистов). */
+   Минималистичный дизайн в стиле быстрого расчёта. Без эмодзи.
+   Работает вместе с cart-v2.js (логика) и engine.js (расчёты). */
 (function (C) {
   "use strict";
   var U = C.U, S = C.S, E = C.E, CT = C.CT, esc = U.esc, fmt = U.fmt, N = U.N;
@@ -9,7 +9,7 @@
   C.V.cart = function () {
     CT.init();
     var h = '<div class="cart-header">'
-      + '<h1>🛒 Корзина</h1>'
+      + '<h1>Корзина</h1>'
       + C.V.cartModeSwitcher()
       + '</div>'
       + C.V.cartToolbar()
@@ -25,15 +25,13 @@
   C.V.cartModeSwitcher = function () {
     var mode = CT.getMode();
     return '<div class="mode-switcher">'
-      + '<button class="mode-btn' + (mode === 'shopping' ? ' active' : '') + '" data-mode="shopping">🛍️ Закупки</button>'
-      + '<button class="mode-btn' + (mode === 'pro' ? ' active' : '') + '" data-mode="pro">💼 Профи</button>'
+      + '<button class="mode-btn' + (mode === 'shopping' ? ' active' : '') + '" data-mode="shopping">Закупки</button>'
+      + '<button class="mode-btn' + (mode === 'pro' ? ' active' : '') + '" data-mode="pro">Профи</button>'
       + '</div>';
   };
 
   // ---------- ВЕРХНЯЯ ПАНЕЛЬ ----------
   C.V.cartToolbar = function () {
-    var lists = CT.getLists();
-    var current = S.cartV2.currentList || 'want';
     return '<div class="cart-toolbar">'
       + '<div class="cart-search">'
       + '<input type="search" id="cartSearch" placeholder="Поиск товаров..." value="' + esc(S.cartQ || '') + '">'
@@ -45,9 +43,9 @@
       + '<option value="price"' + (S.cartSort === 'price' ? ' selected' : '') + '>По цене</option>'
       + '</select>'
       + '</div>'
-      + '<button class="btn btn-small" onclick="CC.CT.importFromFile()">📥 Импорт</button>'
-      + '<button class="btn btn-small" onclick="CC.P.openUrlParser(null)">🤖 Парсер</button>'
-      + '<button class="btn btn-small" onclick="CC.CT.addList()">＋ Список</button>'
+      + '<button class="btn btn-small" onclick="CC.CT.importFromFile()">Импорт</button>'
+      + (C.P ? '<button class="btn btn-small" onclick="CC.P.openUrlParser(null)">Парсер</button>' : '')
+      + '<button class="btn btn-small" onclick="CC.CT.addList()">+ Список</button>'
       + '</div>';
   };
 
@@ -60,7 +58,6 @@
       var count = CT.getItemsInList(l.id).length;
       var active = l.id === current ? ' active' : '';
       h += '<button class="list-tab' + active + '" data-list="' + l.id + '">'
-        + '<span class="list-icon">' + l.icon + '</span>'
         + '<span class="list-name">' + esc(l.name) + '</span>'
         + '<span class="list-count">' + count + '</span>'
         + '</button>';
@@ -80,10 +77,10 @@
       if (count === 0 && current !== g.id) return;
       var active = g.id === current ? ' active' : '';
       h += '<button class="group-tab' + active + '" data-group="' + g.id + '">'
-        + g.icon + ' ' + esc(g.name) + ' <small>(' + count + ')</small>'
+        + esc(g.name) + ' <small>(' + count + ')</small>'
         + '</button>';
     });
-    h += '<button class="group-tab add" onclick="CC.CT.addGroup()">＋</button>';
+    h += '<button class="group-tab add" onclick="CC.CT.addGroup()">+</button>';
     h += '</div>';
     return h;
   };
@@ -94,16 +91,16 @@
     var list = CT.getList(S.cartV2.currentList);
     if (!stats.items) {
       return '<div class="cart-empty">'
-        + '<p>📭 Список «' + esc(list ? list.name : '') + '» пуст</p>'
-        + '<p>Добавьте товары из быстрого расчёта или импортируйте из файла</p>'
+        + '<p>Список «' + esc(list ? list.name : '') + '» пуст</p>'
+        + '<p>Добавьте товары из быстрого расчёта или импортируйте из файла.</p>'
         + '</div>';
     }
     return '<div class="cart-stats">'
-      + '<div class="stat"><span>Товаров</span><b>' + stats.items + '</b></div>'
-      + '<div class="stat"><span>Количество</span><b>' + stats.totalQty + ' шт</b></div>'
+      + '<div class="stat"><span>Позиций</span><b>' + stats.items + '</b></div>'
+      + '<div class="stat"><span>Штук</span><b>' + stats.totalQty + '</b></div>'
       + '<div class="stat"><span>Вес</span><b>' + fmt(stats.totalWeight) + ' кг</b></div>'
       + '<div class="stat"><span>Сумма</span><b>' + fmt(stats.totalPrice) + ' ₽</b></div>'
-      + (stats.totalSavings > 0 ? '<div class="stat save"><span>Экономия</span><b>' + fmt(stats.totalSavings) + ' ₽</b></div>' : '')
+      + (stats.totalSavings > 0 ? '<div class="stat save"><span>Экономия</span><b>−' + fmt(stats.totalSavings) + ' ₽</b></div>' : '')
       + '</div>';
   };
 
@@ -128,37 +125,41 @@
       + '<div class="item-top">'
       + '<label class="item-check"><input type="checkbox" data-cart-sel="' + item.id + '"' + (selected ? ' checked' : '') + '></label>';
 
+    // Фото
     if (item.photos && item.photos.length) {
       h += '<div class="item-photo"><img src="' + item.photos[0] + '" alt=""></div>';
     } else {
-      h += '<div class="item-photo placeholder">📦</div>';
+      h += '<div class="item-photo placeholder"></div>';
     }
 
+    // Основная инфа
     h += '<div class="item-info">'
       + '<div class="item-name">' + esc(item.name || 'Товар') + '</div>'
-      + '<div class="item-meta">'
-      + (group ? '<span class="item-group">' + group.icon + ' ' + esc(group.name) + '</span>' : '')
-      + '<span>📦 ' + (parseInt(item.qty) || 1) + ' шт</span>'
-      + (N(item.weightTotal) > 0 ? '<span>⚖️ ' + fmt(item.weightTotal) + ' кг</span>' : '')
-      + '</div>';
+      + '<div class="item-meta">';
+    if (group) h += '<span class="item-group">' + esc(group.name) + '</span>';
+    h += '<span>' + (parseInt(item.qty) || 1) + ' шт</span>';
+    if (N(item.weightTotal) > 0) h += '<span>' + fmt(item.weightTotal) + ' кг</span>';
+    h += '</div>';
 
+    // Цена
     if (best) {
       h += '<div class="item-price">'
-        + '<span class="price-label">🏆 Лучшая цена</span>'
+        + '<span class="price-label">Лучшая цена</span>'
         + '<span class="price-value">' + fmt(best.calc.per) + ' ₽/шт</span>'
-        + '<span class="price-total">Всего: ' + fmt(best.calc.total) + ' ₽</span>'
+        + '<span class="price-total">Всего ' + fmt(best.calc.total) + ' ₽</span>'
         + '</div>';
     } else {
-      h += '<div class="item-price empty"><span>Нет цены — добавьте предложение</span></div>';
+      h += '<div class="item-price empty">Нет цены — добавьте предложение</div>';
     }
 
-    h += '</div>';
-    h += '</div>';
+    h += '</div>'; // item-info
+    h += '</div>'; // item-top
 
+    // Предложения
     if (item.offers && item.offers.length) {
       h += '<div class="item-offers">'
         + '<button class="offers-toggle" data-toggle="' + item.id + '">'
-        + '📊 Предложений: ' + item.offers.length + (item.offers.length > 1 ? ' (сравнить)' : '')
+        + 'Предложений: ' + item.offers.length + (item.offers.length > 1 ? ' — сравнить' : '')
         + '</button>'
         + '<div class="offers-list" style="display:none" id="offers-' + item.id + '">';
       item.offers.forEach(function (o) {
@@ -167,7 +168,7 @@
           + '<div class="offer-info">'
           + '<b>' + esc(o.supplier || 'Поставщик') + '</b>'
           + (o.marketplace ? ' · ' + esc(o.marketplace) : '')
-          + '<br><small>' + fmt(c.per) + ' ₽/шт · ' + fmt(c.total) + ' ₽ всего</small>'
+          + '<small>' + fmt(c.per) + ' ₽/шт · ' + fmt(c.total) + ' ₽</small>'
           + '</div>'
           + '<button class="btn btn-small" data-offer-del="' + item.id + ':' + o.id + '">✕</button>'
           + '</div>';
@@ -175,22 +176,24 @@
       h += '</div></div>';
     }
 
+    // Заметка
     if (item.note) {
-      h += '<div class="item-note">💬 ' + esc(item.note) + '</div>';
+      h += '<div class="item-note">' + esc(item.note) + '</div>';
     }
 
+    // Действия
     h += '<div class="item-actions">';
     h += '<select class="move-select" data-move="' + item.id + '">'
-      + '<option value="">→ Переместить в...</option>';
+      + '<option value="">Переместить в список…</option>';
     CT.getLists().forEach(function (l) {
       if (l.id !== item.list) {
-        h += '<option value="' + l.id + '">' + l.icon + ' ' + esc(l.name) + '</option>';
+        h += '<option value="' + l.id + '">' + esc(l.name) + '</option>';
       }
     });
     h += '</select>';
-    h += '<button class="btn btn-small" data-edit="' + item.id + '">✏️</button>';
-    h += '<button class="btn btn-small" data-addoffer="' + item.id + '">＋ Предложение</button>';
-    h += '<button class="btn btn-small btn-danger" data-del="' + item.id + '">🗑️</button>';
+    h += '<button class="btn btn-small" data-edit="' + item.id + '">Изменить</button>';
+    h += '<button class="btn btn-small" data-addoffer="' + item.id + '">+ Предложение</button>';
+    h += '<button class="btn btn-small btn-danger" data-del="' + item.id + '">Удалить</button>';
     h += '</div>';
 
     h += '</div>';
@@ -206,30 +209,31 @@
     var h = '<div class="cart-action-bar">'
       + '<div class="action-left">';
 
+    // Для списка "В посылку" — кнопка создания коробки
     if (current === 'ship') {
-      h += '<button class="btn btn-primary" onclick="CC.CT.createBoxFromList(\'ship\')">📦 Создать коробку из этих товаров</button>';
+      h += '<button class="btn btn-primary" onclick="CC.CT.createBoxFromList(\'ship\')">Создать коробку</button>';
     }
 
-    // Умная заявка через buyer.js (если загружен) или старый способ
+    // Заявка выкупщику: новый модуль buyer.js если есть, иначе старый
     if (C.B) {
-      h += '<button class="btn" onclick="CC.B.openDialog(\'' + current + '\')">📋 Заявка выкупщику</button>';
+      h += '<button class="btn" onclick="CC.B.openDialog(\'' + current + '\')">Заявка выкупщику</button>';
     } else {
-      h += '<button class="btn" onclick="CC.CT.buyerRequest(\'' + current + '\')">📋 Заявка выкупщику</button>';
+      h += '<button class="btn" onclick="CC.CT.buyerRequest(\'' + current + '\')">Заявка выкупщику</button>';
     }
-    h += '<button class="btn" onclick="CC.CT.exportList(\'' + current + '\')">📥 Скачать CSV</button>';
+    h += '<button class="btn" onclick="CC.CT.exportList(\'' + current + '\')">Скачать CSV</button>';
 
     h += '</div></div>';
     return h;
   };
 
-  // ---------- МОДАЛКА: РЕДАКТИРОВАНИЕ ТОВАРА (С КНОПКОЙ ПАРСЕРА) ----------
+  // ---------- МОДАЛКА: РЕДАКТИРОВАНИЕ ТОВАРА ----------
   C.V.cartEditItem = function (id) {
     var item = CT.getItem(id);
     if (!item) return;
     var groups = CT.getGroups();
 
     var groupsHtml = groups.map(function (g) {
-      return '<option value="' + g.id + '"' + (item.group === g.id ? ' selected' : '') + '>' + g.icon + ' ' + esc(g.name) + '</option>';
+      return '<option value="' + g.id + '"' + (item.group === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
     }).join('');
 
     C.A.open('Редактирование · ' + item.name,
@@ -247,8 +251,8 @@
       + '<label>Группа<select id="eGroup" style="width:100%">' + groupsHtml + '</select></label>'
       + '<label>Заметка<textarea id="eNote" rows="2" style="width:100%">' + esc(item.note || '') + '</textarea></label>'
       + '<div class="form-row">'
-      + '<button class="btn" id="ePhoto" style="margin-top:8px">📷 Добавить фото</button>'
-      + '<button class="btn" id="eParse" style="margin-top:8px">🤖 Парсер</button>'
+      + '<button class="btn" id="ePhoto" type="button">Добавить фото</button>'
+      + (C.P ? '<button class="btn" id="eParse" type="button">Парсер</button>' : '')
       + '</div>'
       + '<div style="display:flex;gap:8px;margin-top:12px">'
       + '<button class="btn" id="eCancel">Отмена</button>'
@@ -258,7 +262,7 @@
 
     U.$('eCancel').onclick = C.A.close;
 
-    // Обработчик кнопки "Фото"
+    // Кнопка фото
     U.$('ePhoto').onclick = function () {
       item.photos = item.photos || [];
       if (item.photos.length >= C.PHOTO_MAX) {
@@ -295,15 +299,18 @@
       inp.click();
     };
 
-    // Обработчик кнопки "Парсер"
-    U.$('eParse').onclick = function () {
-      C.A.close();
-      setTimeout(function () {
-        C.P.openUrlParser(id);
-      }, 200);
-    };
+    // Кнопка парсера (если модуль загружен)
+    var parseBtn = U.$('eParse');
+    if (parseBtn) {
+      parseBtn.onclick = function () {
+        C.A.close();
+        setTimeout(function () {
+          C.P.openUrlParser(id);
+        }, 200);
+      };
+    }
 
-    // Обработчик кнопки "Сохранить"
+    // Кнопка сохранить
     U.$('eSave').onclick = function () {
       CT.updateItem(id, {
         name: U.$('eName').value,
@@ -329,12 +336,12 @@
     var mpHtml = '<optgroup label="Китай">';
     Object.keys(CT.MARKETPLACES.china).forEach(function (k) {
       var mp = CT.MARKETPLACES.china[k];
-      mpHtml += '<option value="' + k + '" data-cur="' + mp.currency + '">' + mp.icon + ' ' + mp.name + '</option>';
+      mpHtml += '<option value="' + k + '" data-cur="' + mp.currency + '">' + mp.name + '</option>';
     });
     mpHtml += '</optgroup><optgroup label="Россия">';
     Object.keys(CT.MARKETPLACES.russia).forEach(function (k) {
       var mp = CT.MARKETPLACES.russia[k];
-      mpHtml += '<option value="' + k + '" data-cur="' + mp.currency + '">' + mp.icon + ' ' + mp.name + '</option>';
+      mpHtml += '<option value="' + k + '" data-cur="' + mp.currency + '">' + mp.name + '</option>';
     });
     mpHtml += '</optgroup>';
 
@@ -343,7 +350,7 @@
       + '<label>Маркетплейс / поставщик<select id="oMp" style="width:100%">'
       + '<option value="">— Выбрать —</option>'
       + mpHtml
-      + '<option value="manual">✏️ Ввести вручную</option>'
+      + '<option value="manual">Ввести вручную</option>'
       + '</select></label>'
       + '<label>Название поставщика<input id="oSup" type="text" placeholder="Pinduoduo, Ozon..." style="width:100%"></label>'
       + '<label>Ссылка<input id="oUrl" type="url" placeholder="https://..." style="width:100%"></label>'
@@ -369,7 +376,7 @@
         U.$('oSup').value = '';
         U.$('oUrl').value = '';
       } else {
-        U.$('oSup').value = opt.textContent.replace(/^[^\s]+\s/, '').trim();
+        U.$('oSup').value = opt.textContent.trim();
         U.$('oCur').value = opt.getAttribute('data-cur') || 'CNY';
       }
     };
@@ -398,12 +405,14 @@
 
   // ---------- ОБРАБОТЧИКИ СОБЫТИЙ ----------
   document.addEventListener('click', function (e) {
+    // Переключение режимов
     var modeBtn = e.target.closest('[data-mode]');
     if (modeBtn) {
       CT.setMode(modeBtn.getAttribute('data-mode'));
       return;
     }
 
+    // Вкладки списков
     var listTab = e.target.closest('[data-list]');
     if (listTab) {
       S.cartV2.currentList = listTab.getAttribute('data-list');
@@ -413,6 +422,7 @@
       return;
     }
 
+    // Группы
     var groupTab = e.target.closest('[data-group]');
     if (groupTab) {
       var g = groupTab.getAttribute('data-group');
@@ -422,6 +432,7 @@
       return;
     }
 
+    // Выбор товара
     var sel = e.target.closest('[data-cart-sel]');
     if (sel) {
       S.cartSel = S.cartSel || {};
@@ -430,6 +441,7 @@
       return;
     }
 
+    // Раскрыть предложения
     var tog = e.target.closest('[data-toggle]');
     if (tog) {
       var id = tog.getAttribute('data-toggle');
@@ -438,18 +450,21 @@
       return;
     }
 
+    // Редактировать товар
     var edit = e.target.closest('[data-edit]');
     if (edit) {
       C.V.cartEditItem(edit.getAttribute('data-edit'));
       return;
     }
 
+    // Добавить предложение
     var addo = e.target.closest('[data-addoffer]');
     if (addo) {
       C.V.cartAddOffer(addo.getAttribute('data-addoffer'));
       return;
     }
 
+    // Удалить предложение
     var delo = e.target.closest('[data-offer-del]');
     if (delo) {
       var parts = delo.getAttribute('data-offer-del').split(':');
@@ -459,6 +474,7 @@
       return;
     }
 
+    // Удалить товар
     var del = e.target.closest('[data-del]');
     if (del) {
       if (confirm('Удалить товар?')) {
@@ -470,6 +486,7 @@
     }
   }, true);
 
+  // Смена списка у товара
   document.addEventListener('change', function (e) {
     var move = e.target.closest('[data-move]');
     if (move && move.value) {
@@ -487,10 +504,12 @@
     }
   }, true);
 
+  // Поиск
   document.addEventListener('input', function (e) {
     if (e.target.id === 'cartSearch') {
       S.cartQ = e.target.value;
       C.render();
+      // Восстанавливаем фокус
       setTimeout(function () {
         var inp = U.$('cartSearch');
         if (inp) {
