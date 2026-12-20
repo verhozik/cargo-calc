@@ -7,7 +7,7 @@
   var P = C.P = {};
 
   // URL вашего прокси в Yandex Cloud (поменяйте на свой)
-  P.PROXY_URL = C.API + '/parse';
+  P.PROXY_URL = https://functions.yandexcloud.net/d4e5qp20ir3kmcbc71gd;
 
   // Определение маркетплейса по ссылке
   P.detectMarketplace = function (url) {
