@@ -1,6 +1,7 @@
 /* app.js — роутер экранов, события, drag, доступ, старт.
    Проверка доступа запускается ПЕРВОЙ; любая ошибка выводится на экран,
-   поэтому «зависшая проверка» больше невозможна. */
+   поэтому «зависшая проверка» больше невозможна.
+   Текущая вкладка сохраняется сразу при переходе. */
 (function (C) {
   "use strict";
   var U = C.U, S = C.S, E = C.E, V = C.V, A = C.A, N = U.N;
@@ -84,7 +85,13 @@
 
   document.addEventListener('click', function (e) {
     var nav = e.target.closest('.nav');
-    if (nav) { S.view = nav.getAttribute('data-view'); S.sel = {}; C.render(); return; }
+    if (nav) {
+      S.view = nav.getAttribute('data-view');
+      S.sel = {};
+      U.write(C.K.view, S.view);
+      C.render();
+      return;
+    }
     var a = e.target.closest('[data-act]'); if (!a) return;
     var act = a.getAttribute('data-act'), id = a.getAttribute('data-id'), oid = a.getAttribute('data-oid'),
         tid = a.getAttribute('data-t'), ii = +a.getAttribute('data-i'), b = E.boxById(S.boxId);
