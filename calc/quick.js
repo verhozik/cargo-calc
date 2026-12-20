@@ -1,6 +1,6 @@
-/* quick.js — полноценный быстрый расчёт товара.
-   Живой пересчёт, все слои себестоимости как в коробке, маржа,
-   пресеты, сравнение вариантов, передача результата в корзину/коробку. */
+/* quick.js — быстрый расчёт товара.
+   По умолчанию карго считается по весу. Объём, габариты, плотность,
+   норматив и тариф за м³ живут в отдельном режиме, включаемом галкой. */
 (function (C) {
   "use strict";
   if (!C || C.QK) return;
@@ -8,11 +8,13 @@
   var KEY = 'cargo_quick_v1';
 
   function defaults() {
-    return { name:'', price:'', priceCur:'CNY', qty:1, weight:'', vol:'', l:'', w:'', h:'',
-      china:'', tariff:'', tariffCur:'CNY', mode:'sborny', norm:200, thr:100, tariffM3:'', m3Cur:'USD',
-      comm:'', pack:'', target:'', rate:'', __init:false, presets:[], variants:[] };
+    return { name:'', price:'', priceCur:'CNY', qty:1, weight:'',
+      volMode:false, vol:'', l:'', w:'', h:'', mode:'sborny', norm:200, thr:100, tariffM3:'', m3Cur:'USD',
+      china:'', tariff:'', tariffCur:'CNY', comm:'', pack:'', target:'', rate:'',
+      __init:false, presets:[], variants:[] };
   }
   S.quick = U.read(KEY, null) || defaults();
+  if (S.quick.volMode === undefined) S.quick.volMode = false;
   function save() { U.write(KEY, S.quick); }
 
   function prefill() {
@@ -21,8 +23,8 @@
     S.quick.rate = b && b.rateCNY ? b.rateCNY : (S.settings.rateCNY || '12.5');
     S.quick.comm = b && b.commission ? b.commission : (S.settings.commission || '');
     if (b && b.tariff) { S.quick.tariff = b.tariff.amount; S.quick.tariffCur = b.tariff.currency || 'CNY'; }
-    if (comp) { S.quick.mode = comp.shipMode || 'sborny'; S.quick.norm = comp.volNorm || 200; }
-    if (b) S.quick.thr = b.densityThreshold || (comp && comp.densityThreshold) || 100;
+    if (comp) { S.quick.mode = comp.shipMode || 'sborny'; S.quick.norm = comp.volNorm || 200; S.quick.thr = comp.densityThreshold || 100; }
+    else if (b) S.quick.thr = b.densityThreshold || 100;
     S.quick.__init = true; save();
   }
 
@@ -33,26 +35,38 @@
     var q = Math.max(1, parseInt(p.qty) || 1);
     var gK = Math.round(cur(p.price, p.priceCur) * 100);
     var chK = Math.round(cur(p.china, 'CNY') * 100);
-    var vol = N(p.vol) || (N(p.l)*N(p.w)*N(p.h)) / 1e6;
     var w = N(p.weight);
-    var norm = N(p.norm) || 200, thr = N(p.thr) || 100;
-    var caK = 0, basis = '';
-    if (p.mode === 'oversize' && vol > 0 && w > 0 && (w/vol) < thr && N(p.tariffM3) > 0) {
-      caK = Math.round(vol * cur(p.tariffM3, p.m3Cur) * 100);
-      basis = 'по объёму: ' + vol.toFixed(3) + ' м³ (плотность ' + (w/vol).toFixed(0) + ' < ' + thr + ')';
+    var caK = 0, basis = '', vol = 0, dens = 0;
+
+    if (!p.volMode) {
+      /* простой режим: только фактический вес */
+      caK = Math.round(w * cur(p.tariff, p.tariffCur) * 100);
+      basis = 'по весу ' + w.toFixed(2) + ' кг';
     } else {
-      var volW = vol * norm, charge = Math.max(w, volW);
-      caK = Math.round(charge * cur(p.tariff, p.tariffCur) * 100);
-      basis = (volW > w && vol > 0) ? 'объёмный вес ' + volW.toFixed(2) + ' кг (норматив ' + norm + ')' : 'фактический вес ' + w.toFixed(2) + ' кг';
+      /* объёмный режим: габариты, плотность, норматив, тариф за м³ */
+      vol = N(p.vol) || (N(p.l)*N(p.w)*N(p.h)) / 1e6;
+      dens = vol > 0 ? w / vol : 0;
+      var norm = N(p.norm) || 200, thr = N(p.thr) || 100;
+      if (p.mode === 'oversize' && vol > 0 && w > 0 && dens < thr && N(p.tariffM3) > 0) {
+        caK = Math.round(vol * cur(p.tariffM3, p.m3Cur) * 100);
+        basis = 'по объёму ' + vol.toFixed(3) + ' м³ (плотность ' + dens.toFixed(0) + ' < порога ' + thr + ')';
+      } else {
+        var volW = vol * norm, charge = Math.max(w, volW);
+        caK = Math.round(charge * cur(p.tariff, p.tariffCur) * 100);
+        basis = (volW > w && vol > 0)
+          ? 'объёмный вес ' + volW.toFixed(2) + ' кг (норматив ' + norm + ' кг/м³)'
+          : 'по весу ' + w.toFixed(2) + ' кг';
+      }
     }
+
     var cmK = Math.round((gK + chK + caK) * (N(p.comm) / 100));
     var exK = Math.round(N(p.pack) * 100);
     var totK = gK + chK + caK + cmK + exK;
     var per = totK / 100 / q;
     var revK = Math.round(N(p.target) * q * 100);
     var margK = revK - totK;
-    return { q:q, gK:gK, chK:chK, caK:caK, cmK:cmK, exK:exK, totK:totK, per:per, basis:basis, vol:vol,
-      revK:revK, margK:margK, margPct: revK > 0 ? margK/revK*100 : 0,
+    return { q:q, gK:gK, chK:chK, caK:caK, cmK:cmK, exK:exK, totK:totK, per:per, basis:basis,
+      vol:vol, dens:dens, revK:revK, margK:margK, margPct: revK > 0 ? margK/revK*100 : 0,
       minFor: function (mp) { return per / (1 - mp/100); }, r:r };
   }
 
@@ -65,7 +79,9 @@
       + '<div class="srow"><span>Карго</span><b>' + fmt(c.caK/100) + ' ₽</b></div>'
       + '<div class="srow"><span>Комиссия ' + (N(p.comm)||0) + '%</span><b>' + fmt(c.cmK/100) + ' ₽</b></div>'
       + (c.exK ? '<div class="srow"><span>Прочее</span><b>' + fmt(c.exK/100) + ' ₽</b></div>' : '')
-      + '<div class="hint" style="margin:6px 0 8px">База карго: ' + esc(c.basis) + (c.vol > 0 ? ' · объём ' + c.vol.toFixed(3) + ' м³' : '') + '</div>'
+      + '<div class="hint" style="margin:6px 0 8px">База карго: ' + esc(c.basis)
+      + (p.volMode && c.vol > 0 ? ' · объём ' + c.vol.toFixed(3) + ' м³ · плотность ' + c.dens.toFixed(0) + ' кг/м³' : '') + '</div>'
+      + (!p.volMode && N(p.weight) <= 0 ? '<div class="note warn" style="margin:0 0 8px">Укажите вес — без него карго не посчитается.</div>' : '')
       + '<label>Состав</label><div class="compbar" id="qkBar"></div><div class="compleg" id="qkLeg"></div>';
     if (N(p.target) > 0) {
       var ok = c.margK >= 0;
@@ -90,7 +106,7 @@
   function paint() {
     var c = calc();
     var res = U.$('qkRes'); if (res) res.innerHTML = resultHTML(c);
-    if (V.paintComp) V.paintComp({ totals:{ goods:c.gK/100, china:c.chK/100, cargo:c.caK/100, comm:c.cmK/100, defectLoss:0 } , items:[] });
+    if (V.paintComp) V.paintComp({ totals:{ goods:c.gK/100, china:c.chK/100, cargo:c.caK/100, comm:c.cmK/100, defectLoss:0 }, items:[] });
     var bar = U.$('compBar'), leg = U.$('compLeg'), qb = U.$('qkBar'), ql = U.$('qkLeg');
     if (bar && qb) { qb.innerHTML = bar.innerHTML; ql.innerHTML = leg.innerHTML; bar.innerHTML = ''; leg.innerHTML = ''; }
   }
@@ -102,31 +118,50 @@
     if (p.presets.length) h += '<div class="qk-chips">' + p.presets.map(function (x, i) {
       return '<span class="qk-chip" data-qkact="applypreset" data-i="' + i + '">' + esc(x.name) + '<i data-qkact="delpreset" data-i="' + i + '">✕</i></span>';
     }).join('') + '</div>';
+
     h += '<div class="qk-wrap"><div>';
+
+    /* --- Товар: всегда --- */
     h += '<div class="card"><label style="margin-bottom:8px">Товар</label><div class="tfields">'
       + '<div><label for="qk-name">Название</label><input id="qk-name" data-qk="name" value="' + esc(p.name) + '" placeholder="Для корзины и коробки"></div>'
       + '<div><label for="qk-price">Цена товара</label><div class="irow"><input id="qk-price" type="number" step="0.01" data-qk="price" value="' + esc(p.price) + '"><select data-qk="priceCur" style="flex:0 0 62px"><option value="CNY"' + (p.priceCur==='CNY'?' selected':'') + '>¥</option><option value="RUB"' + (p.priceCur==='RUB'?' selected':'') + '>₽</option></select></div></div>'
       + '<div><label for="qk-qty">Количество, шт</label><input id="qk-qty" type="number" data-qk="qty" value="' + esc(p.qty) + '"></div>'
       + '<div><label for="qk-weight">Вес общий, кг</label><input id="qk-weight" type="number" step="0.01" data-qk="weight" value="' + esc(p.weight) + '"></div>'
-      + '<div><label for="qk-l">Длина, см</label><input id="qk-l" type="number" data-qk="l" value="' + esc(p.l) + '"></div>'
-      + '<div><label for="qk-w">Ширина, см</label><input id="qk-w" type="number" data-qk="w" value="' + esc(p.w) + '"></div>'
-      + '<div><label for="qk-h">Высота, см</label><input id="qk-h" type="number" data-qk="h" value="' + esc(p.h) + '"></div>'
-      + '<div><label for="qk-vol">Или объём, м³</label><input id="qk-vol" type="number" step="0.001" data-qk="vol" value="' + esc(p.vol) + '"></div>'
       + '</div></div>';
-    h += '<div class="card"><label style="margin-bottom:8px">Доставка и карго</label><div class="tfields">'
+
+    /* --- Доставка и карго: переключатель режима + основные поля --- */
+    h += '<div class="card">'
+      + '<label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font:600 12px/1.3 inherit;color:var(--label);cursor:pointer;text-transform:none;letter-spacing:0;white-space:normal">'
+      + '<input type="checkbox" data-qk="volMode" style="width:16px;height:16px;accent-color:var(--green)"' + (p.volMode ? ' checked' : '') + '> Расчёт по объёму (габариты, плотность, тариф за м³)</label>'
+      + '<div class="tfields">'
       + '<div><label for="qk-china">Доставка по Китаю, ¥</label><input id="qk-china" type="number" step="0.01" data-qk="china" value="' + esc(p.china) + '"></div>'
       + '<div><label for="qk-tariff">Тариф карго</label><div class="irow"><input id="qk-tariff" type="number" step="0.01" data-qk="tariff" value="' + esc(p.tariff) + '"><select data-qk="tariffCur" style="flex:0 0 62px">' + ['CNY','USD','RUB'].map(function (x) { return '<option' + (x===p.tariffCur?' selected':'') + '>' + x + '</option>'; }).join('') + '</select></div></div>'
-      + '<div><label for="qk-mode">Режим</label><select id="qk-mode" data-qk="mode"><option value="sborny"' + (p.mode==='sborny'?' selected':'') + '>Сборный</option><option value="oversize"' + (p.mode==='oversize'?' selected':'') + '>Крупногабарит</option></select></div>'
-      + '<div><label for="qk-norm">Норматив кг/м³</label><input id="qk-norm" type="number" data-qk="norm" value="' + esc(p.norm) + '"></div>'
-      + '<div><label for="qk-thr">Порог плотности</label><input id="qk-thr" type="number" data-qk="thr" value="' + esc(p.thr) + '"></div>'
-      + '<div><label for="qk-m3">Тариф за м³</label><div class="irow"><input id="qk-m3" type="number" step="0.01" data-qk="tariffM3" value="' + esc(p.tariffM3) + '"><select data-qk="m3Cur" style="flex:0 0 62px">' + ['USD','CNY','RUB'].map(function (x) { return '<option' + (x===p.m3Cur?' selected':'') + '>' + x + '</option>'; }).join('') + '</select></div></div>'
       + '<div><label for="qk-comm">Комиссия, %</label><input id="qk-comm" type="number" step="0.1" data-qk="comm" value="' + esc(p.comm) + '"></div>'
       + '<div><label for="qk-pack">Прочее, ₽</label><input id="qk-pack" type="number" step="0.01" data-qk="pack" value="' + esc(p.pack) + '"></div>'
       + '<div><label for="qk-rate">Курс ¥</label><input id="qk-rate" type="number" step="0.01" data-qk="rate" value="' + esc(p.rate) + '"></div>'
-      + '</div></div>';
+      + '</div>';
+
+    /* --- Объём и плотность: только при включённом режиме --- */
+    if (p.volMode) {
+      h += '<div style="border-top:1px dashed var(--line);margin-top:10px;padding-top:10px">'
+        + '<label style="margin-bottom:8px">Объём и плотность</label><div class="tfields">'
+        + '<div><label for="qk-l">Длина, см</label><input id="qk-l" type="number" data-qk="l" value="' + esc(p.l) + '"></div>'
+        + '<div><label for="qk-w">Ширина, см</label><input id="qk-w" type="number" data-qk="w" value="' + esc(p.w) + '"></div>'
+        + '<div><label for="qk-h">Высота, см</label><input id="qk-h" type="number" data-qk="h" value="' + esc(p.h) + '"></div>'
+        + '<div><label for="qk-vol">Или объём, м³</label><input id="qk-vol" type="number" step="0.001" data-qk="vol" value="' + esc(p.vol) + '"></div>'
+        + '<div><label for="qk-mode">Режим карго</label><select id="qk-mode" data-qk="mode"><option value="sborny"' + (p.mode==='sborny'?' selected':'') + '>Сборный</option><option value="oversize"' + (p.mode==='oversize'?' selected':'') + '>Крупногабарит</option></select></div>'
+        + '<div><label for="qk-norm">Норматив кг/м³</label><input id="qk-norm" type="number" data-qk="norm" value="' + esc(p.norm) + '"></div>'
+        + '<div><label for="qk-thr">Порог плотности</label><input id="qk-thr" type="number" data-qk="thr" value="' + esc(p.thr) + '"></div>'
+        + '<div><label for="qk-m3">Тариф за м³</label><div class="irow"><input id="qk-m3" type="number" step="0.01" data-qk="tariffM3" value="' + esc(p.tariffM3) + '"><select data-qk="m3Cur" style="flex:0 0 62px">' + ['USD','CNY','RUB'].map(function (x) { return '<option' + (x===p.m3Cur?' selected':'') + '>' + x + '</option>'; }).join('') + '</select></div></div>'
+        + '</div><div class="hint">Сборный: расчётный вес = max(вес, объём × норматив). Крупногабарит: при плотности ниже порога доставка считается по объёму.</div></div>';
+    }
+    h += '</div>';
+
+    /* --- Продажа --- */
     h += '<div class="card"><label style="margin-bottom:8px">Продажа</label><div class="tfields">'
       + '<div><label for="qk-target">Цена продажи, ₽/шт</label><input id="qk-target" type="number" step="0.01" data-qk="target" value="' + esc(p.target) + '"></div>'
       + '</div></div>';
+
     h += '</div><aside class="qk-res"><div class="card" id="qkRes">' + resultHTML(c) + '</div></aside></div>';
     return h;
   };
@@ -142,6 +177,7 @@
     var t = e.target, k = t.getAttribute && t.getAttribute('data-qk');
     if (!k) return;
     e.stopPropagation();
+    if (k === 'volMode') { S.quick.volMode = t.checked; save(); C.render(); return; }
     S.quick[k] = t.value; save(); paint();
   }, true);
 
