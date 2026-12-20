@@ -3,143 +3,169 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Оплата — Карго Калькулятор</title>
+<title>Оформление подписки — Карго Калькулятор</title>
 <style>
-body{margin:0;background:#F2F0E9;color:#26251F;font:15px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:20px}
-.wrap{max-width:480px;margin:0 auto}
-h1{font-size:22px;color:#3F6B4C;margin:0 0 16px}
-.card{background:#FBFAF6;border:1px solid #E0DBCC;border-radius:4px;padding:18px;margin-bottom:14px}
-label{display:block;font-size:12px;font-weight:700;color:#6B675B;margin:10px 0 4px}
-input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #E0DBCC;border-radius:3px;font:14px inherit;background:#fff}
-.btn{display:inline-block;background:#3F6B4C;color:#fff;border:none;padding:12px 20px;border-radius:3px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:10px;width:100%;box-sizing:border-box;text-align:center}
-.btn.sec{background:#fff;color:#3F6B4C;border:1.5px solid #3F6B4C}
-.price{font-size:26px;font-weight:800;color:#3F6B4C}
-.old{ text-decoration:line-through;color:#9B9689;font-size:16px;margin-right:8px}
-.disc{color:#B4503C;font-weight:700;font-size:13px}
-.msg{margin-top:10px;font-weight:600;font-size:13px}
-.ok{color:#3F6B4C}.err{color:#B4503C}
-a{color:#3F6B4C}
+:root{--bg:#F2F0E9;--surface:#FBFAF6;--card:#fff;--ink:#26251F;--ink2:#6B675B;--ink3:#9B9689;--line:#E0DBCC;--line2:#CFC8B4;
+--green:#3F6B4C;--green-d:#2F5239;--green-s:#E4EDE5;--amber:#C08A2E;--amber-s:#F7EEDC;--clay:#B4503C;--clay-s:#F7E7E3;--steel:#3E6B8A;--steel-s:#E3EBF1;
+--grad:linear-gradient(112deg,#3F6B4C,#6B8F3E 54%,#C08A2E)}
+body.dark{--bg:#141813;--surface:#1C211B;--card:#232922;--ink:#E8E5D9;--ink2:#9BA99B;--ink3:#6E7A6E;--line:#333A2F;--line2:#44503F;
+--green:#7FB08A;--green-d:#9CC7A6;--green-s:#222C24;--amber:#D9A93F;--amber-s:#2E2A1D;--clay:#D0704C;--clay-s:#3A241C;--steel:#7FA6C4;--steel-s:#1E2830}
+*,*::before,*::after{box-sizing:border-box;border-radius:3px!important}
+body{margin:0;padding-top:56px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;color:var(--green-d);margin:0 0 4px}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;color:var(--green-d);margin:0 0 12px;text-transform:uppercase;letter-spacing:.4px}
+.tars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tar{border:1px solid var(--line);border-top:3px solid var(--green);padding:12px;cursor:pointer;position:relative;background:var(--surface)}
+.tar.hit{border-top-color:var(--amber)}
+.tar.on{border-color:var(--green);background:var(--green-s)}
+.tar input{position:absolute;opacity:0}
+.tar h3{margin:0 0 4px;font-size:15px;color:var(--green-d)}
+.tar .pr{font-size:22px;font-weight:800;color:var(--green-d)}
+.tar .pd{font-size:11px;color:var(--ink2);margin-bottom:8px}
+.tar ul{margin:0;padding-left:16px;font-size:12px;color:var(--ink2)}
+label{display:block;font-size:11px;font-weight:700;color:var(--ink2);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.3px}
+input[type=email],input[type=text]{width:100%;padding:9px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:14px inherit}
+input:focus{outline:none;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 .row{display:flex;gap:8px}
 .row input{flex:1}
-.row .btn{width:auto;margin-top:0}
+.btn{border:none;background:var(--grad);color:#fff;padding:11px 16px;font:700 14px inherit;cursor:pointer;width:100%}
+body.dark .btn{color:#14180F}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:var(--card);color:var(--green-d);border:1px solid var(--green)}
+.msg{font-size:12.5px;margin-top:8px;min-height:16px;font-weight:600}
+.msg.bad{color:var(--clay)} .msg.ok{color:var(--green-d)}
+.consent{border:1px solid var(--line2);border-left:3px solid var(--amber);background:var(--surface);padding:12px;margin:14px 0}
+.consent .line{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.5}
+.consent input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--green)}
+.consent b{color:var(--green-d)}
+.cancel{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink2)}
+.cancel a{color:var(--steel)}
+.help{font-size:12.5px;color:var(--ink2)}
+.help li{margin-bottom:5px}
+footer{font-size:11.5px;color:var(--ink3);text-align:center;padding:10px 0 0}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Оформление подписки</h1>
+  <h1>Оформление подписки</h1>
+  <p class="sub">Оплата проходит на защищённой странице Т-Банка. Мы не храним данные карты.</p>
 
-<div class="card">
-  <label>Тариф</label>
-  <div class="price" id="tName"></div>
-  <div id="tPrice"></div>
-  <div class="disc" id="tDisc"></div>
-</div>
-
-<div class="card">
-  <label>Промокод (если есть)</label>
-  <div class="row">
-    <input id="promo" placeholder="Например: WELCOME10" style="text-transform:uppercase">
-    <button class="btn sec" onclick="applyPromo()">Применить</button>
+  <div class="card">
+    <h2>1. Тариф</h2>
+    <div class="tars" id="tars"></div>
   </div>
-  <p class="msg" id="promoMsg"></p>
-</div>
 
-<div id="authBox" class="card" style="display:none">
-  <label>Email</label>
-  <input id="email" type="email" placeholder="you@mail.ru">
-  <label>Пароль</label>
-  <input id="password" type="password" placeholder="минимум 6 символов">
-  <div class="row">
-    <button class="btn" onclick="doAuth('login')">Войти</button>
-    <button class="btn sec" onclick="doAuth('register')">Регистрация</button>
+  <div class="card">
+    <h2>2. Контакт и промокод</h2>
+    <label>Email для чеков и уведомлений о списаниях</label>
+    <input type="email" id="email" placeholder="you@mail.ru" autocomplete="email">
+    <label>Промокод (необязательно)</label>
+    <div class="row"><input type="text" id="promo" placeholder="например WELCOME10" style="text-transform:uppercase"><button class="btn sec" id="apply" style="width:auto;padding:9px 14px">Применить</button></div>
+    <div class="msg" id="promoMsg"></div>
   </div>
-  <p class="msg" id="authMsg"></p>
+
+  <div class="card">
+    <h2>3. Согласие на подписку</h2>
+    <div class="consent">
+      <div class="line">
+        <input type="checkbox" id="consent">
+        <div>
+          Я соглашаюсь с условиями подписки и автопродления: списание <b id="cSum">—</b> <span id="cPer">—</span>.
+          Первое списание — при оплате сегодня, следующее — <b id="cNext">—</b>, далее с той же периодичностью, пока я не отключу автопродление.
+        </div>
+      </div>
+      <div class="cancel">
+        <b>Как отменить подписку и автоплатёж:</b><br>
+        1) в личном кабинете: раздел «Подписка» → кнопка «Отключить автосписание» — <a href="account.html" target="_blank" rel="noopener">открыть кабинет</a>;<br>
+        2) письмом на поддержку: <a id="supMail1" href="#">—</a> (ответим в рабочий день);<br>
+        3) через банк: отключите рекуррентный платёж в приложении банка.<br>
+        После отмены доступ сохранится до конца оплаченного периода, данные не удаляются.
+      </div>
+    </div>
+    <button class="btn" id="payBtn" disabled>Оплатить через Т-Банк</button>
+    <div class="msg" id="payMsg"></div>
+  </div>
+
+  <div class="card help">
+    <h2>Памятка подписчику</h2>
+    <ul>
+      <li>Сумма и периодичность списаний указаны рядом с чек-боксом согласия и повторяются в письме после оплаты.</li>
+      <li>За 1–4 дня до каждого списания придёт email-напоминание с суммой, датой и ссылкой для отмены.</li>
+      <li>В день списания придёт отдельное email-уведомление перед списанием.</li>
+      <li>Отменить можно в любой момент: в кабинете, письмом на <span id="supMail2">—</span> или в банке.</li>
+      <li>Вопросы по списаниям и возвратам: <span id="supMail3">—</span>.</li>
+    </ul>
+  </div>
+
+  <footer id="legal"></footer>
 </div>
 
-<div id="payBox" class="card" style="display:none">
-  <p style="font-size:13px;color:#6B675B;margin:0 0 6px">Оплата через Т-Банк. После оплаты доступ откроется автоматически. Подписка продлевается автоматически, отменить можно в личном кабинете.</p>
-  <button class="btn" onclick="pay()">Перейти к оплате</button>
-  <p class="msg" id="payMsg"></p>
-</div>
-
-<p style="font-size:13px"><a href="index.html">← На главную</a> · <a href="account.html">Мой кабинет</a></p>
-</div>
-
-<script>
-var API = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
-var PRICES = { m1:{name:'Месяц',price:299,period:'30 дней'}, m12:{name:'Год',price:1990,period:'365 дней'}, life:{name:'Навсегда',price:3990,period:'бессрочно'} };
-var tariff = (new URLSearchParams(location.search).get('tariff') || 'm1');
-if (!PRICES[tariff]) tariff = 'm1';
-var applied = '';
-
-function tok(){ return localStorage.getItem('cargo_token'); }
-function hdr(){ return { 'Content-Type':'application/json', 'Authorization':'Bearer ' + tok() }; }
-
-function renderPrice(finalRub, discRub){
-  var t = PRICES[tariff];
-  document.getElementById('tName').textContent = t.name + ' · ' + t.period;
-  var base = t.price;
-  if (discRub > 0){
-    document.getElementById('tPrice').innerHTML = '<span class="old">' + base.toLocaleString('ru-RU') + ' ₽</span><span class="price">' + finalRub.toLocaleString('ru-RU') + ' ₽</span>';
-    document.getElementById('tDisc').textContent = 'Скидка по промокоду: −' + discRub.toLocaleString('ru-RU') + ' ₽';
-  } else {
-    document.getElementById('tPrice').innerHTML = '<span class="price">' + base.toLocaleString('ru-RU') + ' ₽</span>';
-    document.getElementById('tDisc').textContent = '';
-  }
-}
-
-function applyPromo(){
-  var code = document.getElementById('promo').value.trim();
-  var msg = document.getElementById('promoMsg');
-  if (!code){ applied=''; renderPrice(PRICES[tariff].price,0); msg.textContent=''; return; }
-  msg.className='msg'; msg.textContent='Проверяю…';
-  fetch(API + '/promo/check', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ code: code, tariff: tariff }) })
-  .then(function(r){ return r.json(); })
-  .then(function(d){
-    if (d.error){ applied=''; renderPrice(PRICES[tariff].price,0); msg.className='msg err'; msg.textContent=d.error; }
-    else { applied=d.code; renderPrice(d.finalRub, d.discountRub); msg.className='msg ok'; msg.textContent='✅ Промокод применён: −' + d.discountRub.toLocaleString('ru-RU') + ' ₽'; }
-  })
-  .catch(function(e){ msg.className='msg err'; msg.textContent='Ошибка связи: '+e.message; });
-}
-
-function refreshAuth(){
-  if (!tok()){ document.getElementById('authBox').style.display='block'; document.getElementById('payBox').style.display='none'; return; }
-  fetch(API + '/auth/me', { headers:{ 'Authorization':'Bearer '+tok() } })
-  .then(function(r){ return r.json(); })
-  .then(function(d){
-    if (d.error){ localStorage.removeItem('cargo_token'); document.getElementById('authBox').style.display='block'; document.getElementById('payBox').style.display='none'; }
-    else { document.getElementById('authBox').style.display='none'; document.getElementById('payBox').style.display='block'; }
-  });
-}
-
-function doAuth(mode){
-  var msg = document.getElementById('authMsg');
-  msg.className='msg'; msg.textContent='…';
-  fetch(API + '/auth/' + mode, { method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value }) })
-  .then(function(r){ return r.json(); })
-  .then(function(d){
-    if (d.token){ localStorage.setItem('cargo_token', d.token); localStorage.setItem('cargo_email', d.email); msg.className='msg ok'; msg.textContent='✅ Готово'; refreshAuth(); }
-    else { msg.className='msg err'; msg.textContent=d.error || 'Ошибка'; }
-  })
-  .catch(function(e){ msg.className='msg err'; msg.textContent='Ошибка связи: '+e.message; });
-}
-
-function pay(){
-  var msg = document.getElementById('payMsg');
-  msg.className='msg'; msg.textContent='Создаю платёж…';
-  fetch(API + '/pay/init', { method:'POST', headers: hdr(), body: JSON.stringify({ tariff: tariff, promo: applied }) })
-  .then(function(r){ return r.json(); })
-  .then(function(d){
-    if (d.paymentUrl){ location.href = d.paymentUrl; }
-    else { msg.className='msg err'; msg.textContent = d.error || 'Не удалось создать платёж'; }
-  })
-  .catch(function(e){ msg.className='msg err'; msg.textContent='Ошибка связи: '+e.message; });
-}
-
-renderPrice(PRICES[tariff].price, 0);
-refreshAuth();
-</script>
-  <script>(function(){var r=new URLSearchParams(location.search).get('ref');if(r)localStorage.setItem('cargo_ref',r.trim());var of=window.fetch;window.fetch=function(u,o){try{if(typeof u==='string'&&u.indexOf('/auth/register')>-1&&o&&o.body){var b=JSON.parse(o.body);if(!b.ref){var rr=localStorage.getItem('cargo_ref');if(rr){b.ref=rr;o=Object.assign({},o,{body:JSON.stringify(b)});}}}catch(e){}return of.apply(this,arguments);};})();</script>
 <script src="nav.js"></script>
+<script>
+(function(){
+"use strict";
+var API='https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+var DAY=864e5;
+var TARS=[],SEL=null,PROMO='',DISC=0,CFG=null;
+function $(id){return document.getElementById(id);}
+function N(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+function fmt(n){return N(n).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2});}
+function days(id){return id==='m12'?365:id==='life'?36500:30;}
+function periodText(id){return id==='m12'?'один раз в год (каждые 365 дней)':id==='life'?'одноразово, без автосписаний':'один раз в месяц (каждые 30 дней)';}
+function price(){var t=TARS.find(function(x){return x.id===SEL;});return t?N(t.price):0;}
+function finalPrice(){return Math.max(0,price()-DISC);}
+function sync(){
+  var t=TARS.find(function(x){return x.id===SEL;});
+  $('cSum').textContent=fmt(finalPrice())+' ₽';
+  $('cPer').textContent=SEL==='life'?'(разовый платёж)':('(автопродление: '+periodText(SEL)+'')+')';
+  $('cNext').textContent=SEL==='life'?'не потребуется':new Date(Date.now()+days(SEL)*DAY).toLocaleDateString('ru-RU');
+  var mail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value);
+  $('payBtn').disabled=!($('consent').checked&&mail&&SEL);
+  $('payBtn').textContent='Оплатить '+fmt(finalPrice())+' ₽ через Т-Банк';
+}
+fetch(API+'/public/config').then(function(r){return r.ok?r.json():null;}).then(function(cfg){
+  CFG=cfg||{};
+  TARS=CFG.tariffs||[{id:'m1',name:'Месяц',price:299,period:'30 дней'},{id:'m12',name:'Год',price:1990,period:'365 дней'},{id:'life',name:'Навсегда',price:3990,period:'бессрочно'}];
+  var mail=(CFG.contacts&&CFG.contacts.mail)||'';
+  ['supMail1','supMail2','supMail3'].forEach(function(id){var e=$(id);if(e){e.textContent=mail||'—';if(e.tagName==='A')e.href='mailto:'+mail;}});
+  $('legal').textContent=((CFG.requisites&&CFG.requisites.type)||'')+' '+((CFG.requisites&&CFG.requisites.name)||'')+', ИНН '+((CFG.requisites&&CFG.requisites.inn)||'')+'. '+(CFG.legal||'');
+  SEL=(TARS.find(function(x){return x.hit;})||TARS[0]).id;
+  $('tars').innerHTML=TARS.map(function(t){
+    return '<label class="tar'+(t.hit?' hit':'')+(t.id===SEL?' on':'')+'" data-t="'+t.id+'"><input type="radio" name="tar"'+(t.id===SEL?' checked':'')+'><h3>'+t.name+'</h3><div class="pr">'+fmt(t.price)+' ₽</div><div class="pd">'+t.period+'</div><ul>'+(t.desc||[]).map(function(d){return '<li>'+d+'</li>';}).join('')+'</ul></label>';
+  }).join('');
+  document.querySelectorAll('.tar').forEach(function(el){
+    el.onclick=function(){SEL=el.getAttribute('data-t');DISC=0;PROMO='';$('promoMsg').textContent='';
+      document.querySelectorAll('.tar').forEach(function(x){x.classList.toggle('on',x===el);});sync();};
+  });
+  sync();
+}).catch(function(){ $('payMsg').className='msg bad'; $('payMsg').textContent='Не удалось загрузить тарифы'; });
+$('consent').onchange=sync;
+$('email').oninput=sync;
+$('apply').onclick=function(){
+  var code=$('promo').value.trim();$('promoMsg').className='msg';
+  if(!code){DISC=0;PROMO='';$('promoMsg').textContent='';sync();return;}
+  fetch(API+'/promo/check',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({code:code,tariff:SEL})})
+  .then(function(r){return r.json();})
+  .then(function(d){
+    if(d.error){DISC=0;PROMO='';$('promoMsg').className='msg bad';$('promoMsg').textContent=d.error;}
+    else{PROMO=d.code;DISC=N(d.discountRub);$('promoMsg').className='msg ok';$('promoMsg').textContent='Скидка '+fmt(d.discountRub)+' ₽: было '+fmt(d.priceRub)+' ₽, станет '+fmt(d.finalRub)+' ₽';}
+    sync();
+  }).catch(function(){$('promoMsg').className='msg bad';$('promoMsg').textContent='Ошибка связи';});
+};
+$('payBtn').onclick=function(){
+  $('payBtn').disabled=true;$('payMsg').className='msg';$('payMsg').textContent='Создаю платёж…';
+  fetch(API+'/pay/init',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8','Authorization':'Bearer '+(localStorage.getItem('cargo_token')||'')},
+    body:JSON.stringify({tariff:SEL,promo:PROMO,consent:true,agent:navigator.userAgent})})
+  .then(function(r){return r.json();})
+  .then(function(d){
+    if(d.paymentUrl)location.href=d.paymentUrl;
+    else{$('payMsg').className='msg bad';$('payMsg').textContent=d.error||'Нет ссылки оплаты';$('payBtn').disabled=false;sync();}
+  }).catch(function(e){$('payMsg').className='msg bad';$('payMsg').textContent='Ошибка связи: '+e.message;$('payBtn').disabled=false;sync();});
+};
+})();
+</script>
 </body>
 </html>
