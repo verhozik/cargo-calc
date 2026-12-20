@@ -1,23 +1,20 @@
 /* views.js — разметка экранов.
-   Редактор коробки разбит на четыре сворачиваемые группы (details/summary).
-   Каждое поле связано с подписью через for/id (aria). */
+   Редактор коробки: четыре сворачиваемые группы + полоса состава себестоимости.
+   Поля связаны с подписями через for/id (aria). */
 (function (C) {
   "use strict";
   var U = C.U, S = C.S, E = C.E, esc = U.esc, fmt = U.fmt, N = U.N;
   var V = C.V = {};
 
-  /* Поле с aria-подписью: label for=id + внутренний контрол */
   V.f = function (label, inner, id) {
     var wrap = '<div>';
     if (id) wrap += '<label for="' + id + '">' + label + '</label>';
     else wrap += '<label>' + label + '</label>';
     return wrap + inner + '</div>';
   };
-  /* id-обёртка: подставляет id в первый input/select/textarea внутри inner */
   function injectId(inner, id) {
     return inner.replace(/<(input|select|textarea)(\s|>)/i, '<$1 id="' + id + '"$2');
   }
-  /* Универсальный билдер поля с id */
   V.fid = function (label, id, inner) { return V.f(label, injectId(inner, id), id); };
 
   V.srow = function (l, id, v) { return '<div class="srow"><span>' + l + '</span><b id="' + id + '">' + fmt(v) + ' ₽</b></div>'; };
@@ -36,6 +33,32 @@
     var comp = E.company(b.cargoId); if (!comp || !comp.tariffs) return '';
     return comp.tariffs.map(function (t, i) {
       return '<option value="' + i + '"' + (b.tariff && b.tariff.name === t.name ? ' selected' : '') + '>' + esc(t.name) + ' — ' + fmt(t.amount) + ' ' + ({CNY:'¥',RUB:'₽',USD:'$',USDT:'₮'}[t.currency]||'') + '/кг</option>';
+    }).join('');
+  };
+
+  /* ---------- полоса состава себестоимости ---------- */
+  V.paintComp = function (c) {
+    var bar = U.$('compBar'), leg = U.$('compLeg');
+    if (!bar || !leg) return;
+    var t = c.totals;
+    var parts = [
+      { k:'Товары', v:t.goods, col:'var(--green)' },
+      { k:'Доставка по Китаю', v:t.china, col:'var(--moss)' },
+      { k:'Карго + ТК + прочее', v:t.cargo, col:'var(--amber)' },
+      { k:'Комиссия', v:t.comm, col:'var(--steel)' }
+    ];
+    if (t.defectLoss > 0) parts.push({ k:'Потери по браку', v:t.defectLoss, col:'var(--clay)' });
+    var total = parts.reduce(function (a, x) { return a + x.v; }, 0);
+    if (total <= 0) {
+      bar.innerHTML = '';
+      leg.innerHTML = '<div class="r" style="color:var(--ink2)">Заполните цены и расходы — состав появится здесь.</div>';
+      return;
+    }
+    bar.innerHTML = parts.filter(function (x) { return x.v > 0; }).map(function (x) {
+      return '<i style="width:' + (x.v / total * 100).toFixed(2) + '%;background:' + x.col + '" title="' + x.k + ': ' + fmt(x.v) + ' ₽"></i>';
+    }).join('');
+    leg.innerHTML = parts.map(function (x) {
+      return '<div class="r"><i style="background:' + x.col + '"></i><span class="k">' + x.k + '</span><span class="pct">' + Math.round(x.v / total * 100) + '%</span><b>' + fmt(x.v) + ' ₽</b></div>';
     }).join('');
   };
 
@@ -66,7 +89,6 @@
     return h;
   };
 
-  /* ================= редактор: четыре сворачиваемые группы ================= */
   V.editor = function () {
     var b = E.boxById(S.boxId); if (!b) { S.view = 'boxes'; return V.boxes(); }
     var c = E.compute(b);
@@ -74,7 +96,6 @@
 
     h += '<div class="editor"><div>';
 
-    /* --- Группа 1: Основное (открыта по умолчанию) --- */
     h += '<details class="group" open><summary>Основное</summary><div class="bd"><div class="tfields">'
       + V.fid('Карго-компания', 'f-boxCargo',
           '<select data-b="cargoId"><option value="">— не выбрано —</option>' + S.companies.map(function (x) { return '<option value="' + x.id + '"' + (x.id === b.cargoId ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>')
@@ -92,7 +113,6 @@
           '<input type="number" data-b="tracksCount" value="' + esc(b.tracksCount) + '">')
       + '</div></div></details>';
 
-    /* --- Группа 2: Деньги --- */
     h += '<details class="group"><summary>Деньги</summary><div class="bd"><div class="tfields">'
       + V.fid('Курс ¥ → ₽', 'f-boxRateCNY',
           '<input type="number" step="0.01" data-b="rateCNY" value="' + esc(b.rateCNY) + '">')
@@ -112,7 +132,6 @@
           '<select data-b="defectMode"><option value="separate"' + ((b.defectMode||'separate') === 'separate' ? ' selected' : '') + '>Отдельно (убыток)</option><option value="spread"' + (b.defectMode === 'spread' ? ' selected' : '') + '>Распределить</option></select>')
       + '</div></div></details>';
 
-    /* --- Группа 3: Карго и расходы --- */
     h += '<details class="group"><summary>Карго и расходы</summary><div class="bd"><div class="tfields">'
       + V.cur(b,'cargoTotal','cargoTotalCur','Карго, всего')
       + V.cur(b,'cargoDel','cargoDelCur','Доставка')
@@ -136,7 +155,6 @@
       + '<button class="btn sec sm" data-act="exadd">＋ Строка расхода</button>'
       + '</div></details>';
 
-    /* --- Группа 4: Габариты --- */
     h += '<details class="group"><summary>Габариты</summary><div class="bd"><div class="tfields">'
       + V.fid('Длина коробки, см', 'f-boxL',
           '<input type="number" data-b="boxL" value="' + esc(b.boxL) + '">')
@@ -154,7 +172,6 @@
           '<select data-b="tariffM3Cur">' + ['USD','CNY','RUB','USDT'].map(function (x) { return '<option' + (x === (b.tariffM3Cur||'USD') ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>')
       + '</div><div class="hint">Объём коробки: ' + fmt((N(b.boxL)*N(b.boxW)*N(b.boxH))/1e6) + ' м³ · плотность ' + fmt(E.volDensity(b)) + ' кг/м³</div></div></details>';
 
-    /* --- Массовые действия и треки (не в группах) --- */
     var selN = Object.keys(S.sel).length;
     h += '<div class="bulkbar' + (selN ? ' on' : '') + '"><b>Выбрано: ' + selN + '</b>'
       + '<button class="btn sm dgr" data-act="bulkgdel">Удалить</button>'
@@ -180,14 +197,15 @@
     });
     h += '<button class="btn" data-act="addtrack">＋ Добавить трек</button></div>';
 
-    /* --- Правая панель: итог --- */
     h += '<aside class="summary"><div class="card"><label>Итог по коробке</label><div class="tot" id="sumTotal">' + fmt(c.totals.total) + ' ₽</div>'
       + V.srow('Товары','sumGoods',c.totals.goods)
       + V.srow('Доставка по Китаю','sumChina',c.totals.china)
       + V.srow('Карго + ТК + прочее','sumCargo',c.totals.cargo)
       + V.srow('Комиссия','sumComm',c.totals.comm)
       + '<div class="srow"><span>Вес / штук / объём</span><b id="sumWQ">' + fmt(c.totals.weight) + ' кг · ' + c.totals.qty + ' · ' + fmt(c.totals.vol) + ' м³</b></div>'
-      + (c.totals.defectLoss > 0 ? '<div class="srow"><span style="color:var(--clay)">Потери по браку</span><b style="color:var(--clay)">' + fmt(c.totals.defectLoss) + ' ₽</b></div>' : '')
+      + '<label style="margin-top:10px">Состав себестоимости</label>'
+      + '<div class="compbar" id="compBar"></div><div class="compleg" id="compLeg"></div>'
+      + (c.totals.defectLoss > 0 ? '<div class="srow" style="margin-top:6px"><span style="color:var(--clay)">Потери по браку</span><b style="color:var(--clay)">' + fmt(c.totals.defectLoss) + ' ₽</b></div>' : '')
       + (c.prelim ? '<div class="note warn" style="margin:8px 0 0">Предварительно по тарифу</div>' : '')
       + (c.problems.length ? '<button class="btn dgr sm" style="width:100%;margin-top:8px" data-act="problems">Проблемы: ' + c.problems.length + '</button>' : '')
       + '<div style="display:grid;gap:6px;margin-top:12px"><button class="btn" data-act="savehist">В историю</button><button class="btn sec" data-act="csv">CSV</button><button class="btn sec" data-act="excel">Excel</button><button class="btn sec" data-act="labels">Этикетки</button><button class="btn sec" data-act="print">Печать / PDF</button></div></div></aside></div>';
@@ -322,6 +340,7 @@
     set('sumTotal', fmt(c.totals.total) + ' ₽'); set('sumGoods', fmt(c.totals.goods) + ' ₽');
     set('sumChina', fmt(c.totals.china) + ' ₽'); set('sumCargo', fmt(c.totals.cargo) + ' ₽'); set('sumComm', fmt(c.totals.comm) + ' ₽');
     set('sumWQ', fmt(c.totals.weight) + ' кг · ' + c.totals.qty + ' · ' + fmt(c.totals.vol) + ' м³');
+    V.paintComp(c);
     document.querySelectorAll('.item').forEach(function (card) {
       var t = card.querySelector('[data-t]'); if (!t) return;
       var tid = t.getAttribute('data-t'), ii = +t.getAttribute('data-i');
@@ -337,8 +356,6 @@
       var tid = el.getAttribute('data-track'), tr = c.tracks.find(function (x) { return String(x.t.id) === String(tid); });
       var sub = el.querySelector('.sub'); if (sub && tr) sub.textContent = fmt(tr.total) + ' ₽';
     });
-
-    /* --- подсветка полей с ошибками --- */
     document.querySelectorAll('.field-error').forEach(function (el) { el.classList.remove('field-error'); });
     c.problems.forEach(function (p) {
       var sel = p.tid
