@@ -1,12 +1,14 @@
 /* core.js — константы, состояние, утилиты, хранилище, доступ, тосты и undo.
    Фотографии хранятся локально и НЕ попадают в серверную синхронизацию.
-   В демо-режиме любые записи отключены. */
+   В демо-режиме любые записи отключены.
+   Текущая вкладка (view) сохраняется вместе с остальными данными. */
 window.CC = window.CC || {};
 (function (C) {
   "use strict";
   C.API = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
   C.K = { rates:'cargo_rates', history:'cargo_history', settings:'cargo_settings', cargo:'cargo_companies',
-          boxes:'cargo_boxes', currentBox:'cargo_current_box', favorites:'cargo_favorites', cart:'cargo_cart_v1' };
+          boxes:'cargo_boxes', currentBox:'cargo_current_box', favorites:'cargo_favorites',
+          cart:'cargo_cart_v1', view:'cargo_view' };
   C.LEGACY_CART = ['cargo_cart_v1','cargo_ct_v1','cargo_cart','cargo_offers_v1','cargo_ct'];
   C.DAY = 864e5; C.TRIAL = 14;
   C.PHOTO_MAX = 6; C.PHOTO_PX = 420; C.PHOTO_Q = 0.6;
@@ -51,6 +53,7 @@ window.CC = window.CC || {};
       w(K.boxes, S.boxes); w(K.cargo, S.companies); w(K.favorites, S.favorites);
       w(K.history, S.history); w(K.cart, S.cart); w(K.settings, S.settings);
       w('cargo_views', S.views); w('cargo_cart_views', S.cartViews);
+      w(K.view, S.view);
       C.store.sync();
     },
     sync: function () {
@@ -77,6 +80,7 @@ window.CC = window.CC || {};
       S.views = r('cargo_views', []); if (!Array.isArray(S.views)) S.views = [];
       S.cartViews = r('cargo_cart_views', []); if (!Array.isArray(S.cartViews)) S.cartViews = [];
       S.boxId = r(K.currentBox, null);
+      S.view = r(K.view, 'boxes');
     }
   };
 
