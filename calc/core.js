@@ -1,4 +1,6 @@
-/* core.js — константы, состояние, утилиты, хранилище, доступ, тосты и undo */
+/* core.js — константы, состояние, утилиты, хранилище, доступ, тосты и undo.
+   Фотографии хранятся локально и НЕ попадают в серверную синхронизацию.
+   В демо-режиме любые записи отключены. */
 window.CC = window.CC || {};
 (function (C) {
   "use strict";
@@ -7,10 +9,11 @@ window.CC = window.CC || {};
           boxes:'cargo_boxes', currentBox:'cargo_current_box', favorites:'cargo_favorites', cart:'cargo_cart_v1' };
   C.LEGACY_CART = ['cargo_cart_v1','cargo_ct_v1','cargo_cart','cargo_offers_v1','cargo_ct'];
   C.DAY = 864e5; C.TRIAL = 14;
+  C.PHOTO_MAX = 6; C.PHOTO_PX = 420; C.PHOTO_Q = 0.6;
 
   C.S = { boxes:[], companies:[], settings:{}, favorites:[], history:[], cart:[],
           view:'boxes', boxId:null, q:'', status:'all', sort:'new', sel:{}, views:[], open:{},
-          cartQ:'', cartSort:'name', cartFilter:'all', cartSel:{}, cartViews:[] };
+          cartQ:'', cartSort:'name', cartFilter:'all', cartSel:{}, cartViews:[], demo:false };
 
   var UNDO = null, CART_UNDO = null, syncTimer = null;
 
@@ -43,6 +46,7 @@ window.CC = window.CC || {};
 
   C.store = {
     persist: function () {
+      if (C.S.demo) return;
       var S = C.S, w = C.U.write, K = C.K;
       w(K.boxes, S.boxes); w(K.cargo, S.companies); w(K.favorites, S.favorites);
       w(K.history, S.history); w(K.cart, S.cart); w(K.settings, S.settings);
@@ -50,7 +54,7 @@ window.CC = window.CC || {};
       C.store.sync();
     },
     sync: function () {
-      if (!C.auth.tok() || !C.auth.access()) return;
+      if (C.S.demo || !C.auth.tok() || !C.auth.access()) return;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(function () {
         var data = {};
@@ -58,7 +62,8 @@ window.CC = window.CC || {};
           var r = localStorage.getItem(C.K[k]);
           if (r !== null) { try { data[C.K[k]] = JSON.parse(r); } catch (e) {} }
         });
-        fetch(C.API + '/data', { method:'PUT', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + C.auth.tok() }, body: JSON.stringify({ data: data }) }).catch(function(){});
+        var body = JSON.stringify({ data: data }, function (key, val) { return key === 'photos' ? undefined : val; });
+        fetch(C.API + '/data', { method:'PUT', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + C.auth.tok() }, body: body }).catch(function(){});
       }, 900);
     },
     load: function () {
