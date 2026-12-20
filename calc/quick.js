@@ -598,7 +598,26 @@
       pushRecent(c); C.store.persist(); C.fx.toast('Добавлено в корзину: ' + per(c.per) + ' ₽/шт');
     }
     if (a === 'tobox') { boxPicker(); }
-    if (a === 'copy') {
+        if (a === 'copy') {
+      var check2 = canUseData();
+      if (!check2.ok) {
+        var msg2 = []; if (!check2.hasPrice) msg2.push('цену товара'); if (!check2.hasWeight) msg2.push('вес');
+        C.fx.toast('Заполните ' + msg2.join(' и ') + ' перед копированием'); return;
+      }
+      var f2 = fact(c);
+      var txt = 'Расчёт: ' + (p.name || 'товар') + '\nЦена ' + (p.priceCNY||0) + ' ¥ = ' + (p.priceRUB||0) + ' ₽' + (p.pricePer?' за штуку':' за всё') + ' · ' + p.qty + ' шт · ' + (p.weightPer||0) + ' кг/шт · ' + (p.weight||0) + ' кг всего\n'
+        + 'Товар ' + fmt(c.gK/100) + ' ₽\nКитай ' + fmt(c.chK/100) + ' ₽\nКарго ' + fmt(c.caK/100) + ' ₽ (' + c.basis + (c.minApplied ? ', минималка ' + fmt(c.minK/100) + ' ₽' : '') + ')\n'
+        + (p.commMode ? commLabel() + ' ' + fmt(c.cmK/100) + ' ₽\n' : '')
+        + (c.resK ? 'Резерв на брак ' + (N(p.defectPct)||0) + '% ' + fmt(c.resK/100) + ' ₽\n' : '')
+        + 'Курсы' + (p.customRate ? ' (свои)' : ' (из настроек)') + ': ¥ = ' + c.r.cny + ' ₽, $ = ' + c.r.usd + ' ₽, ₮ = ' + c.r.usdt + ' ₽\n'
+        + 'Итого ' + fmt(c.totK/100) + ' ₽ · ' + per(c.per) + ' ₽/шт'
+        + (N(p.target) ? '\nМаржа при ' + p.target + ' ₽: ' + fmt(c.margK/100) + ' ₽ (' + c.margPct.toFixed(1) + '%)' : '')
+        + (f2 ? '\nФакт в коробке «' + f2.box + '»: ' + per(f2.fper) + ' ₽/шт (' + (f2.diff >= 0 ? '+' : '') + f2.pct.toFixed(1) + '%)' : '')
+        + C.brand.textFooter();
+      pushRecent(c);
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { C.fx.toast('Скопировано'); }, function () { C.fx.toast('Скопируйте вручную'); });
+      else C.fx.toast('Скопируйте вручную');
+    } {
       var check2 = canUseData();
       if (!check2.ok) {
         var msg2 = []; if (!check2.hasPrice) msg2.push('цену товара'); if (!check2.hasWeight) msg2.push('вес');
