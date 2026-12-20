@@ -217,8 +217,8 @@
     }
 
     // Заявка выкупщику (работает в обоих режимах)
-    h += '<button class="btn" onclick="CC.CT.buyerRequest(\'' + current + '\')">📋 Заявка выкупщику</button>';
-    h += '<button class="btn" onclick="CC.CT.exportList(\'' + current + '\')">📥 Скачать CSV</button>';
+    h += '<button class="btn" onclick="CC.B.openDialog(\'' + current + '\')"> Заявка выкупщику</button>';
+    h += '<button class="btn" onclick="CC.CT.exportList(\'' + current + '\')"> Скачать CSV</button>';
 
     h += '</div></div>';
     return h;
