@@ -1,4 +1,5 @@
-/* app.js — роутер экранов, события, drag, доступ, старт */
+/* app.js — роутер экранов, события, drag, доступ, старт.
+   Демо-режим (?demo=1): данные-пример в памяти, записи отключены. */
 (function (C) {
   "use strict";
   var U = C.U, S = C.S, E = C.E, V = C.V, A = C.A, N = U.N;
@@ -30,11 +31,43 @@
     if (S.view === 'boxes') { var fs = U.$('fStatus'); if (fs) fs.value = S.status; var ss = U.$('fSort'); if (ss) ss.value = S.sort; }
   };
 
+  function seedDemo() {
+    var comp = { id:777, name:'Демо Карго', contacts:'demo@cargo.ru', shipMode:'sborny', volNorm:200, minCharge:'',
+      tariffs:[ { name:'Сборный — 3.70 $/кг', amount:3.7, currency:'USD' }, { name:'Экспресс — 5.20 $/кг', amount:5.2, currency:'USD' } ] };
+    S.companies = [comp];
+    var b1 = E.blankBox();
+    b1.id = 1001; b1.name = 'Демо · игрушки'; b1.cargoId = 777; b1.tariff = JSON.parse(JSON.stringify(comp.tariffs[0]));
+    b1.cellCode = 'A-12'; b1.status = 'transit'; b1.rateCNY = '13.2'; b1.totalWeight = '18'; b1.tracksCount = '2';
+    b1.commission = '5'; b1.cargoTotal = '240'; b1.cargoTotalCur = 'CNY'; b1.deliveryTK = '1500'; b1.currencyTK = 'RUB';
+    b1.tracks = [
+      { id:11, trackCode:'SF1001', weight:'2', chinaDelivery:'30', length:'40', width:'30', height:'20', items:[
+        { name:'Конструктор 500 дет', priceCNY:'86', priceRUB:'', qty:10, weightTotal:'6', customRate:'', targetPrice:'1490', note:'', marketplaceUrl:'', defect:false, photos:[] },
+        { name:'Плюш 30 см', priceCNY:'24', priceRUB:'', qty:20, weightTotal:'8', customRate:'', targetPrice:'690', note:'', marketplaceUrl:'', defect:false, photos:[] } ] },
+      { id:12, trackCode:'SF1002', weight:'1.5', chinaDelivery:'20', length:'', width:'', height:'', items:[
+        { name:'Погремушка набор', priceCNY:'12', priceRUB:'', qty:30, weightTotal:'3', customRate:'', targetPrice:'390', note:'', marketplaceUrl:'', defect:false, photos:[] } ] }
+    ];
+    var b2 = E.blankBox();
+    b2.id = 1002; b2.name = 'Демо · кухня'; b2.cargoId = 777; b2.tariff = JSON.parse(JSON.stringify(comp.tariffs[1]));
+    b2.cellCode = 'B-03'; b2.status = 'warehouse'; b2.rateCNY = '13.2'; b2.totalWeight = '9'; b2.commission = '5';
+    b2.cargoDel = '120'; b2.cargoDelCur = 'CNY'; b2.cargoPack = '40'; b2.cargoPackCur = 'CNY';
+    b2.tracks = [
+      { id:21, trackCode:'YT2001', weight:'1', chinaDelivery:'15', length:'', width:'', height:'', items:[
+        { name:'Термос 1 л', priceCNY:'', priceRUB:'2600', qty:6, weightTotal:'5', customRate:'', targetPrice:'1290', note:'проверить крышку', marketplaceUrl:'', defect:false, photos:[] },
+        { name:'Силиконовые крышки', priceCNY:'9', priceRUB:'', qty:40, weightTotal:'2', customRate:'', targetPrice:'199', note:'', marketplaceUrl:'', defect:true, photos:[] } ] }
+    ];
+    S.boxes = [b1, b2];
+    S.cart = [{ id:9001, name:'Термос 1 л', qty:6, weightTotal:'5', note:'', received:'', receivedQty:'', receiveNote:'', offers:[
+      { id:91, supplier:'shop-a.example', url:'', priceCNY:'', priceRUB:'2600', chinaDelivery:'10', note:'' },
+      { id:92, supplier:'shop-b.example', url:'', priceCNY:'', priceRUB:'2450', chinaDelivery:'12', note:'' } ] }];
+    S.favorites = [{ id:9501, name:'Плюш 30 см', priceCNY:'24', priceRUB:'', qty:20, weightTotal:'8', note:'', marketplaceUrl:'', defect:false, photos:[] }];
+    S.history = []; S.views = []; S.cartViews = []; S.boxId = null;
+  }
+
   function newBox() {
     if (C.auth.locked() && S.boxes.length >= 1) { C.fx.toast('На бесплатном тарифе доступна 1 коробка. Оформите подписку.'); return; }
     var b = E.blankBox(); S.boxes.push(b); C.store.persist(); S.boxId = b.id; S.view = 'editor'; C.render();
   }
-  function refocus(id) { var el = U.$(id); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+  function refocus(id) { var e = U.$(id); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }
 
   document.addEventListener('click', function (e) {
     var nav = e.target.closest('.nav');
@@ -108,8 +141,8 @@
       case 'ctDel': C.fx.cartSnap(); S.cart = S.cart.filter(function (x) { return String(x.id) !== String(id); }); delete S.cartSel[id]; C.store.persist(); C.render(); C.fx.toast('Позиция удалена', C.fx.cartUndo); break;
       case 'ctOpAdd': A.offerForm(id, null); break;
       case 'ctOpEdit': A.offerForm(id, oid); break;
-      case 'ctOpDel': { var it = S.cart.find(function (x) { return String(x.id) === String(id); }); C.fx.cartSnap();
-        it.offers = it.offers.filter(function (o) { return String(o.id) !== String(oid); }); C.store.persist(); C.render(); C.fx.toast('Предложение удалено', C.fx.cartUndo); break; }
+      case 'ctOpDel': { var it = S.cart.find(function (x) { return String(x.id) === String(id); }); if (!it) break;
+        C.fx.cartSnap(); it.offers = it.offers.filter(function (o) { return String(o.id) !== String(oid); }); C.store.persist(); C.render(); C.fx.toast('Предложение удалено', C.fx.cartUndo); break; }
       case 'ctRecv': A.receive(id); break;
       case 'ctClear': C.fx.cartSnap(); S.cart = []; S.cartSel = {}; C.store.persist(); C.render(); C.fx.toast('Корзина очищена', C.fx.cartUndo); break;
       case 'ctBulkDel': { C.fx.cartSnap(); var ks = Object.keys(S.cartSel); S.cart = S.cart.filter(function (x) { return !S.cartSel[x.id]; }); S.cartSel = {}; C.store.persist(); C.render(); C.fx.toast('Удалено позиций: ' + ks.length, C.fx.cartUndo); break; }
@@ -119,7 +152,7 @@
       case 'ctBuyer': A.buyer(); break;
       case 'ctCsv': A.cartCsv(); break;
       case 'ctSaveView': { var n2 = prompt('Название вида корзины','Мой вид'); if (n2) { S.cartViews.push({ name:n2, q:S.cartQ, filter:S.cartFilter, sort:S.cartSort, params:E.cp() }); C.store.persist(); C.render(); } break; }
-      case 'ctLoadView': { var vv = S.cartViews[+a.getAttribute('data-i')]; S.cartQ = vv.q; S.cartFilter = vv.filter; S.cartSort = vv.sort; S.settings.cart = vv.params; C.store.persist(); C.render(); break; }
+      case 'ctLoadView': { var vv = S.cartViews[+a.getAttribute('data-i')]; if (vv) { S.cartQ = vv.q; S.cartFilter = vv.filter; S.cartSort = vv.sort; S.settings.cart = vv.params; C.store.persist(); C.render(); } break; }
       case 'ctDelView': S.cartViews.splice(+a.getAttribute('data-i'),1); C.store.persist(); C.render(); break;
     }
   });
@@ -128,9 +161,10 @@
     var t = e.target;
     if (t.id === 'q') { S.q = t.value.toLowerCase(); C.render(); refocus('q'); return; }
     if (t.id === 'cq') { S.cartQ = t.value.toLowerCase(); C.render(); refocus('cq'); return; }
-    if (t.id === 'cpRate') { E.setCp('rate', N(t.value)); S.cart.forEach(function (x) { V.refreshCartCard(x.id); }); return; }
-    if (t.id === 'cpTariff') { E.setCp('tariff', N(t.value)); S.cart.forEach(function (x) { V.refreshCartCard(x.id); }); return; }
-    if (t.id === 'cpComm') { E.setCp('comm', N(t.value)); S.cart.forEach(function (x) { V.refreshCartCard(x.id); }); return; }
+    if (t.id === 'cpRate' || t.id === 'cpTariff' || t.id === 'cpComm') {
+      E.setCp(t.id === 'cpRate' ? 'rate' : t.id === 'cpTariff' ? 'tariff' : 'comm', N(t.value));
+      S.cart.forEach(function (x) { V.refreshCartCard(x.id); }); return;
+    }
     if (t.id === 'boxName') { var b0 = E.boxById(S.boxId); if (b0) { b0.name = t.value; C.store.persist(); } return; }
     var bf = t.getAttribute('data-b');
     if (bf) { var b = E.boxById(S.boxId); if (!b) return;
@@ -156,8 +190,8 @@
     if (ci) { var itc = S.cart.find(function (x) { return String(x.id) === String(t.getAttribute('data-id')); }); if (itc) { itc[ci] = t.value; C.store.persist(); V.refreshCartCard(itc.id); } return; }
     var co = t.getAttribute('data-co');
     if (co) { var ito = S.cart.find(function (x) { return String(x.id) === String(t.getAttribute('data-id')); }); if (!ito) return;
-      var of = (ito.offers||[]).find(function (o) { return String(o.id) === String(t.getAttribute('data-oid')); });
-      if (of) { of[co] = t.value; C.store.persist(); V.refreshCartCard(ito.id); } return; }
+      var o = (ito.offers||[]).find(function (y) { return String(y.id) === String(t.getAttribute('data-oid')); });
+      if (o) { o[co] = t.value; C.store.persist(); V.refreshCartCard(ito.id); } return; }
   });
 
   document.addEventListener('change', function (e) {
@@ -180,42 +214,46 @@
   });
 
   document.addEventListener('dragstart', function (e) {
-    var ci = e.target.closest('.ct-item');
+    var ci = e.target.closest && e.target.closest('.ct-item');
     if (ci) { dragCartId = ci.getAttribute('data-cartitem'); ci.classList.add('drag'); return; }
-    var tr = e.target.closest('.track'); if (tr) { dragId = tr.getAttribute('data-track'); tr.classList.add('drag'); }
+    var tr = e.target.closest && e.target.closest('.track'); if (tr) { dragId = tr.getAttribute('data-track'); tr.classList.add('drag'); }
   });
   document.addEventListener('dragend', function (e) {
-    var ci = e.target.closest('.ct-item'); if (ci) ci.classList.remove('drag');
-    var tr = e.target.closest('.track'); if (tr) tr.classList.remove('drag');
+    var ci = e.target.closest && e.target.closest('.ct-item'); if (ci) ci.classList.remove('drag');
+    var tr = e.target.closest && e.target.closest('.track'); if (tr) tr.classList.remove('drag');
   });
   document.addEventListener('dragover', function (e) { if (dragId || dragCartId) e.preventDefault(); });
   document.addEventListener('drop', function (e) {
     if (dragCartId) {
-      e.preventDefault();
-      var overc = e.target.closest('.ct-item');
-      if (overc) { var oidc = overc.getAttribute('data-cartitem');
+      var overc = e.target.closest && e.target.closest('.ct-item');
+      if (overc) { e.preventDefault(); var oidc = overc.getAttribute('data-cartitem');
         if (oidc !== dragCartId) {
           var i = S.cart.findIndex(function (x) { return String(x.id) === String(dragCartId); });
           var j = S.cart.findIndex(function (x) { return String(x.id) === String(oidc); });
-          S.cart.splice(j, 0, S.cart.splice(i,1)[0]); C.store.persist();
+          if (i >= 0 && j >= 0) { S.cart.splice(j, 0, S.cart.splice(i,1)[0]); C.store.persist(); }
         } }
       dragCartId = null; C.render(); return;
     }
     if (!dragId) return;
     e.preventDefault();
-    var over = e.target.closest('.track'), b = E.boxById(S.boxId);
+    var over = e.target.closest && e.target.closest('.track'), b = E.boxById(S.boxId);
     if (!over || !b) { dragId = null; return; }
     var oid = over.getAttribute('data-track');
     if (oid !== dragId) {
       var i2 = b.tracks.findIndex(function (x) { return String(x.id) === String(dragId); });
       var j2 = b.tracks.findIndex(function (x) { return String(x.id) === String(oid); });
-      b.tracks.splice(j2, 0, b.tracks.splice(i2,1)[0]); C.store.persist();
+      if (i2 >= 0 && j2 >= 0) { b.tracks.splice(j2, 0, b.tracks.splice(i2,1)[0]); C.store.persist(); }
     }
     dragId = null; C.render();
   });
 
   function gate() {
-    if (location.search.indexOf('demo=1') > -1) { U.$('gate').style.display = 'none'; boot(); return; }
+    if (location.search.indexOf('demo=1') > -1) {
+      S.demo = true;
+      U.$('gate').style.display = 'none';
+      boot();
+      return;
+    }
     var t = C.auth.tok();
     if (!t) { U.$('gateMsg').textContent = 'Войдите, чтобы продолжить работу'; U.$('gateActions').style.display = 'flex'; return; }
     fetch(C.API + '/auth/me', { headers:{ 'Authorization':'Bearer ' + t } })
@@ -234,7 +272,10 @@
       })
       .catch(function (err) { U.$('gateMsg').textContent = 'Ошибка связи: ' + (err && err.message || err); U.$('gateActions').style.display = 'flex'; });
   }
-  function boot() { C.store.load(); C.theme(); C.render(); }
+  function boot() {
+    if (S.demo) seedDemo(); else C.store.load();
+    C.theme(); C.render();
+  }
 
   U.$('dClose').onclick = A.close;
   U.$('scrim').onclick = A.close;
