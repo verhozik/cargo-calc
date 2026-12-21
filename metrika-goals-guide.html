@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Как создать цели в Метрике — Карго Калькулятор</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#235C43">
+<style>
+:root{
+--bg:#F1EFE8;--surface:#FBFAF6;--card:#fff;--ink:#20302A;--ink2:#5F6F66;--ink3:#94A19A;
+--line:#E6E2D6;--line2:#CFC9B8;--green:#235C43;--green-d:#1B4A36;--green-s:#EAF2EC;
+--amber:#A8762A;--amber-s:#FAF3E3;--clay:#A33A2E;--clay-s:#F9ECE9;--steel:#3E6B8A;--steel-s:#E3EBF1;
+--r:10px;--rs:7px;--shadow:0 1px 2px rgba(32,48,42,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:24px 18px 70px}
+h1{font-size:19px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--ink3);font-size:12.5px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--green-d);font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--green);border-radius:var(--rs);padding:8px 14px;font-weight:600;font-size:13px;color:#fff;background:var(--green);display:inline-flex;align-items:center;gap:7px;transition:background .15s,transform .1s;text-decoration:none}
+.btn:hover{background:var(--green-d)}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--card);color:var(--ink2);border:1px solid var(--line)}
+.btn.sec:hover{background:var(--surface);color:var(--ink);border-color:var(--line2)}
+.btn.sm{padding:5px 9px;font-size:12px}
+.ic{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.steps{display:grid;gap:10px;counter-reset:s}
+.step{position:relative;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:var(--rs);background:var(--surface);padding:12px 14px 12px 44px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:12px;width:22px;height:22px;border-radius:6px;background:var(--green-s);border:1px solid var(--line);color:var(--green-d);font:700 12px/20px inherit;text-align:center}
+.step b{color:var(--green-d)}
+.step p{margin:4px 0 0;font-size:13px;color:var(--ink2)}
+.note{padding:10px 12px;border-radius:var(--rs);font-size:12.5px;font-weight:600;border:1px solid var(--line);border-left:3px solid var(--ink3);background:var(--surface);color:var(--ink2);margin-top:12px}
+.note.warn{border-left-color:var(--amber);background:var(--amber-s);color:var(--amber)}
+.note.ok{border-left-color:var(--green);background:var(--green-s);color:var(--green-d)}
+.note a{color:var(--steel)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);font-weight:700}
+td code{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--green-d)}
+.tblwrap{overflow:auto;border:1px solid var(--line);border-radius:var(--rs);max-height:560px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge.ok{background:var(--green-s);color:var(--green-d)}
+.badge.idle{background:var(--surface);color:var(--ink3);border:1px solid var(--line)}
+.done-ck{width:16px;height:16px;accent-color:var(--green);cursor:pointer}
+tr.done td{background:var(--green-s)}
+pre.snip{margin:10px 0 0;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--rs);font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--ink2);overflow:auto;white-space:pre-wrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Цели в Яндекс.Метрике: пошагово</h1>
+  <p class="sub">Счётчик 115212869 · 18 целей типа «JavaScript-событие». Идентификаторы совпадают с reachGoal в metrika.js — менять их нельзя.</p>
+
+  <div class="card">
+    <h3>Порядок действий в интерфейсе Метрики</h3>
+    <div class="steps">
+      <div class="step"><b>Откройте цели счётчика.</b> Метрика → счётчик «Карго Калькулятор» → шестерёнка «Настройки» → вкладка «Цели». Либо кнопка ниже откроет вкладку сразу.<p><a class="btn sm" href="https://metrika.yandex.ru/stat/goals?id=115212869" target="_blank" rel="noopener">Открыть «Цели» в Метрике</a></p></div>
+      <div class="step"><b>Нажмите «Добавить цель».</b> Откроется форма создания цели.</div>
+      <div class="step"><b>Заполните три поля.</b> «Название цели» — человекочитаемое имя из таблицы ниже (кнопка копирования). «Тип цели» — <b>JavaScript-событие</b> (в некоторых версиях интерфейса «Событие JavaScript»). «Идентификатор цели» / «Название события» — строка из колонки «Идентификатор», символ в символ, с учётом регистра и подчёркиваний.</div>
+      <div class="step"><b>Сохраните цель.</b> Условие оставьте по умолчанию («событие выполнено»). Повторите для всех 18 строк; отмечайте галочкой созданные — отметки хранятся в этом браузере.</div>
+      <div class="step"><b>Проверьте.</b> Откройте сайт, нажмите «Демо без регистрации» или выполните команду из блока проверки ниже. Затем в Метрике: Отчёты → Стандартные отчёты → Конверсии → выберите цель → период «Сегодня». Данные появляются с задержкой до нескольких минут.</div>
+    </div>
+    <div class="note warn">Если цель с таким идентификатором уже существует — не создавайте дубль, просто отметьте галочкой. Дубли с одним идентификатором искажают конверсии.</div>
+  </div>
+
+  <div class="card">
+    <h3>18 целей: названия и идентификаторы <span class="sp"><span class="badge idle" id="prog">создано 0 из 18</span><button class="btn sec sm" id="reset">Сбросить отметки</button></span></h3>
+    <div class="tblwrap">
+      <table id="gt">
+        <tr><th style="width:34px"></th><th>Название цели</th><th>Идентификатор</th><th style="width:150px">Копировать</th></tr>
+      </table>
+    </div>
+    <div class="note ok">Тип у всех целей один: JavaScript-событие. Идентификатор — латиница и подчёркивания, регистр важен: <code>pay_success</code> и <code>Pay_Success</code> для Метрики разные события.</div>
+  </div>
+
+  <div class="card">
+    <h3>Проверка события из консоли браузера</h3>
+    <p style="margin:0;font-size:13px;color:var(--ink2)">Откройте любую страницу сайта, нажмите F12 → Console и выполните команду. Затем посмотрите конверсию цели в отчётах Метрики (задержка до нескольких минут).</p>
+    <pre class="snip" id="snip">ym(115212869, 'reachGoal', 'demo_click');</pre>
+    <div class="acts"><button class="btn sec sm" id="copySnip">Копировать команду</button><a class="btn sm" href="https://metrika.yandex.ru/stat/conversions?id=115212869" target="_blank" rel="noopener">Отчёт «Конверсии»</a></div>
+    <div class="note">Не хотите кликать 18 раз — страница <a href="metrika-goals.html">metrika-goals.html</a> создаёт все недостающие цели через API Метрики сама, нужен только OAuth-токен с правом управления счётчиком.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var GOALS=[
+ ['demo_click','Клик «Демо без регистрации»'],
+ ['tariff_click','Клик по тарифу на главной'],
+ ['pay_start','Начало оплаты (кнопка оплаты)'],
+ ['pay_success','Оплата подтверждена банком'],
+ ['cancel_rebill','Отключение автосписания'],
+ ['support_click','Обращение в поддержку'],
+ ['backup_download','Скачивание бэкапа данных'],
+ ['export_csv','Экспорт CSV'],
+ ['sync_send','Синхронизация: отправка на сервер'],
+ ['sync_pull','Синхронизация: загрузка с сервера'],
+ ['restore_apply','Восстановление данных из файла'],
+ ['item_save','Сохранение товара в корзине'],
+ ['offer_add','Добавление предложения (ссылки)'],
+ ['box_create','Создание коробки из корзины'],
+ ['compare_open','Открытие таблицы сравнения'],
+ ['referral_copy','Копирование реферальной ссылки'],
+ ['login_success','Успешный вход или регистрация'],
+ ['js_error','Ошибка скрипта на странице']
+];
+var KEY='cargo_metrika_manual_done';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function done(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function copy(txt,btn){
+  function ok(){var old=btn.innerHTML;btn.innerHTML='Скопировано';setTimeout(function(){btn.innerHTML=old;},1200);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){fallback(txt);ok();});}
+  else{fallback(txt);ok();}
+}
+function fallback(txt){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();}
+function prog(){
+  var d=done(),n=GOALS.filter(function(g){return d[g[0]];}).length;
+  var b=$('prog');b.textContent='создано '+n+' из '+GOALS.length;
+  b.className='badge '+(n===GOALS.length?'ok':'idle');
+}
+function render(){
+  var d=done();
+  var h='<tr><th style="width:34px"></th><th>Название цели</th><th>Идентификатор</th><th style="width:150px">Копировать</th></tr>';
+  GOALS.forEach(function(g){
+    h+='<tr class="'+(d[g[0]]?'done':'')+'" data-row="'+g[0]+'">'
+      +'<td><input class="done-ck" type="checkbox" data-ck="'+g[0]+'"'+(d[g[0]]?' checked':'')+' title="Цель создана в Метрике"></td>'
+      +'<td>'+esc(g[1])+'</td>'
+      +'<td><code>'+esc(g[0])+'</code></td>'
+      +'<td><button class="btn sec sm" data-cn="'+esc(g[1])+'">Название</button> <button class="btn sec sm" data-ci="'+esc(g[0])+'">ID</button></td>'
+      +'</tr>';
+  });
+  $('gt').innerHTML=h;
+  $('gt').querySelectorAll('[data-ck]').forEach(function(cb){
+    cb.onchange=function(){
+      var d=done();
+      if(cb.checked)d[cb.getAttribute('data-ck')]=true;else delete d[cb.getAttribute('data-ck')];
+      save(d);
+      cb.closest('tr').classList.toggle('done',cb.checked);
+      prog();
+    };
+  });
+  $('gt').querySelectorAll('[data-cn]').forEach(function(b){b.onclick=function(){copy(b.getAttribute('data-cn'),b);};});
+  $('gt').querySelectorAll('[data-ci]').forEach(function(b){b.onclick=function(){copy(b.getAttribute('data-ci'),b);};});
+  prog();
+}
+$('reset').onclick=function(){save({});render();};
+$('copySnip').onclick=function(){copy($('snip').textContent,$('copySnip'));};
+render();
+})();
+</script>
+</body>
+</html>
