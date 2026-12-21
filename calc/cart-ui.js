@@ -1,7 +1,7 @@
-/* cart-ui.js — интерфейс корзины. Версия 7.
-   Без парсера: только ручной ввод ссылок и цен.
-   Хэштеги, сравнение предложений, история цен, inline-правка, параметры расчёта,
-   горячие клавиши, мобильная шторка и кнопка «плюс», тёмные модальные окна. */
+/* cart-ui.js — интерфейс корзины. Версия 8.
+   Несколько ссылок на товар: каждая ссылка = отдельное предложение с ценой и условиями.
+   Кнопка «Ссылка» на карточке, правка и копирование каждой ссылки,
+   автоопределение площадки по адресу ссылки locally (без сети и парсера). */
 (function (C) {
   "use strict";
   var U = C.U, S = C.S, E = C.E, CT = C.CT, esc = U.esc, fmt = U.fmt, N = U.N;
@@ -22,6 +22,7 @@
     imp: '<path d="M12 3v11M7 10l5 5 5-5M4 20h16"/>',
     exp: '<path d="M12 14V3M7 8l5-5 5 5M4 20h16"/>',
     link: '<path d="M9.5 14.5l5-5M10 6.5l1.2-1.2a4 4 0 0 1 5.6 5.6L15.5 12M14 17.5l-1.2 1.2a4 4 0 0 1-5.6-5.6L8.5 12"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
     list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
     box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/>',
     compare: '<path d="M7 8h10M7 8l3-3M7 8l3 3M17 16H7M17 16l-3-3M17 16l-3 3"/>',
@@ -41,10 +42,7 @@
     tag: '<path d="M20 12l-8 8-9-9V4h7l10 8z"/><circle cx="7.5" cy="7.5" r="1"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     cols2: '<rect x="4" y="4" width="7.5" height="16" rx="1.5"/><rect x="12.5" y="4" width="7.5" height="16" rx="1.5"/>',
-    cols3: '<rect x="3.5" y="4" width="5" height="16" rx="1.2"/><rect x="9.5" y="4" width="5" height="16" rx="1.2"/><rect x="15.5" y="4" width="5" height="16" rx="1.2"/>',
-    down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
-    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
-    star: '<path d="M12 4l2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7z"/>'
+    cols3: '<rect x="3.5" y="4" width="5" height="16" rx="1.2"/><rect x="9.5" y="4" width="5" height="16" rx="1.2"/><rect x="15.5" y="4" width="5" height="16" rx="1.2"/>'
   };
   function ic(n, s) {
     s = s || 16;
@@ -166,18 +164,21 @@
     '.cc-price .val:hover{color:var(--cc-green);border-bottom-color:var(--cc-green)}',
     '.cc-price .tot{font-size:12px;color:var(--cc-ink3);font-variant-numeric:tabular-nums;white-space:nowrap}',
     '.cc-price .sup{font-size:11.5px;color:var(--cc-ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}',
-    '.cc-price.none{font-size:12px;color:var(--cc-amber);background:var(--cc-amber-soft);border-radius:5px;padding:4px 8px;display:inline-flex;gap:6px;align-items:center}',
+    '.cc-price.none{font-size:12px;color:var(--cc-amber);background:var(--cc-amber-soft);border-radius:5px;padding:4px 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}',
+    '.cc-price.none .btn{padding:3px 8px;font-size:11.5px}',
     '.cc-inline{width:88px;height:26px!important;line-height:24px!important;font-size:13px!important;padding:0 6px!important}',
     '.cc-hist{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--cc-ink3)}',
     '.cc-hist svg{display:block}',
     '.cc-delta.down{color:var(--cc-green);font-weight:600}',
     '.cc-delta.up{color:var(--cc-amber);font-weight:600}',
     '.cc-offers{border-top:1px dashed var(--cc-line);padding-top:9px}',
+    '.cc-ohead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}',
     '.cc-otgl{border:0;background:none;padding:0;font-size:12px;font-weight:500;color:var(--cc-green);cursor:pointer;display:inline-flex;align-items:center;gap:6px;max-width:100%}',
     '.cc-otgl:hover{text-decoration:underline}',
     '.cc-otgl .cc-ic:last-child{transition:transform .18s}',
     '.cc-otgl.open .cc-ic:last-child{transform:rotate(180deg)}',
-    '.cc-olist{margin-top:8px;display:grid;gap:5px;max-height:230px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--cc-line2) transparent}',
+    '.cc-oadd{padding:4px 9px;font-size:11.5px}',
+    '.cc-olist{margin-top:8px;display:grid;gap:5px;max-height:260px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--cc-line2) transparent}',
     '.cc-olist::-webkit-scrollbar{width:6px}',
     '.cc-olist::-webkit-scrollbar-track{background:var(--cc-bg);border-radius:3px}',
     '.cc-olist::-webkit-scrollbar-thumb{background:var(--cc-line2);border-radius:3px}',
@@ -189,7 +190,9 @@
     '.cc-orow .mp{font-size:10.5px;color:var(--cc-ink2);border:1px solid var(--cc-line);border-radius:4px;padding:0 5px;background:var(--cc-surface);display:inline-block;margin-top:2px}',
     '.cc-orow .mp.ru{color:var(--cc-green);border-color:var(--cc-green)}',
     '.cc-orow .nums{color:var(--cc-ink3);font-variant-numeric:tabular-nums;margin-top:2px;font-size:11.5px}',
+    '.cc-orow .url{display:block;font-size:10.5px;color:var(--cc-ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}',
     '.cc-orow .best-tag{font-size:10px;font-weight:600;color:var(--cc-green);text-transform:uppercase;letter-spacing:.05em;display:inline-flex;align-items:center;gap:4px;margin-left:6px}',
+    '.cc-orow .oacts{display:flex;gap:4px;flex:none}',
     '.cc-orow a{color:var(--cc-green);text-decoration:none;display:inline-flex;flex:none}',
     '.cc-orow a:hover{text-decoration:underline}',
     '.cc-orow .btn{padding:4px 6px;flex:none}',
@@ -288,12 +291,25 @@
     if (S.cartSort === 'manual') list = list.slice().sort(function (a, b) { return S.cartV2.items.indexOf(a) - S.cartV2.items.indexOf(b); });
     return list;
   }
+  function detectMp(url) {
+    var u = String(url || '').toLowerCase();
+    if (!u) return null;
+    if (u.indexOf('ozon.') >= 0) return 'ozon';
+    if (u.indexOf('wildberries.') >= 0 || u.indexOf('wb.ru') >= 0) return 'wildberries';
+    if (u.indexOf('market.yandex') >= 0) return 'yandex';
+    if (u.indexOf('megamarket') >= 0 || u.indexOf('sbermegamarket') >= 0) return 'megamarket';
+    if (u.indexOf('taobao.') >= 0) return 'taobao';
+    if (u.indexOf('1688.') >= 0) return '1688';
+    if (u.indexOf('pinduoduo') >= 0 || u.indexOf('yangkeduo') >= 0 || u.indexOf('pdd.') >= 0) return 'pdd';
+    return null;
+  }
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
   function spark(h) {
     if (!h || h.length < 2) return '';
     var pts = h.slice(-24);
     var min = Infinity, max = -Infinity;
     pts.forEach(function (p) { if (p.per < min) min = p.per; if (p.per > max) max = p.per; });
-    if (max - min < 0.01) { max = min + 1; }
+    if (max - min < 0.01) max = min + 1;
     var w = 72, hh = 18;
     var d = pts.map(function (p, i) {
       var x = (i / (pts.length - 1)) * (w - 2) + 1;
@@ -372,7 +388,7 @@
       + '<div class="pf"><label>База комиссии</label><select data-cp="commBase">'
       + '<option value="goods_delivery"' + (p.commBase === 'goods_delivery' ? ' selected' : '') + '>Товар и доставка</option>'
       + '<option value="goods"' + (p.commBase === 'goods' ? ' selected' : '') + '>Только товар</option></select></div>'
-      + '<span class="note">Предложения из России считаются без карго и комиссии: цена плюс доставка по РФ. Китай — полная цепочка до вашей двери.</span>'
+      + '<span class="note">Каждая ссылка на магазин — отдельное предложение со своей ценой. Россия считается без карго и комиссии, Китай — полной цепочкой.</span>'
       + '</div>';
   };
 
@@ -442,7 +458,7 @@
       var filtered = (S.cartQ || S.cartV2.currentTag || (S.cartV2.filter && S.cartV2.filter !== 'all'));
       var h = '<div class="cc-empty">' + ic('box', 40)
         + '<h3>' + (filtered ? 'Ничего не найдено' : 'Список «' + esc(list ? list.name : '') + '» пуст') + '</h3>'
-        + '<p>' + (filtered ? 'Измените запрос, тег или фильтр.' : 'Создайте товар вручную: название, ссылка, цена и условия доставки. Сравните несколько предложений и соберите посылку.') + '</p>'
+        + '<p>' + (filtered ? 'Измените запрос, тег или фильтр.' : 'Создайте товар, затем добавляйте по одной ссылке на каждый магазин: цены и условия сравнятся автоматически.') + '</p>'
         + '<div class="row">';
       if (!filtered) {
         h += '<button class="btn btn-primary" data-act="newitem">' + ic('plus', 14) + 'Новый товар</button>'
@@ -473,13 +489,11 @@
       + '<div class="cc-id"><div class="cc-name" title="' + esc(item.name || 'Товар') + '">' + esc(item.name || 'Товар') + '</div>'
       + '<div class="cc-meta"><span><span data-inline="qty" data-id="' + item.id + '" title="Кликните, чтобы изменить количество" style="cursor:pointer;border-bottom:1px dashed var(--cc-line2)">' + (parseInt(item.qty) || 1) + '</span> шт</span>';
     if (N(item.weightTotal) > 0) h += '<span class="dot"></span><span>' + fmt(item.weightTotal) + ' кг</span>';
-    if (pro && item.offers.length) h += '<span class="dot"></span><span class="pro-only">предл. ' + item.offers.length + '</span>';
+    if (pro && item.offers.length) h += '<span class="dot"></span><span class="pro-only">ссылок ' + item.offers.length + '</span>';
     if (done && item.updatedAt) h += '<span class="dot"></span><span>' + dateStr(item.updatedAt) + '</span>';
     h += '</div>';
     var tags = CT.itemTags(item);
-    if (tags.length) {
-      h += '<div class="cc-tags">' + tags.map(function (t) { return '<button class="cc-tag" data-tag="' + esc(t) + '">#' + esc(t) + '</button>'; }).join('') + '</div>';
-    }
+    if (tags.length) h += '<div class="cc-tags">' + tags.map(function (t) { return '<button class="cc-tag" data-tag="' + esc(t) + '">#' + esc(t) + '</button>'; }).join('') + '</div>';
     h += '</div></div>';
 
     if (hasPrice) {
@@ -489,7 +503,8 @@
         + '<span class="sup">' + esc(best.offer.supplier || CT.mpName(best.offer.marketplace)) + (best.calc.origin === 'ru' ? ' · РФ' : ' · Китай') + '</span>'
         + '</div>';
     } else {
-      h += '<div class="cc-price none">' + ic('tag', 13) + 'Нет цены — добавьте предложение</div>';
+      h += '<div class="cc-price none">' + ic('tag', 13) + '<span>Нет цены</span>'
+        + '<button class="btn" data-addoffer="' + item.id + '">' + ic('link', 12) + 'Добавить ссылку и цену</button></div>';
     }
 
     if (item.priceHistory && item.priceHistory.length > 1) {
@@ -498,17 +513,20 @@
         + '</div>';
     }
 
+    var open = S.cartV2.openOffers && S.cartV2.openOffers[item.id];
+    h += '<div class="cc-offers"><div class="cc-ohead">'
+      + '<button class="cc-otgl' + (open ? ' open' : '') + '" data-toggle="' + item.id + '">'
+      + ic('link', 13) + '<span>Ссылки и цены: ' + item.offers.length + (item.offers.length > 1 ? ' — сравнить' : '') + '</span>' + ic('chev', 12) + '</button>'
+      + '<button class="btn cc-oadd" data-addoffer="' + item.id + '" title="Добавить ещё одну ссылку на магазин со своей ценой">' + ic('plus', 12) + 'Ссылка</button>'
+      + '</div>';
     if (item.offers.length) {
-      var open = S.cartV2.openOffers && S.cartV2.openOffers[item.id];
-      h += '<div class="cc-offers"><button class="cc-otgl' + (open ? ' open' : '') + '" data-toggle="' + item.id + '">'
-        + ic('compare', 13) + '<span>Предложений: ' + item.offers.length + (item.offers.length > 1 ? ' — сравнить' : '') + '</span>' + ic('chev', 12) + '</button>'
-        + '<div class="cc-olist" id="offers-' + item.id + '" style="display:' + (open ? 'grid' : 'none') + '">';
+      h += '<div class="cc-olist" id="offers-' + item.id + '" style="display:' + (open ? 'grid' : 'none') + '">';
       var p = E.cp();
-      item.offers.forEach(function (o) {
+      item.offers.forEach(function (o, oi) {
         var c = E.offerCalc(item, o, p);
         var isBest = hasPrice && best.offer && String(best.offer.id) === String(o.id);
         h += '<div class="cc-orow' + (isBest ? ' best' : '') + '">'
-          + '<div class="who"><b>' + esc(o.supplier || 'Поставщик') + '</b>'
+          + '<div class="who"><b>' + (oi + 1) + '. ' + esc(o.supplier || 'Поставщик') + '</b>'
           + '<span class="mp' + (c.origin === 'ru' ? ' ru' : '') + '">' + esc(CT.mpName(o.marketplace)) + (c.origin === 'ru' ? ' · РФ' : ' · Китай') + '</span>'
           + (isBest ? '<span class="best-tag">' + ic('check', 11) + 'лучшее</span>' : '')
           + '<div class="nums">' + fmt(c.per) + ' ₽/шт · ' + fmt(c.total) + ' ₽'
@@ -516,15 +534,20 @@
           + (c.origin === 'cn' && N(o.chinaDelivery) > 0 ? ' · Китай ' + fmt(o.chinaDelivery) + ' ¥' : '')
           + (c.origin === 'ru' && N(o.rfDelivery) > 0 ? ' · доставка РФ ' + fmt(o.rfDelivery) + ' ₽' : '')
           + (c.days ? ' · ' + c.days + ' дн' : '')
-          + '</div></div>'
-          + (o.url ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener" title="Открыть ссылку">' + ic('link', 14) + '</a>' : '')
+          + '</div>'
+          + (o.url ? '<span class="url" title="' + esc(o.url) + '">' + esc(hostOf(o.url) || o.url) + '</span>' : '')
+          + '</div>'
+          + '<span class="oacts">'
+          + (o.url ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener" title="Открыть ссылку">' + ic('arrow', 13) + '</a>' : '')
+          + (o.url ? '<button class="btn icon" data-offer-copy="' + item.id + ':' + o.id + '" title="Копировать ссылку">' + ic('copy', 13) + '</button>' : '')
+          + '<button class="btn icon" data-offer-edit="' + item.id + ':' + o.id + '" title="Изменить ссылку и цену">' + ic('edit', 13) + '</button>'
           + '<button class="btn icon" data-offer-del="' + item.id + ':' + o.id + '" title="Удалить предложение">' + ic('x', 13) + '</button>'
-          + '</div>';
+          + '</span></div>';
       });
       h += '</div>';
       if (item.offers.length > 1) h += '<div class="cc-actrow" style="margin-top:7px"><button class="btn" data-compare="' + item.id + '">' + ic('compare', 13) + 'Таблица сравнения</button></div>';
-      h += '</div>';
     }
+    h += '</div>';
 
     if (item.note) h += '<div class="cc-note">' + esc(item.note) + '</div>';
 
@@ -532,7 +555,7 @@
     CT.getLists().forEach(function (l) { if (l.id !== item.list) h += '<option value="' + l.id + '">' + esc(l.name) + '</option>'; });
     h += '</select>' + ic('chev', 12) + '</div><div class="cc-actrow">'
       + '<button class="btn" data-edit="' + item.id + '">' + ic('edit', 13) + 'Изменить</button>'
-      + '<button class="btn" data-addoffer="' + item.id + '">' + ic('plus', 13) + 'Цена</button>'
+      + '<button class="btn" data-addoffer="' + item.id + '" title="Добавить ссылку на магазин со своей ценой">' + ic('link', 13) + 'Ссылка</button>'
       + '<button class="btn icon" data-dup="' + item.id + '" title="Дублировать товар">' + ic('again', 13) + '</button>'
       + (done ? '<button class="btn" data-again="' + item.id + '" title="Заказать снова">' + ic('again', 13) + 'Снова</button>' : '')
       + '<button class="btn btn-danger icon" data-del="' + item.id + '" title="Удалить товар">' + ic('trash', 14) + '</button>'
@@ -570,7 +593,7 @@
       + '<div class="wrap"><table class="cc-cmp"><tr><th>Предложение</th><th>Цена</th><th>Товар ₽</th><th>Доставка</th><th>Карго ₽</th><th>Комиссия ₽</th><th>Итого ₽</th><th>₽/шт</th><th>Срок</th><th>Рейтинг</th></tr>';
     rows.forEach(function (r) {
       var o = r.o, c = r.c;
-      h += '<tr' + (r === best ? ' class="best"' : '') + '><td><b>' + esc(o.supplier || 'Поставщик') + '</b><br>' + esc(CT.mpName(o.marketplace)) + (c.origin === 'ru' ? ' · РФ' : ' · Китай') + '</td>'
+      h += '<tr' + (r === best ? ' class="best"' : '') + '><td><b>' + esc(o.supplier || 'Поставщик') + '</b><br>' + esc(CT.mpName(o.marketplace)) + (c.origin === 'ru' ? ' · РФ' : ' · Китай') + (o.url ? '<br><span style="font-size:10.5px;color:#94a19a;word-break:break-all">' + esc(hostOf(o.url)) + '</span>' : '') + '</td>'
         + '<td>' + (N(o.price) > 0 ? fmt(o.price) + ' ' + curSym(o.currency) : '—') + '</td>'
         + '<td>' + fmt(c.goods) + '</td>'
         + '<td>' + (c.origin === 'ru' ? (c.rf > 0 ? fmt(c.rf) + ' ₽' : 'включена') : (c.china > 0 ? fmt(o.chinaDelivery) + ' ¥' : '—')) + '</td>'
@@ -588,7 +611,7 @@
       var t = 'Сравнение: ' + (item.name || 'Товар') + '\n';
       rows.forEach(function (r) {
         t += '· ' + (r.o.supplier || 'Поставщик') + ' (' + CT.mpName(r.o.marketplace) + ', ' + (r.c.origin === 'ru' ? 'РФ' : 'Китай') + '): '
-          + fmt(r.c.total) + ' ₽ итого, ' + fmt(r.c.per) + ' ₽/шт, срок ' + (r.c.days || '—') + ' дн\n';
+          + fmt(r.c.total) + ' ₽ итого, ' + fmt(r.c.per) + ' ₽/шт, срок ' + (r.c.days || '—') + ' дн' + (r.o.url ? ' · ' + r.o.url : '') + '\n';
       });
       t += 'Лучшее: ' + (best.o.supplier || 'Поставщик') + ' — ' + fmt(best.c.total) + ' ₽';
       return t + C.brand.textFooter();
@@ -659,12 +682,14 @@
       + '<div><label>Вес общий, кг</label><input id="eWeight" type="number" step="0.001" value="' + esc(item ? (item.weightTotal || '') : '') + '"></div></div>'
       + '<div class="r2"><div><label>Цена ¥</label><input id="ePriceCNY" type="number" step="0.01" value="' + esc(item ? (item.priceCNY || '') : '') + '"></div>'
       + '<div><label>Цена ₽</label><input id="ePriceRUB" type="number" step="0.01" value="' + esc(item ? (item.priceRUB || '') : '') + '"></div></div>'
-      + '<div><label>Ссылка на товар</label><input id="eUrl" type="url" value="' + esc(item ? (item.marketplaceUrl || '') : '') + '" placeholder="https://…"></div>'
+      + '<div><label>Основная ссылка (витрина товара, необязательно)</label><input id="eUrl" type="url" value="' + esc(item ? (item.marketplaceUrl || '') : '') + '" placeholder="https://…"></div>'
+      + '<div class="hintline">Ссылки на конкретные магазины с их ценами добавляются отдельно: кнопка «Ссылка» на карточке или кнопка ниже. Каждое предложение сравнивается автоматически.</div>'
       + '<div class="r2"><div><label>Хэштеги через запятую</label><input id="eTags" type="text" list="ccTagList" value="' + esc(item ? CT.itemTags(item).join(', ') : '') + '" placeholder="подарок, новое, до 1000"><datalist id="ccTagList">' + tagList + '</datalist></div>'
       + '<div><label>Список</label><select id="eList">' + lOpts + '</select></div></div>'
       + '<div><label>Заметка</label><textarea id="eNote" rows="2">' + esc(item ? (item.note || '') : '') + '</textarea></div>'
       + '<div><label>Фото</label><div class="photos" id="ePhotos"></div>'
-      + '<div class="btnrow"><button class="btn" type="button" id="ePhoto">' + ic('camera', 14) + 'Добавить фото</button></div></div>'
+      + '<div class="btnrow"><button class="btn" type="button" id="ePhoto">' + ic('camera', 14) + 'Добавить фото</button>'
+      + '<button class="btn" type="button" id="eAddOffer">' + ic('link', 14) + 'Добавить ссылку магазина</button></div></div>'
       + '<div class="btnrow"><button class="btn" id="eCancel">Отмена</button>'
       + '<button class="btn btn-primary" id="eSave">' + ic('check', 14) + (isNew ? 'Создать товар' : 'Сохранить') + '</button></div></div>');
     function refreshPhotos() {
@@ -688,30 +713,43 @@
         marketplaceUrl: U.$('eUrl').value.trim(), tags: CT.parseTags(U.$('eTags').value),
         note: U.$('eNote').value, photos: photos.slice() };
     }
-    U.$('eSave').onclick = function () {
+    function saveItem() {
       var d = collect();
-      if (!d.name) { C.fx.toast('Введите название товара'); U.$('eName').focus(); return; }
+      if (!d.name) { C.fx.toast('Введите название товара'); U.$('eName').focus(); return null; }
       var listTo = U.$('eList').value;
       if (isNew) {
-        CT.addItem(Object.assign(d, { list: listTo }));
+        var created = CT.addItem(Object.assign(d, { list: listTo }));
         S.cartV2.currentList = listTo;
-        CT.save(); C.A.close(); C.render();
-        C.fx.toast('Товар создан в «' + (CT.getList(listTo) || {}).name + '»');
-      } else {
-        CT.updateItem(item.id, d);
-        if (listTo !== item.list) CT.moveItemToList(item.id, listTo);
-        C.A.close(); C.render(); C.fx.toast('Товар сохранён');
+        return created;
       }
+      CT.updateItem(item.id, d);
+      if (listTo !== item.list) CT.moveItemToList(item.id, listTo);
+      return item;
+    }
+    U.$('eAddOffer').onclick = function () {
+      var it = saveItem();
+      if (!it) return;
+      C.A.close(); C.render();
+      setTimeout(function () { C.V.cartOfferForm(it.id, null); }, 160);
+    };
+    U.$('eSave').onclick = function () {
+      var it = saveItem();
+      if (!it) return;
+      C.A.close(); C.render();
+      C.fx.toast(isNew ? 'Товар создан' : 'Товар сохранён');
     };
     setTimeout(function () { var n = U.$('eName'); if (n) n.focus(); }, 60);
   };
   C.V.cartEditItem = function (id) { C.V.cartItemForm(id); };
   C.V.cartCreateItem = function () { C.V.cartItemForm(null); };
 
-  /* ---------- форма предложения (только ручной ввод) ---------- */
-  C.V.cartAddOffer = function (itemId) {
+  /* ---------- форма ссылки и цены (предложения): создание и правка ---------- */
+  C.V.cartOfferForm = function (itemId, oid) {
     var item = CT.getItem(itemId);
     if (!item) return;
+    var o = oid ? (item.offers || []).find(function (x) { return String(x.id) === String(oid); }) : null;
+    var isEdit = !!o;
+    var num = isEdit ? (item.offers.indexOf(o) + 1) : (item.offers.length + 1);
     var mp = '<optgroup label="Китай">';
     Object.keys(CT.MARKETPLACES.china).forEach(function (k) {
       var m = CT.MARKETPLACES.china[k];
@@ -723,21 +761,38 @@
       mp += '<option value="' + k + '" data-cur="' + m.currency + '" data-origin="' + m.origin + '" data-days="' + m.days + '">' + esc(m.name) + '</option>';
     });
     mp += '</optgroup>';
-    C.A.open('Предложение · ' + (item.name || 'Товар'),
+    C.A.open((isEdit ? 'Правка ссылки №' : 'Новая ссылка №') + num + ' · ' + (item.name || 'Товар'),
       '<div class="cc-form">'
-      + '<div><label>Маркетплейс</label><select id="oMp"><option value="manual" data-cur="CNY" data-origin="cn" data-days="30">Ввести вручную</option>' + mp + '</select></div>'
+      + '<div class="hintline">Это предложение №' + num + ' для товара. Каждая ссылка на магазин — отдельное предложение со своей ценой и условиями; лучшее по цене подсвечивается в карточке.</div>'
+      + '<div><label>Ссылка на товар в магазине</label><input id="oUrl" type="url" value="' + esc(o ? (o.url || '') : '') + '" placeholder="https://… вставьте ссылку, площадка определится сама"></div>'
+      + '<div class="hintline" id="oMpHint"></div>'
+      + '<div class="r2"><div><label>Маркетплейс</label><select id="oMp"><option value="manual" data-cur="CNY" data-origin="cn" data-days="30">Ввести вручную</option>' + mp + '</select></div>'
+      + '<div><label>Поставщик</label><input id="oSup" type="text" value="' + esc(o ? (o.supplier || '') : '') + '" placeholder="Магазин или продавец"></div></div>'
       + '<div class="r2"><div><label>Происхождение</label><select id="oOrigin"><option value="cn">Китай (через карго)</option><option value="ru">Россия (без карго)</option></select></div>'
-      + '<div><label>Поставщик</label><input id="oSup" type="text" placeholder="Магазин или продавец"></div></div>'
-      + '<div><label>Ссылка</label><input id="oUrl" type="url" placeholder="https://…"></div>'
-      + '<div class="r2"><div><label>Цена за всё количество</label><input id="oPrice" type="number" step="0.01"></div>'
-      + '<div><label>Валюта</label><select id="oCur"><option value="CNY">¥ юань</option><option value="RUB">₽ рубль</option><option value="USD">$ доллар</option><option value="USDT">₮ tether</option></select></div></div>'
-      + '<div class="r3"><div id="wChina"><label>Доставка по Китаю, ¥</label><input id="oChina" type="number" step="0.01"></div>'
-      + '<div id="wRf" style="display:none"><label>Доставка по РФ, ₽</label><input id="oRf" type="number" step="0.01" value="0"></div>'
-      + '<div><label>Срок, дней</label><input id="oDays" type="number" step="1" value="30"></div>'
-      + '<div><label>Рейтинг продавца</label><input id="oRating" type="number" step="0.1" min="0" max="5" placeholder="4.8"></div></div>'
-      + '<div><label>Заметка</label><textarea id="oNote" rows="2"></textarea></div>'
+      + '<div><label>Цена за всё количество</label><input id="oPrice" type="number" step="0.01" value="' + (o && N(o.price) > 0 ? o.price : '') + '"></div></div>'
+      + '<div class="r3"><div><label>Валюта</label><select id="oCur"><option value="CNY">¥ юань</option><option value="RUB">₽ рубль</option><option value="USD">$ доллар</option><option value="USDT">₮ tether</option></select></div>'
+      + '<div id="wChina"><label>Доставка по Китаю, ¥</label><input id="oChina" type="number" step="0.01" value="' + (o ? (o.chinaDelivery || '') : '') + '"></div>'
+      + '<div id="wRf" style="display:none"><label>Доставка по РФ, ₽</label><input id="oRf" type="number" step="0.01" value="' + (o ? (o.rfDelivery || 0) : 0) + '"></div>'
+      + '<div><label>Срок, дней</label><input id="oDays" type="number" step="1" value="' + (o ? (o.days || 30) : 30) + '"></div>'
+      + '<div><label>Рейтинг продавца</label><input id="oRating" type="number" step="0.1" min="0" max="5" value="' + (o && o.rating ? o.rating : '') + '" placeholder="4.8"></div></div>'
+      + '<div><label>Заметка</label><textarea id="oNote" rows="2">' + esc(o ? (o.note || '') : '') + '</textarea></div>'
       + '<div class="calc" id="oCalc"></div>'
-      + '<div class="btnrow"><button class="btn" id="oCancel">Отмена</button><button class="btn btn-primary" id="oSave">' + ic('plus', 14) + 'Добавить</button></div></div>');
+      + '<div class="btnrow"><button class="btn" id="oCancel">Отмена</button>'
+      + '<button class="btn btn-primary" id="oSave">' + ic('check', 14) + (isEdit ? 'Сохранить предложение' : 'Добавить предложение') + '</button></div></div>');
+
+    if (o) {
+      U.$('oMp').value = o.marketplace || 'manual';
+      U.$('oCur').value = o.currency || 'CNY';
+      U.$('oOrigin').value = o.origin || 'cn';
+    }
+    function applyMpDefaults(key) {
+      var m = CT.mpInfo(key);
+      if (!m) return;
+      U.$('oCur').value = m.currency;
+      U.$('oOrigin').value = m.origin;
+      U.$('oDays').value = m.days;
+      if (!U.$('oSup').value.trim()) U.$('oSup').value = m.name;
+    }
     function syncOrigin() {
       var ru = U.$('oOrigin').value === 'ru';
       U.$('wChina').style.display = ru ? 'none' : '';
@@ -749,43 +804,60 @@
       var price = parseFloat(U.$('oPrice').value) || 0;
       var cur = U.$('oCur').value;
       var r = E.rates(null);
-      var o = { origin: U.$('oOrigin').value, chinaDelivery: U.$('oChina').value, rfDelivery: U.$('oRf').value, days: U.$('oDays').value };
-      if (cur === 'CNY') o.priceCNY = String(price);
-      else if (cur === 'RUB') o.priceRUB = String(price);
-      else if (cur === 'USD') o.priceRUB = String(Math.round(price * r.usd * 100) / 100);
-      else if (cur === 'USDT') o.priceRUB = String(Math.round(price * r.usdt * 100) / 100);
-      var c = E.offerCalc(item, o, E.cp());
+      var oo = { origin: U.$('oOrigin').value, chinaDelivery: U.$('oChina').value, rfDelivery: U.$('oRf').value, days: U.$('oDays').value };
+      if (cur === 'CNY') oo.priceCNY = String(price);
+      else if (cur === 'RUB') oo.priceRUB = String(price);
+      else if (cur === 'USD') oo.priceRUB = String(Math.round(price * r.usd * 100) / 100);
+      else if (cur === 'USDT') oo.priceRUB = String(Math.round(price * r.usdt * 100) / 100);
+      var c = E.offerCalc(item, oo, E.cp());
       U.$('oCalc').innerHTML =
         '<span>Товар <b>' + fmt(c.goods) + ' ₽</b>' + (c.origin === 'cn' ? ' · Китай <b>' + fmt(c.china) + ' ₽</b> · Карго <b>' + fmt(c.cargo) + ' ₽</b> · Комиссия <b>' + fmt(c.comm) + ' ₽</b>' : ' · Доставка РФ <b>' + fmt(c.rf) + ' ₽</b>') + '</span>'
-        + '<span>Себестоимость <b>' + fmt(c.total) + ' ₽</b> · <b>' + fmt(c.per) + ' ₽/шт</b> · срок ' + (N(o.days) || '—') + ' дн</span>';
+        + '<span>Себестоимость <b>' + fmt(c.total) + ' ₽</b> · <b>' + fmt(c.per) + ' ₽/шт</b> · срок ' + (N(oo.days) || '—') + ' дн</span>';
     }
-    ['oPrice', 'oChina', 'oRf', 'oDays', 'oCur', 'oOrigin'].forEach(function (k) { U.$(k).oninput = preview; U.$(k).onchange = function () { if (k === 'oOrigin') syncOrigin(); else preview(); }; });
-    U.$('oMp').onchange = function () {
-      var opt = this.options[this.selectedIndex];
-      if (this.value !== 'manual') {
-        U.$('oSup').value = opt.textContent.trim();
-        U.$('oCur').value = opt.getAttribute('data-cur') || 'CNY';
-        U.$('oOrigin').value = opt.getAttribute('data-origin') || 'cn';
-        U.$('oDays').value = opt.getAttribute('data-days') || 30;
+    function autoDetect() {
+      var key = detectMp(U.$('oUrl').value);
+      var hint = U.$('oMpHint');
+      if (key && U.$('oMp').value === 'manual') {
+        U.$('oMp').value = key;
+        applyMpDefaults(key);
+        hint.textContent = 'Площадка определена по ссылке: ' + CT.mpName(key) + '. Проверьте цену и условия.';
+        syncOrigin();
+      } else if (key) {
+        hint.textContent = 'Ссылка похожа на ' + CT.mpName(key) + '.';
+      } else {
+        hint.textContent = U.$('oUrl').value.trim() ? 'Площадка не распознана — выберите вручную или оставьте «Ввести вручную».' : '';
       }
+    }
+    U.$('oUrl').addEventListener('input', autoDetect);
+    U.$('oUrl').addEventListener('change', autoDetect);
+    ['oPrice', 'oChina', 'oRf', 'oDays', 'oCur'].forEach(function (k) { U.$(k).oninput = preview; });
+    U.$('oOrigin').onchange = syncOrigin;
+    U.$('oMp').onchange = function () {
+      if (this.value !== 'manual') applyMpDefaults(this.value);
       syncOrigin();
     };
     syncOrigin();
+    if (!isEdit) autoDetect();
     U.$('oCancel').onclick = C.A.close;
     U.$('oSave').onclick = function () {
       var price = parseFloat(U.$('oPrice').value) || 0;
       if (price <= 0) { C.fx.toast('Укажите цену предложения'); U.$('oPrice').focus(); return; }
-      CT.addOffer(itemId, {
+      var data = {
         marketplace: U.$('oMp').value, supplier: U.$('oSup').value.trim() || 'Поставщик',
         url: U.$('oUrl').value.trim(), price: price, currency: U.$('oCur').value,
         origin: U.$('oOrigin').value, chinaDelivery: parseFloat(U.$('oChina').value) || 0,
         rfDelivery: parseFloat(U.$('oRf').value) || 0, days: parseInt(U.$('oDays').value) || 0,
         rating: parseFloat(U.$('oRating').value) || 0, note: U.$('oNote').value
-      });
-      C.A.close(); C.render(); C.fx.toast('Предложение добавлено');
+      };
+      if (isEdit) { CT.updateOffer(itemId, oid, data); C.fx.toast('Предложение №' + num + ' обновлено'); }
+      else { CT.addOffer(itemId, data); C.fx.toast('Ссылка №' + num + ' добавлена'); }
+      S.cartV2.openOffers = S.cartV2.openOffers || {};
+      S.cartV2.openOffers[itemId] = true;
+      C.A.close(); C.render();
     };
-    setTimeout(function () { var p = U.$('oPrice'); if (p) p.focus(); }, 60);
+    setTimeout(function () { var p = U.$(isEdit ? 'oPrice' : 'oUrl'); if (p) p.focus(); }, 60);
   };
+  C.V.cartAddOffer = function (itemId) { C.V.cartOfferForm(itemId, null); };
 
   /* ---------- управление списками и тегами ---------- */
   C.V.cartManage = function () {
@@ -794,12 +866,12 @@
     var h = '<div class="cc-form"><div class="cc-mgr"><h4>Свои списки</h4>';
     if (!custom.length) h += '<div class="mrow"><span class="nm" style="color:#94a19a">Пока нет своих списков</span></div>';
     custom.forEach(function (l) {
-      h += '<div class="mrow"><span class="nm">' + esc(l.name) + '</span><button class="btn" data-lren="' + l.id + '" title="Переименовать">' + ic('edit', 12) + '</button><button class="btn" data-ldel="' + l.id + '" title="Удалить">' + ic('trash', 12) + '</button></div>';
+      h += '<div class="mrow"><span class="nm">' + esc(l.name) + '</span><button class="btn" data-lren="' + l.id + '" title="Переименовать">' + ic('edit', 12) + '</button><button class="btn" data-ldel="' + l.id + '">Удалить</button></div>';
     });
     h += '<div class="btnrow"><button class="btn" id="mNewList">' + ic('plus', 13) + 'Новый список</button></div><h4>Хэштеги в использовании</h4>';
     if (!tags.length) h += '<div class="mrow"><span class="nm" style="color:#94a19a">Теги появятся, когда вы добавите их товарам</span></div>';
     tags.forEach(function (t) {
-      h += '<div class="mrow"><span class="nm">#' + esc(t) + '</span><button class="btn" data-tren="' + esc(t) + '" title="Переименовать во всех товарах">' + ic('edit', 12) + '</button><button class="btn" data-tdel="' + esc(t) + '" title="Удалить тег из всех товаров">' + ic('trash', 12) + '</button></div>';
+      h += '<div class="mrow"><span class="nm">#' + esc(t) + '</span><button class="btn" data-tren="' + esc(t) + '" title="Переименовать во всех товарах">' + ic('edit', 12) + '</button><button class="btn" data-tdel="' + esc(t) + '">Удалить</button></div>';
     });
     h += '</div></div>';
     C.A.open('Списки и хэштеги', h);
@@ -957,8 +1029,8 @@
   }
 
   /* ---------- делегированные обработчики ---------- */
-  if (!C.__ccCartUIv7) {
-    C.__ccCartUIv7 = true;
+  if (!C.__ccCartUIv8) {
+    C.__ccCartUIv8 = true;
     document.addEventListener('click', function (e) {
       var t = e.target;
       var inCart = t.closest && t.closest('.cc-cart');
@@ -966,7 +1038,7 @@
       if (!inCart && !inDrawer) return;
       if (inDrawer) {
         var cr = t.closest('[data-cmp-crit]');
-        if (cr) { S.cartV2.cmpCrit = cr.getAttribute('data-cmp-crit'); CT.save(); var id = S.cartV2.cmpItem; if (id) C.V.cartCompare(id); return; }
+        if (cr) { S.cartV2.cmpCrit = cr.getAttribute('data-cmp-crit'); CT.save(); var cid = S.cartV2.cmpItem; if (cid) C.V.cartCompare(cid); return; }
         return;
       }
       var inl = t.closest('[data-inline]');
@@ -1012,7 +1084,18 @@
       var ed = t.closest('[data-edit]');
       if (ed) { C.V.cartItemForm(ed.getAttribute('data-edit')); return; }
       var ao = t.closest('[data-addoffer]');
-      if (ao) { C.V.cartAddOffer(ao.getAttribute('data-addoffer')); return; }
+      if (ao) { C.V.cartOfferForm(ao.getAttribute('data-addoffer'), null); return; }
+      var oe = t.closest('[data-offer-edit]');
+      if (oe) { var pe = oe.getAttribute('data-offer-edit').split(':'); C.V.cartOfferForm(pe[0], pe[1]); return; }
+      var oc = t.closest('[data-offer-copy]');
+      if (oc) {
+        var pc = oc.getAttribute('data-offer-copy').split(':');
+        var itc = CT.getItem(pc[0]);
+        var ofc = itc && (itc.offers || []).find(function (x) { return String(x.id) === pc[1]; });
+        if (ofc && ofc.url && navigator.clipboard) navigator.clipboard.writeText(ofc.url).then(function () { C.fx.toast('Ссылка скопирована'); }, function () { C.fx.toast('Скопируйте вручную'); });
+        else C.fx.toast('Скопируйте вручную');
+        return;
+      }
       var dup = t.closest('[data-dup]');
       if (dup) {
         var src = CT.getItem(dup.getAttribute('data-dup'));
