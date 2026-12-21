@@ -1,13 +1,11 @@
-/* cart-ui.js — корзина: карточки-боксы в несколько колонок внутри списка.
-   Стили встроены в модуль. Только векторные иконки. Режимы: Закупки / Профи.
-   Создание товара, поиск, сортировка, группы, массовые операции,
-   перетаскивание между списками и изменение порядка, отмена удалений.
-   Версия 5: исправлена вертикаль текста в выпадающих списках и полях. */
+/* cart-ui.js — интерфейс корзины. Версия 7.
+   Без парсера: только ручной ввод ссылок и цен.
+   Хэштеги, сравнение предложений, история цен, inline-правка, параметры расчёта,
+   горячие клавиши, мобильная шторка и кнопка «плюс», тёмные модальные окна. */
 (function (C) {
   "use strict";
   var U = C.U, S = C.S, E = C.E, CT = C.CT, esc = U.esc, fmt = U.fmt, N = U.N;
 
-  /* отключаем старый модуль перетаскивания, если он загружен */
   if (CT && CT.dnd) {
     var od = CT.dnd;
     document.removeEventListener('mousedown', od.onMouseDown, true);
@@ -18,7 +16,6 @@
     document.removeEventListener('touchend', od.onTouchEnd, true);
   }
 
-  /* ---------- векторные иконки ---------- */
   var ICONS = {
     search: '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
@@ -44,7 +41,10 @@
     tag: '<path d="M20 12l-8 8-9-9V4h7l10 8z"/><circle cx="7.5" cy="7.5" r="1"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     cols2: '<rect x="4" y="4" width="7.5" height="16" rx="1.5"/><rect x="12.5" y="4" width="7.5" height="16" rx="1.5"/>',
-    cols3: '<rect x="3.5" y="4" width="5" height="16" rx="1.2"/><rect x="9.5" y="4" width="5" height="16" rx="1.2"/><rect x="15.5" y="4" width="5" height="16" rx="1.2"/>'
+    cols3: '<rect x="3.5" y="4" width="5" height="16" rx="1.2"/><rect x="9.5" y="4" width="5" height="16" rx="1.2"/><rect x="15.5" y="4" width="5" height="16" rx="1.2"/>',
+    down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    star: '<path d="M12 4l2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7z"/>'
   };
   function ic(n, s) {
     s = s || 16;
@@ -53,7 +53,6 @@
   var LIST_ICON = { want: 'heart', compare: 'compare', ship: 'box', done: 'check' };
   var CHEV_URI = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'10\' height=\'6\' viewBox=\'0 0 10 6\'%3E%3Cpath d=\'M1 1l4 4 4-4\' fill=\'none\' stroke=\'%2394a19a\' stroke-width=\'1.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E")';
 
-  /* ---------- встроенные стили ---------- */
   var old = document.getElementById('ccCartCss');
   if (old) old.parentNode.removeChild(old);
   var st = document.createElement('style');
@@ -68,14 +67,14 @@
     '.cc-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--cc-line)}',
     '.cc-title{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--cc-ink)}',
     '.cc-title .cc-ic{color:var(--cc-green)}',
+    '.cc-saved{font-size:11px;color:var(--cc-ink3);display:inline-flex;align-items:center;gap:5px;margin-left:10px}',
     '.cc-seg{display:inline-flex;background:var(--cc-bg);border:1px solid var(--cc-line);border-radius:var(--cc-rs);padding:2px;gap:2px}',
     '.cc-seg button{border:0;background:transparent;padding:6px 12px;border-radius:5px;font-size:12.5px;font-weight:500;color:var(--cc-ink2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:color .15s,background .15s}',
     '.cc-seg button:hover{color:var(--cc-ink)}',
     '.cc-seg button.on{background:var(--cc-surface);color:var(--cc-green);box-shadow:0 1px 2px rgba(30,40,35,.10)}',
-    '.cc-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}',
+    '.cc-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}',
     '.cc-search{position:relative;flex:1;min-width:200px}',
     '.cc-search .cc-ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--cc-ink3);pointer-events:none}',
-    /* поля и списки: единая высота, текст строго по центру */
     '.cc-cart input[type=search],.cc-cart input[type=text],.cc-cart input[type=url],.cc-cart input[type=number],.cc-cart select,.cc-cart textarea{font-size:13px;color:var(--cc-ink);background:var(--cc-surface);border:1px solid var(--cc-line);border-radius:var(--cc-rs);width:100%;transition:border-color .15s,box-shadow .15s;box-sizing:border-box}',
     '.cc-cart input[type=search],.cc-cart input[type=text],.cc-cart input[type=url],.cc-cart input[type=number],.cc-cart select{height:34px!important;min-height:0!important;line-height:32px!important;padding-top:0!important;padding-bottom:0!important;padding-left:10px;padding-right:10px;vertical-align:middle;margin:0}',
     '.cc-cart textarea{height:auto;line-height:1.45;padding:8px 10px;resize:vertical}',
@@ -99,6 +98,11 @@
     '.cc-cart .btn.btn-danger:hover{background:var(--cc-red-soft);border-color:var(--cc-red);color:var(--cc-red)}',
     '.cc-cart .btn.icon{padding:7px 8px}',
     '.cc-cart .btn:focus-visible,.cc-cart .cc-seg button:focus-visible,.cc-cart .cc-tab:focus-visible,.cc-cart .cc-chip:focus-visible{outline:2px solid var(--cc-green);outline-offset:2px}',
+    '.cc-params{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;background:var(--cc-bg);border:1px solid var(--cc-line);border-radius:var(--cc-r);padding:9px 12px;margin-bottom:12px}',
+    '.cc-params .pf{display:flex;flex-direction:column;gap:3px;min-width:86px}',
+    '.cc-params .pf label{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--cc-ink3)}',
+    '.cc-params .pf input,.cc-params .pf select{height:30px!important;line-height:28px!important;font-size:12.5px;background:var(--cc-surface)}',
+    '.cc-params .note{font-size:11.5px;color:var(--cc-ink3);flex:1;min-width:180px;align-self:center}',
     '.cc-tabs{display:flex;gap:2px;border-bottom:1px solid var(--cc-line);margin-bottom:12px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--cc-line2) transparent}',
     '.cc-tabs::-webkit-scrollbar{height:5px}',
     '.cc-tabs::-webkit-scrollbar-track{background:transparent}',
@@ -112,7 +116,7 @@
     '.cc-tab .n{font-size:11px;font-weight:600;color:var(--cc-ink3);background:var(--cc-bg);border:1px solid var(--cc-line);border-radius:9px;padding:0 7px;line-height:16px}',
     '.cc-tab.on .n{color:var(--cc-green);background:var(--cc-green-soft);border-color:transparent}',
     '.cc-tab.drop{background:var(--cc-green-soft);border-bottom-color:var(--cc-green);color:var(--cc-green);border-radius:6px 6px 0 0}',
-    '.cc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}',
+    '.cc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center}',
     '.cc-chip{font-size:11.5px;color:var(--cc-ink2);background:transparent;border:1px solid var(--cc-line);border-radius:12px;padding:3px 10px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px}',
     '.cc-chip:hover{border-color:var(--cc-line2);color:var(--cc-ink)}',
     '.cc-chip.on{background:var(--cc-ink);border-color:var(--cc-ink);color:var(--cc-bg)}',
@@ -129,7 +133,6 @@
     '.cc-selbar .hint{display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-width:0}',
     '.cc-selbar .btn{padding:5px 10px;font-size:12px}',
     '.cc-selbar .cc-dd select{height:28px!important;line-height:26px!important;padding-right:26px!important;font-size:12px}',
-    /* сетка карточек-боксов */
     '.cc-grid{display:grid;gap:12px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(252px,1fr))}',
     '.cc-cart[data-cols="2"] .cc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}',
     '.cc-cart[data-cols="3"] .cc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}',
@@ -153,14 +156,22 @@
     '.cc-id{flex:1;min-width:0}',
     '.cc-name{font-size:13.5px;font-weight:600;color:var(--cc-ink);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.cc-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--cc-ink3);margin-top:3px}',
-    '.cc-meta .g{background:var(--cc-bg);border:1px solid var(--cc-line);border-radius:4px;padding:0 6px;color:var(--cc-ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.cc-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--cc-line2);flex:none}',
+    '.cc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}',
+    '.cc-tag{font-size:10.5px;color:var(--cc-ink2);background:var(--cc-bg);border:1px solid var(--cc-line);border-radius:4px;padding:0 6px;cursor:pointer}',
+    '.cc-tag:hover{border-color:var(--cc-green);color:var(--cc-green)}',
     '.cc-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}',
     '.cc-price .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--cc-ink3)}',
-    '.cc-price .val{font-size:15px;font-weight:600;color:var(--cc-ink);font-variant-numeric:tabular-nums;white-space:nowrap}',
+    '.cc-price .val{font-size:15px;font-weight:600;color:var(--cc-ink);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;border-bottom:1px dashed var(--cc-line2)}',
+    '.cc-price .val:hover{color:var(--cc-green);border-bottom-color:var(--cc-green)}',
     '.cc-price .tot{font-size:12px;color:var(--cc-ink3);font-variant-numeric:tabular-nums;white-space:nowrap}',
     '.cc-price .sup{font-size:11.5px;color:var(--cc-ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}',
     '.cc-price.none{font-size:12px;color:var(--cc-amber);background:var(--cc-amber-soft);border-radius:5px;padding:4px 8px;display:inline-flex;gap:6px;align-items:center}',
+    '.cc-inline{width:88px;height:26px!important;line-height:24px!important;font-size:13px!important;padding:0 6px!important}',
+    '.cc-hist{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--cc-ink3)}',
+    '.cc-hist svg{display:block}',
+    '.cc-delta.down{color:var(--cc-green);font-weight:600}',
+    '.cc-delta.up{color:var(--cc-amber);font-weight:600}',
     '.cc-offers{border-top:1px dashed var(--cc-line);padding-top:9px}',
     '.cc-otgl{border:0;background:none;padding:0;font-size:12px;font-weight:500;color:var(--cc-green);cursor:pointer;display:inline-flex;align-items:center;gap:6px;max-width:100%}',
     '.cc-otgl:hover{text-decoration:underline}',
@@ -176,6 +187,7 @@
     '.cc-orow .who{flex:1;min-width:0}',
     '.cc-orow .who b{font-weight:600;color:var(--cc-ink);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.cc-orow .mp{font-size:10.5px;color:var(--cc-ink2);border:1px solid var(--cc-line);border-radius:4px;padding:0 5px;background:var(--cc-surface);display:inline-block;margin-top:2px}',
+    '.cc-orow .mp.ru{color:var(--cc-green);border-color:var(--cc-green)}',
     '.cc-orow .nums{color:var(--cc-ink3);font-variant-numeric:tabular-nums;margin-top:2px;font-size:11.5px}',
     '.cc-orow .best-tag{font-size:10px;font-weight:600;color:var(--cc-green);text-transform:uppercase;letter-spacing:.05em;display:inline-flex;align-items:center;gap:4px;margin-left:6px}',
     '.cc-orow a{color:var(--cc-green);text-decoration:none;display:inline-flex;flex:none}',
@@ -197,11 +209,11 @@
     '.cc-foot{position:sticky;bottom:0;z-index:15;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--cc-surface);border-top:1px solid var(--cc-line);padding:11px 4px calc(11px + env(safe-area-inset-bottom));margin-top:16px;box-shadow:0 -3px 10px rgba(30,40,35,.05)}',
     '.cc-foot .sum{font-size:12px;color:var(--cc-ink3);margin-right:auto;font-variant-numeric:tabular-nums;min-width:0}',
     '.cc-foot .sum b{color:var(--cc-ink);font-size:13.5px}',
+    '.cc-fab{display:none;position:fixed;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:40;width:52px;height:52px;border-radius:50%;border:0;background:var(--cc-green);color:#fff;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(20,40,30,.3)}',
     '.cc-pro .cc-card{padding:10px 12px;gap:8px}',
     '.cc-pro .cc-photo{width:34px;height:34px}',
     '.pro-only{display:none}',
     '.cc-pro .pro-only{display:inline-flex}',
-    /* формы в выдвижной панели */
     '.cc-form{display:grid;gap:12px;font-size:13px;color:#20302a}',
     '.cc-form label{display:block;font-size:11.5px;font-weight:500;color:#5f6f66;margin-bottom:4px}',
     '.cc-form input,.cc-form select,.cc-form textarea{font:inherit;font-size:13px;color:#20302a;background:#fff;border:1px solid #e6e2d6;border-radius:7px;width:100%;box-sizing:border-box}',
@@ -211,6 +223,7 @@
     '.cc-form select option{color:#20302a;background:#fff;line-height:1.4}',
     '.cc-form input:focus,.cc-form select:focus,.cc-form textarea:focus{outline:none;border-color:#235c43;box-shadow:0 0 0 3px #eaf2ec}',
     '.cc-form .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
+    '.cc-form .r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}',
     '.cc-form .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}',
     '.cc-form .btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:500;color:#5f6f66;background:#fff;border:1px solid #e6e2d6;border-radius:7px;padding:7px 12px;cursor:pointer;background-image:none;box-shadow:none;text-shadow:none}',
     '.cc-form .btn:hover{background:#fbfaf6;color:#20302a;border-color:#cfc9b8}',
@@ -222,39 +235,72 @@
     '.cc-form .ph button{position:absolute;top:2px;right:2px;width:18px;height:18px;border:0;border-radius:4px;background:rgba(32,48,42,.72);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}',
     '.cc-form .calc{background:#fbfaf6;border:1px solid #e6e2d6;border-radius:7px;padding:10px 12px;font-size:12.5px;color:#5f6f66;display:grid;gap:3px}',
     '.cc-form .calc b{color:#20302a;font-variant-numeric:tabular-nums}',
+    '.cc-form .hintline{font-size:11.5px;color:#94a19a}',
     '.cc-mgr{display:grid;gap:8px}',
     '.cc-mgr .mrow{display:flex;align-items:center;gap:8px;border:1px solid #e6e2d6;border-radius:7px;padding:8px 10px;font-size:13px;min-width:0}',
     '.cc-mgr .mrow .nm{flex:1;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.cc-mgr .mrow .btn{padding:4px 8px;font-size:12px;flex:none}',
     '.cc-mgr h4{margin:6px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#94a19a}',
-    '@media (max-width:640px){.cc-search{min-width:100%}.cc-stats{gap:14px}.cc-form .r2{grid-template-columns:1fr}.cc-selbar .hint{display:none}.cc-foot .sum{width:100%;margin:0 0 4px}}'
+    '.cc-cmp{width:100%;border-collapse:collapse;font-size:12px}',
+    '.cc-cmp th,.cc-cmp td{border:1px solid #e6e2d6;padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}',
+    '.cc-cmp th{background:#fbfaf6;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#5f6f66}',
+    '.cc-cmp td:first-child,.cc-cmp th:first-child{text-align:left;white-space:normal;min-width:120px}',
+    '.cc-cmp tr.best td{background:#eaf2ec;border-color:#235c43}',
+    '.cc-cmp .wrap{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#cfc9b8 transparent}',
+    '.cc-cmp .wrap::-webkit-scrollbar{height:6px}',
+    '.cc-cmp .wrap::-webkit-scrollbar-thumb{background:#cfc9b8;border-radius:3px}',
+    'body.dark #drawer .cc-form{color:#e6e9e4}',
+    'body.dark #drawer .cc-form label{color:#a7b2aa}',
+    'body.dark #drawer .cc-form input,body.dark #drawer .cc-form select,body.dark #drawer .cc-form textarea{background:#242a26;color:#e6e9e4;border-color:#39423c}',
+    'body.dark #drawer .cc-form select{background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'10\' height=\'6\' viewBox=\'0 0 10 6\'%3E%3Cpath d=\'M1 1l4 4 4-4\' fill=\'none\' stroke=\'%236f7a73\' stroke-width=\'1.5\' stroke-linecap=\'round\'/%3E%3C/svg%3E")}',
+    'body.dark #drawer .cc-form select option{background:#242a26;color:#e6e9e4}',
+    'body.dark #drawer .cc-form .btn{background:#242a26;color:#a7b2aa;border-color:#39423c}',
+    'body.dark #drawer .cc-form .btn:hover{background:#1c211d;color:#e6e9e4}',
+    'body.dark #drawer .cc-form .btn.btn-primary{background:#7fbf9a;border-color:#7fbf9a;color:#12241b}',
+    'body.dark #drawer .cc-form .calc{background:#1c211d;border-color:#39423c;color:#a7b2aa}',
+    'body.dark #drawer .cc-form .calc b{color:#e6e9e4}',
+    'body.dark #drawer .cc-form .hintline{color:#6f7a73}',
+    'body.dark #drawer .cc-cmp th,body.dark #drawer .cc-cmp td{border-color:#39423c;color:#e6e9e4}',
+    'body.dark #drawer .cc-cmp th{background:#1c211d;color:#a7b2aa}',
+    'body.dark #drawer .cc-cmp tr.best td{background:#2b3a31;border-color:#7fbf9a}',
+    'body.dark #drawer .cc-mgr .mrow{border-color:#39423c;color:#e6e9e4}',
+    '@media (max-width:640px){',
+    '.cc-search{min-width:100%}.cc-stats{gap:14px}.cc-form .r2,.cc-form .r3{grid-template-columns:1fr}',
+    '.cc-selbar .hint{display:none}.cc-foot .sum{width:100%;margin:0 0 4px}',
+    '.cc-fab{display:flex}',
+    '.cc-cart .btn,.cc-cart .btn-small{min-height:40px}',
+    '.cc-tab{padding:12px 14px}.cc-chip{padding:6px 12px}',
+    '.cc-cart input[type=search],.cc-cart input[type=text],.cc-cart input[type=url],.cc-cart input[type=number],.cc-cart select{height:40px!important;line-height:38px!important}',
+    '.cc-form input,.cc-form select{height:42px!important;line-height:40px!important}',
+    '#drawer{top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;max-height:88vh;border-left:0!important;border-top:1px solid var(--line,#e6e2d6);border-radius:14px 14px 0 0;transform:translateY(103%)!important}',
+    '#drawer.on{transform:translateY(0)!important}',
+    '}'
   ].join('\n');
   document.head.appendChild(st);
 
   /* ---------- утилиты ---------- */
-  function mpName(key) {
-    if (!key || key === 'manual') return 'Вручную';
-    var m = (CT.MARKETPLACES.china && CT.MARKETPLACES.china[key]) || (CT.MARKETPLACES.russia && CT.MARKETPLACES.russia[key]);
-    return m ? m.name : key;
-  }
   function curSym(c) { return c === 'CNY' ? '¥' : c === 'USD' ? '$' : c === 'USDT' ? '₮' : '₽'; }
-  function selectedIds() {
-    return Object.keys(S.cartSel || {}).filter(function (k) { return S.cartSel[k]; });
-  }
-  function groupCountInList(gid) {
-    return CT.getItemsInList(S.cartV2.currentList).filter(function (i) { return i.group === gid; }).length;
-  }
-  function dateStr(ts) {
-    try { return new Date(ts).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' }); } catch (e) { return ''; }
-  }
+  function selectedIds() { return Object.keys(S.cartSel || {}).filter(function (k) { return S.cartSel[k]; }); }
+  function dateStr(ts) { try { return new Date(ts).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' }); } catch (e) { return ''; } }
+  function timeStr(ts) { try { return new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
   function viewItems() {
     var list = CT.getFilteredItems();
-    if (S.cartSort === 'manual') {
-      list = list.slice().sort(function (a, b) {
-        return S.cartV2.items.indexOf(a) - S.cartV2.items.indexOf(b);
-      });
-    }
+    if (S.cartSort === 'manual') list = list.slice().sort(function (a, b) { return S.cartV2.items.indexOf(a) - S.cartV2.items.indexOf(b); });
     return list;
+  }
+  function spark(h) {
+    if (!h || h.length < 2) return '';
+    var pts = h.slice(-24);
+    var min = Infinity, max = -Infinity;
+    pts.forEach(function (p) { if (p.per < min) min = p.per; if (p.per > max) max = p.per; });
+    if (max - min < 0.01) { max = min + 1; }
+    var w = 72, hh = 18;
+    var d = pts.map(function (p, i) {
+      var x = (i / (pts.length - 1)) * (w - 2) + 1;
+      var y = hh - 2 - ((p.per - min) / (max - min)) * (hh - 4);
+      return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }).join(' ');
+    return '<svg width="' + w + '" height="' + hh + '" viewBox="0 0 ' + w + ' ' + hh + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
   /* ---------- рендер ---------- */
@@ -263,14 +309,18 @@
     var pro = CT.getMode() === 'pro';
     var cols = S.cartV2.cols || 'auto';
     var h = '<div class="cc-cart' + (pro ? ' cc-pro' : '') + '" id="ccCartRoot" data-cols="' + esc(cols) + '">';
-    h += '<div class="cc-head"><h1 class="cc-title">' + ic('cart', 19) + 'Корзина</h1>' + C.V.cartModeSwitcher() + '</div>';
+    h += '<div class="cc-head"><h1 class="cc-title">' + ic('cart', 19) + 'Корзина'
+      + (S.cartV2.savedAt ? '<span class="cc-saved">' + ic('check', 12) + 'сохранено ' + timeStr(S.cartV2.savedAt) + '</span>' : '')
+      + '</h1>' + C.V.cartModeSwitcher() + '</div>';
     h += C.V.cartToolbar();
+    h += C.V.cartParams();
     h += C.V.cartLists();
-    h += C.V.cartGroups();
+    h += C.V.cartTags();
     h += C.V.cartStats();
     h += C.V.cartSelBar();
     h += C.V.cartItems();
     h += C.V.cartActionBar();
+    h += '<button class="cc-fab" data-act="fab" title="Быстрое действие" aria-label="Быстрое действие">' + ic('plus', 22) + '</button>';
     h += '</div>';
     return h;
   };
@@ -287,26 +337,42 @@
     function cb(v, icon, label, title) {
       return '<button class="' + (cols === v ? 'on' : '') + '" data-cols-set="' + v + '" title="' + title + '">' + ic(icon, 14) + (label ? '<span>' + label + '</span>' : '') + '</button>';
     }
+    var f = S.cartV2.filter || 'all';
     return '<div class="cc-bar">'
       + '<div class="cc-search">' + ic('search', 15)
-      + '<input type="search" id="cartSearch" placeholder="Поиск по названию, поставщику, ссылке" value="' + esc(S.cartQ || '') + '"></div>'
+      + '<input type="search" id="cartSearch" placeholder="Поиск: название, тег, поставщик, ссылка  ( / )" value="' + esc(S.cartQ || '') + '"></div>'
       + '<div class="cc-dd"><select id="cartSortSelect" aria-label="Сортировка">'
       + '<option value="manual"' + (S.cartSort === 'manual' ? ' selected' : '') + '>По порядку</option>'
       + '<option value="date"' + (S.cartSort === 'date' ? ' selected' : '') + '>По дате</option>'
       + '<option value="name"' + (!S.cartSort || S.cartSort === 'name' ? ' selected' : '') + '>По названию</option>'
       + '<option value="price"' + (S.cartSort === 'price' ? ' selected' : '') + '>По цене</option>'
       + '</select>' + ic('chev', 13) + '</div>'
+      + '<div class="cc-dd"><select id="cartFilterSelect" aria-label="Фильтр">'
+      + '<option value="all"' + (f === 'all' ? ' selected' : '') + '>Все товары</option>'
+      + '<option value="cheap"' + (f === 'cheap' ? ' selected' : '') + '>Подешевело</option>'
+      + '<option value="multi"' + (f === 'multi' ? ' selected' : '') + '>Есть сравнение</option>'
+      + '<option value="noprice"' + (f === 'noprice' ? ' selected' : '') + '>Без цены</option>'
+      + '</select>' + ic('chev', 13) + '</div>'
       + '<div class="cc-seg" aria-label="Колонок">'
-      + cb('auto', 'grid', '', 'Авто')
-      + cb('2', 'cols2', '', 'Две колонки')
-      + cb('3', 'cols3', '', 'Три колонки')
-      + cb('4', 'grid', '4', 'Четыре колонки')
+      + cb('auto', 'grid', '', 'Авто') + cb('2', 'cols2', '', 'Две колонки') + cb('3', 'cols3', '', 'Три колонки') + cb('4', 'grid', '4', 'Четыре колонки')
       + '</div>'
       + '<button class="btn btn-primary" data-act="newitem">' + ic('plus', 14) + 'Новый товар</button>'
       + '<button class="btn" data-act="import">' + ic('imp', 14) + 'Импорт</button>'
-      + (C.P ? '<button class="btn" data-act="parser">' + ic('link', 14) + 'Парсер</button>' : '')
       + '<button class="btn" data-act="newlist">' + ic('plus', 14) + 'Список</button>'
-      + '<button class="btn icon" data-act="manage" title="Управление списками и группами">' + ic('sliders', 14) + '</button>'
+      + '<button class="btn icon" data-act="manage" title="Списки и теги">' + ic('sliders', 14) + '</button>'
+      + '</div>';
+  };
+
+  C.V.cartParams = function () {
+    var p = E.cp();
+    return '<div class="cc-params">'
+      + '<div class="pf"><label>Курс ¥, ₽</label><input type="number" step="0.01" data-cp="rate" value="' + p.rate + '"></div>'
+      + '<div class="pf"><label>Карго ¥/кг</label><input type="number" step="0.01" data-cp="tariff" value="' + p.tariff + '"></div>'
+      + '<div class="pf"><label>Комиссия %</label><input type="number" step="0.1" data-cp="comm" value="' + p.comm + '"></div>'
+      + '<div class="pf"><label>База комиссии</label><select data-cp="commBase">'
+      + '<option value="goods_delivery"' + (p.commBase === 'goods_delivery' ? ' selected' : '') + '>Товар и доставка</option>'
+      + '<option value="goods"' + (p.commBase === 'goods' ? ' selected' : '') + '>Только товар</option></select></div>'
+      + '<span class="note">Предложения из России считаются без карго и комиссии: цена плюс доставка по РФ. Китай — полная цепочка до вашей двери.</span>'
       + '</div>';
   };
 
@@ -316,22 +382,20 @@
     CT.getLists().forEach(function (l) {
       var n = CT.getItemsInList(l.id).length;
       h += '<button class="cc-tab' + (l.id === cur ? ' on' : '') + '" role="tab" data-list="' + l.id + '">'
-        + ic(LIST_ICON[l.id] || 'list', 14)
-        + '<span>' + esc(l.name) + '</span><span class="n">' + n + '</span></button>';
+        + ic(LIST_ICON[l.id] || 'list', 14) + '<span>' + esc(l.name) + '</span><span class="n">' + n + '</span></button>';
     });
     return h + '</div>';
   };
 
-  C.V.cartGroups = function () {
-    var cur = S.cartV2.currentGroup || null;
-    var h = '<div class="cc-chips"><button class="cc-chip' + (!cur ? ' on' : '') + '" data-group="">Все</button>';
-    CT.getGroups().forEach(function (g) {
-      var n = groupCountInList(g.id);
-      if (!n && cur !== g.id) return;
-      h += '<button class="cc-chip' + (g.id === cur ? ' on' : '') + '" data-group="' + g.id + '">'
-        + esc(g.name) + '<span class="n">' + n + '</span></button>';
+  C.V.cartTags = function () {
+    var counts = CT.tagCounts();
+    var tags = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b, 'ru'); }).slice(0, 14);
+    var cur = S.cartV2.currentTag || null;
+    var h = '<div class="cc-chips"><button class="cc-chip' + (!cur ? ' on' : '') + '" data-tag="">Все теги</button>';
+    tags.forEach(function (t) {
+      h += '<button class="cc-chip' + (t === cur ? ' on' : '') + '" data-tag="' + esc(t) + '">#' + esc(t) + '<span class="n">' + counts[t] + '</span></button>';
     });
-    return h + '<button class="cc-chip add" data-act="newgroup" title="Новая группа">' + ic('plus', 12) + '</button></div>';
+    return h + '</div>';
   };
 
   C.V.cartStats = function () {
@@ -345,6 +409,7 @@
       + '<div class="cc-stat"><span>Вес</span><b>' + fmt(s.totalWeight) + ' кг</b></div>'
       + '<div class="cc-stat"><span>Сумма</span><b>' + fmt(s.totalPrice) + ' ₽</b></div>';
     if (s.totalSavings > 0) h += '<div class="cc-stat save"><span>Экономия</span><b>' + fmt(s.totalSavings) + ' ₽</b></div>';
+    if (s.cheaper > 0) h += '<div class="cc-stat save"><span>Подешевело</span><b>' + s.cheaper + '</b></div>';
     if (pro) {
       h += '<div class="cc-stat pro-only"><span>Предложений</span><b>' + s.offers + '</b></div>';
       if (perKg > 0) h += '<div class="cc-stat pro-only"><span>₽ за кг</span><b>' + fmt(perKg) + '</b></div>';
@@ -357,14 +422,10 @@
     if (!items.length) return '';
     var sel = selectedIds();
     var all = items.every(function (i) { return S.cartSel && S.cartSel[i.id]; });
-    var h = '<div class="cc-selbar">'
-      + '<label><input type="checkbox" id="ccSelAll"' + (all ? ' checked' : '') + '>Выбрать все</label>';
+    var h = '<div class="cc-selbar"><label><input type="checkbox" id="ccSelAll"' + (all ? ' checked' : '') + '>Выбрать все</label>';
     if (sel.length) {
-      h += '<span>Выбрано: <b>' + sel.length + '</b></span>'
-        + '<div class="cc-dd"><select id="ccBulkMove"><option value="">Переместить в…</option>';
-      CT.getLists().forEach(function (l) {
-        if (l.id !== S.cartV2.currentList) h += '<option value="' + l.id + '">' + esc(l.name) + '</option>';
-      });
+      h += '<span>Выбрано: <b>' + sel.length + '</b></span><div class="cc-dd"><select id="ccBulkMove"><option value="">Переместить в…</option>';
+      CT.getLists().forEach(function (l) { if (l.id !== S.cartV2.currentList) h += '<option value="' + l.id + '">' + esc(l.name) + '</option>'; });
       h += '</select>' + ic('chev', 12) + '</div>'
         + '<button class="btn btn-danger" data-act="bulkdel">' + ic('trash', 13) + 'Удалить</button>'
         + '<button class="btn" data-act="selnone">Снять выделение</button>';
@@ -378,16 +439,15 @@
     var items = viewItems();
     var list = CT.getList(S.cartV2.currentList);
     if (!items.length) {
-      var filtered = (S.cartQ || S.cartV2.currentGroup);
-      var h = '<div class="cc-empty">' + ic('box', 34)
+      var filtered = (S.cartQ || S.cartV2.currentTag || (S.cartV2.filter && S.cartV2.filter !== 'all'));
+      var h = '<div class="cc-empty">' + ic('box', 40)
         + '<h3>' + (filtered ? 'Ничего не найдено' : 'Список «' + esc(list ? list.name : '') + '» пуст') + '</h3>'
-        + '<p>' + (filtered ? 'Измените поисковый запрос или сбросьте фильтр групп.' : 'Создайте товар вручную, добавьте из быстрого расчёта или вставьте ссылку на маркетплейс.') + '</p>'
+        + '<p>' + (filtered ? 'Измените запрос, тег или фильтр.' : 'Создайте товар вручную: название, ссылка, цена и условия доставки. Сравните несколько предложений и соберите посылку.') + '</p>'
         + '<div class="row">';
       if (!filtered) {
         h += '<button class="btn btn-primary" data-act="newitem">' + ic('plus', 14) + 'Новый товар</button>'
           + '<button class="btn" data-act="goquick">' + ic('arrow', 14) + 'Быстрый расчёт</button>'
-          + '<button class="btn" data-act="import">' + ic('imp', 14) + 'Импорт</button>'
-          + (C.P ? '<button class="btn" data-act="parser">' + ic('link', 14) + 'По ссылке</button>' : '');
+          + '<button class="btn" data-act="import">' + ic('imp', 14) + 'Импорт CSV</button>';
       } else {
         h += '<button class="btn" data-act="resetfilter">' + ic('x', 13) + 'Сбросить фильтры</button>';
       }
@@ -400,37 +460,45 @@
 
   C.V.cartItemCard = function (item) {
     var sel = S.cartSel && S.cartSel[item.id];
-    var group = CT.getGroup(item.group);
     var best = CT.getBestOffer(item.id);
     var hasPrice = best && best.calc && best.calc.total > 0;
     var pro = CT.getMode() === 'pro';
     var done = item.list === 'done';
+    var delta = CT.priceDelta(item);
     var h = '<div class="cc-card' + (sel ? ' sel' : '') + '" data-item="' + item.id + '">'
       + '<div class="cc-card-h">'
       + '<span class="cc-grip" draggable="true" data-grip="' + item.id + '" title="Перетащить в другой список или изменить порядок">' + ic('grip', 15) + '</span>'
       + '<label class="cc-check"><input type="checkbox" data-cart-sel="' + item.id + '"' + (sel ? ' checked' : '') + ' aria-label="Выбрать товар"></label>'
       + '<div class="cc-photo">' + (item.photos && item.photos.length ? '<img src="' + item.photos[0] + '" alt="">' : ic('box', 18)) + '</div>'
-      + '<div class="cc-id">'
-      + '<div class="cc-name" title="' + esc(item.name || 'Товар') + '">' + esc(item.name || 'Товар') + '</div>'
-      + '<div class="cc-meta">';
-    if (group) h += '<span class="g">' + esc(group.name) + '</span>';
-    h += '<span>' + (parseInt(item.qty) || 1) + ' шт</span>';
+      + '<div class="cc-id"><div class="cc-name" title="' + esc(item.name || 'Товар') + '">' + esc(item.name || 'Товар') + '</div>'
+      + '<div class="cc-meta"><span><span data-inline="qty" data-id="' + item.id + '" title="Кликните, чтобы изменить количество" style="cursor:pointer;border-bottom:1px dashed var(--cc-line2)">' + (parseInt(item.qty) || 1) + '</span> шт</span>';
     if (N(item.weightTotal) > 0) h += '<span class="dot"></span><span>' + fmt(item.weightTotal) + ' кг</span>';
-    if (pro && item.offers && item.offers.length) h += '<span class="dot"></span><span class="pro-only">предл. ' + item.offers.length + '</span>';
+    if (pro && item.offers.length) h += '<span class="dot"></span><span class="pro-only">предл. ' + item.offers.length + '</span>';
     if (done && item.updatedAt) h += '<span class="dot"></span><span>' + dateStr(item.updatedAt) + '</span>';
-    h += '</div></div></div>';
+    h += '</div>';
+    var tags = CT.itemTags(item);
+    if (tags.length) {
+      h += '<div class="cc-tags">' + tags.map(function (t) { return '<button class="cc-tag" data-tag="' + esc(t) + '">#' + esc(t) + '</button>'; }).join('') + '</div>';
+    }
+    h += '</div></div>';
 
     if (hasPrice) {
       h += '<div class="cc-price"><span class="lbl">Лучшая цена</span>'
-        + '<span class="val">' + fmt(best.calc.per) + ' ₽/шт</span>'
+        + '<span class="val" data-inline="price" data-id="' + item.id + '" title="Кликните, чтобы изменить цену лучшего предложения">' + fmt(best.calc.per) + ' ₽/шт</span>'
         + '<span class="tot">всего ' + fmt(best.calc.total) + ' ₽</span>'
-        + (pro ? '<span class="sup pro-only">' + esc(best.offer.supplier || mpName(best.offer.marketplace)) + '</span>' : '')
+        + '<span class="sup">' + esc(best.offer.supplier || CT.mpName(best.offer.marketplace)) + (best.calc.origin === 'ru' ? ' · РФ' : ' · Китай') + '</span>'
         + '</div>';
     } else {
       h += '<div class="cc-price none">' + ic('tag', 13) + 'Нет цены — добавьте предложение</div>';
     }
 
-    if (item.offers && item.offers.length) {
+    if (item.priceHistory && item.priceHistory.length > 1) {
+      h += '<div class="cc-hist">' + spark(item.priceHistory)
+        + (delta !== null && delta !== 0 ? '<span class="cc-delta ' + (delta < 0 ? 'down' : 'up') + '">' + (delta < 0 ? 'дешевле на ' : 'дороже на ') + fmt(Math.abs(delta)) + ' ₽</span>' : '<span>история цены</span>')
+        + '</div>';
+    }
+
+    if (item.offers.length) {
       var open = S.cartV2.openOffers && S.cartV2.openOffers[item.id];
       h += '<div class="cc-offers"><button class="cc-otgl' + (open ? ' open' : '') + '" data-toggle="' + item.id + '">'
         + ic('compare', 13) + '<span>Предложений: ' + item.offers.length + (item.offers.length > 1 ? ' — сравнить' : '') + '</span>' + ic('chev', 12) + '</button>'
@@ -441,30 +509,31 @@
         var isBest = hasPrice && best.offer && String(best.offer.id) === String(o.id);
         h += '<div class="cc-orow' + (isBest ? ' best' : '') + '">'
           + '<div class="who"><b>' + esc(o.supplier || 'Поставщик') + '</b>'
-          + '<span class="mp">' + esc(mpName(o.marketplace)) + '</span>'
+          + '<span class="mp' + (c.origin === 'ru' ? ' ru' : '') + '">' + esc(CT.mpName(o.marketplace)) + (c.origin === 'ru' ? ' · РФ' : ' · Китай') + '</span>'
           + (isBest ? '<span class="best-tag">' + ic('check', 11) + 'лучшее</span>' : '')
           + '<div class="nums">' + fmt(c.per) + ' ₽/шт · ' + fmt(c.total) + ' ₽'
           + (N(o.price) > 0 ? ' · ' + fmt(o.price) + ' ' + curSym(o.currency) : '')
-          + (N(o.chinaDelivery) > 0 ? ' · Китай ' + fmt(o.chinaDelivery) + ' ¥' : '')
+          + (c.origin === 'cn' && N(o.chinaDelivery) > 0 ? ' · Китай ' + fmt(o.chinaDelivery) + ' ¥' : '')
+          + (c.origin === 'ru' && N(o.rfDelivery) > 0 ? ' · доставка РФ ' + fmt(o.rfDelivery) + ' ₽' : '')
+          + (c.days ? ' · ' + c.days + ' дн' : '')
           + '</div></div>'
           + (o.url ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener" title="Открыть ссылку">' + ic('link', 14) + '</a>' : '')
           + '<button class="btn icon" data-offer-del="' + item.id + ':' + o.id + '" title="Удалить предложение">' + ic('x', 13) + '</button>'
           + '</div>';
       });
-      h += '</div></div>';
+      h += '</div>';
+      if (item.offers.length > 1) h += '<div class="cc-actrow" style="margin-top:7px"><button class="btn" data-compare="' + item.id + '">' + ic('compare', 13) + 'Таблица сравнения</button></div>';
+      h += '</div>';
     }
 
     if (item.note) h += '<div class="cc-note">' + esc(item.note) + '</div>';
 
-    h += '<div class="cc-acts">'
-      + '<div class="cc-move"><select data-move="' + item.id + '" aria-label="Переместить в список"><option value="">Переместить в список…</option>';
-    CT.getLists().forEach(function (l) {
-      if (l.id !== item.list) h += '<option value="' + l.id + '">' + esc(l.name) + '</option>';
-    });
-    h += '</select>' + ic('chev', 12) + '</div>'
-      + '<div class="cc-actrow">'
+    h += '<div class="cc-acts"><div class="cc-move"><select data-move="' + item.id + '" aria-label="Переместить в список"><option value="">Переместить в список…</option>';
+    CT.getLists().forEach(function (l) { if (l.id !== item.list) h += '<option value="' + l.id + '">' + esc(l.name) + '</option>'; });
+    h += '</select>' + ic('chev', 12) + '</div><div class="cc-actrow">'
       + '<button class="btn" data-edit="' + item.id + '">' + ic('edit', 13) + 'Изменить</button>'
       + '<button class="btn" data-addoffer="' + item.id + '">' + ic('plus', 13) + 'Цена</button>'
+      + '<button class="btn icon" data-dup="' + item.id + '" title="Дублировать товар">' + ic('again', 13) + '</button>'
       + (done ? '<button class="btn" data-again="' + item.id + '" title="Заказать снова">' + ic('again', 13) + 'Снова</button>' : '')
       + '<button class="btn btn-danger icon" data-del="' + item.id + '" title="Удалить товар">' + ic('trash', 14) + '</button>'
       + '</div></div></div>';
@@ -479,19 +548,73 @@
     if (cur === 'ship') h += '<button class="btn btn-primary" data-act="makebox">' + ic('box', 14) + 'Создать коробку</button>';
     h += '<button class="btn" data-act="buyer">' + ic('doc', 14) + 'Заявка выкупщику</button>'
       + '<button class="btn" data-act="csv">' + ic('exp', 14) + 'CSV</button>'
-      + '<button class="btn btn-danger" data-act="clearlist">' + ic('trash', 14) + 'Очистить</button>'
-      + '</div>';
+      + '<button class="btn btn-danger" data-act="clearlist">' + ic('trash', 14) + 'Очистить</button></div>';
     return h;
   };
 
-  /* ---------- фото в форме ---------- */
+  /* ---------- таблица сравнения ---------- */
+  C.V.cartCompare = function (itemId) {
+    var item = CT.getItem(itemId);
+    if (!item || !item.offers.length) return;
+    var crit = S.cartV2.cmpCrit || 'cheap';
+    var p = E.cp();
+    var rows = item.offers.map(function (o) { return { o: o, c: E.offerCalc(item, o, p) }; });
+    function bestBy(fn) { var b = rows[0]; rows.forEach(function (r) { if (fn(r) < fn(b)) b = r; }); return b; }
+    var best = crit === 'fast' ? bestBy(function (r) { return r.c.days || 999; })
+      : crit === 'full' ? bestBy(function (r) { return r.c.total; })
+      : bestBy(function (r) { return r.c.per; });
+    var h = '<div class="cc-form"><div class="cc-seg" style="align-self:start">'
+      + '<button class="' + (crit === 'cheap' ? 'on' : '') + '" data-cmp-crit="cheap">Дешевле за штуку</button>'
+      + '<button class="' + (crit === 'fast' ? 'on' : '') + '" data-cmp-crit="fast">Быстрее</button>'
+      + '<button class="' + (crit === 'full' ? 'on' : '') + '" data-cmp-crit="full">Выгоднее итого</button></div>'
+      + '<div class="wrap"><table class="cc-cmp"><tr><th>Предложение</th><th>Цена</th><th>Товар ₽</th><th>Доставка</th><th>Карго ₽</th><th>Комиссия ₽</th><th>Итого ₽</th><th>₽/шт</th><th>Срок</th><th>Рейтинг</th></tr>';
+    rows.forEach(function (r) {
+      var o = r.o, c = r.c;
+      h += '<tr' + (r === best ? ' class="best"' : '') + '><td><b>' + esc(o.supplier || 'Поставщик') + '</b><br>' + esc(CT.mpName(o.marketplace)) + (c.origin === 'ru' ? ' · РФ' : ' · Китай') + '</td>'
+        + '<td>' + (N(o.price) > 0 ? fmt(o.price) + ' ' + curSym(o.currency) : '—') + '</td>'
+        + '<td>' + fmt(c.goods) + '</td>'
+        + '<td>' + (c.origin === 'ru' ? (c.rf > 0 ? fmt(c.rf) + ' ₽' : 'включена') : (c.china > 0 ? fmt(o.chinaDelivery) + ' ¥' : '—')) + '</td>'
+        + '<td>' + fmt(c.cargo) + '</td><td>' + fmt(c.comm) + '</td>'
+        + '<td><b>' + fmt(c.total) + '</b></td><td><b>' + fmt(c.per) + '</b></td>'
+        + '<td>' + (c.days ? c.days + ' дн' : '—') + '</td><td>' + (c.rating ? c.rating.toFixed(1) : '—') + '</td></tr>';
+    });
+    h += '</table></div><div class="hintline">Лучшее по выбранному критерию подсвечено. Для России карго и комиссия не начисляются.</div>'
+      + '<div class="btnrow"><button class="btn" id="cmpCsv">' + ic('exp', 13) + 'CSV сравнения</button>'
+      + '<button class="btn" id="cmpCopy">' + ic('doc', 13) + 'Копировать</button>'
+      + '<button class="btn" id="cmpClose">Закрыть</button></div></div>';
+    C.A.open('Сравнение · ' + (item.name || 'Товар'), h);
+    U.$('cmpClose').onclick = C.A.close;
+    function text() {
+      var t = 'Сравнение: ' + (item.name || 'Товар') + '\n';
+      rows.forEach(function (r) {
+        t += '· ' + (r.o.supplier || 'Поставщик') + ' (' + CT.mpName(r.o.marketplace) + ', ' + (r.c.origin === 'ru' ? 'РФ' : 'Китай') + '): '
+          + fmt(r.c.total) + ' ₽ итого, ' + fmt(r.c.per) + ' ₽/шт, срок ' + (r.c.days || '—') + ' дн\n';
+      });
+      t += 'Лучшее: ' + (best.o.supplier || 'Поставщик') + ' — ' + fmt(best.c.total) + ' ₽';
+      return t + C.brand.textFooter();
+    }
+    U.$('cmpCopy').onclick = function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(text()).then(function () { C.fx.toast('Скопировано'); }, function () { C.fx.toast('Скопируйте вручную'); });
+      else C.fx.toast('Скопируйте вручную');
+    };
+    U.$('cmpCsv').onclick = function () {
+      var head = ['Поставщик', 'Площадка', 'Происхождение', 'Цена', 'Валюта', 'Товар ₽', 'Доставка', 'Карго ₽', 'Комиссия ₽', 'Итого ₽', '₽/шт', 'Срок дн', 'Рейтинг', 'Ссылка'];
+      var rr = rows.map(function (r) {
+        return [r.o.supplier || '', CT.mpName(r.o.marketplace), r.c.origin === 'ru' ? 'РФ' : 'Китай', r.o.price || '', r.o.currency || '',
+          fmt(r.c.goods), r.c.origin === 'ru' ? fmt(r.c.rf) + ' ₽' : fmt(r.o.chinaDelivery || 0) + ' ¥', fmt(r.c.cargo), fmt(r.c.comm), fmt(r.c.total), fmt(r.c.per), r.c.days || '', r.c.rating || '', r.o.url || ''];
+      });
+      var txt = C.brand.csvHeader() + [head].concat(rr).map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\n') + C.brand.textFooter();
+      U.download('compare-' + (item.name || 'item') + '.csv', '﻿' + txt, 'text/csv;charset=utf-8');
+      C.fx.toast('CSV сравнения скачан');
+    };
+  };
+
+  /* ---------- фото ---------- */
   function paintPhotos(box, photos, onDel) {
     box.innerHTML = photos.map(function (ph, i) {
       return '<div class="ph"><img src="' + ph + '" alt=""><button type="button" data-ph-del="' + i + '" title="Удалить фото">' + ic('x', 11) + '</button></div>';
     }).join('');
-    box.querySelectorAll('[data-ph-del]').forEach(function (b) {
-      b.onclick = function () { onDel(+b.getAttribute('data-ph-del')); };
-    });
+    box.querySelectorAll('[data-ph-del]').forEach(function (b) { b.onclick = function () { onDel(+b.getAttribute('data-ph-del')); }; });
   }
   function addPhotoFlow(photos, done) {
     if (photos.length >= C.PHOTO_MAX) { C.fx.toast('Максимум ' + C.PHOTO_MAX + ' фото на товар'); return; }
@@ -519,19 +642,16 @@
     inp.click();
   }
 
-  /* ---------- форма товара: создание и редактирование ---------- */
+  /* ---------- форма товара ---------- */
   C.V.cartItemForm = function (id) {
     var item = id ? CT.getItem(id) : null;
     var isNew = !item;
     var photos = item ? (item.photos || []).slice() : [];
-    var gOpts = CT.getGroups().map(function (g) {
-      return '<option value="' + g.id + '"' + (item && item.group === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
-    }).join('');
     var lOpts = CT.getLists().map(function (l) {
       var on = item ? item.list === l.id : l.id === S.cartV2.currentList;
       return '<option value="' + l.id + '"' + (on ? ' selected' : '') + '>' + esc(l.name) + '</option>';
     }).join('');
-
+    var tagList = CT.allTags().map(function (t) { return '<option value="' + esc(t) + '">'; }).join('');
     C.A.open(isNew ? 'Новый товар' : 'Товар · ' + (item.name || 'Без названия'),
       '<div class="cc-form">'
       + '<div><label>Название</label><input id="eName" type="text" value="' + esc(item ? item.name : '') + '" placeholder="Например: кроссовки, размер 42"></div>'
@@ -540,17 +660,13 @@
       + '<div class="r2"><div><label>Цена ¥</label><input id="ePriceCNY" type="number" step="0.01" value="' + esc(item ? (item.priceCNY || '') : '') + '"></div>'
       + '<div><label>Цена ₽</label><input id="ePriceRUB" type="number" step="0.01" value="' + esc(item ? (item.priceRUB || '') : '') + '"></div></div>'
       + '<div><label>Ссылка на товар</label><input id="eUrl" type="url" value="' + esc(item ? (item.marketplaceUrl || '') : '') + '" placeholder="https://…"></div>'
-      + '<div class="r2"><div><label>Группа</label><select id="eGroup">' + gOpts + '</select></div>'
+      + '<div class="r2"><div><label>Хэштеги через запятую</label><input id="eTags" type="text" list="ccTagList" value="' + esc(item ? CT.itemTags(item).join(', ') : '') + '" placeholder="подарок, новое, до 1000"><datalist id="ccTagList">' + tagList + '</datalist></div>'
       + '<div><label>Список</label><select id="eList">' + lOpts + '</select></div></div>'
       + '<div><label>Заметка</label><textarea id="eNote" rows="2">' + esc(item ? (item.note || '') : '') + '</textarea></div>'
       + '<div><label>Фото</label><div class="photos" id="ePhotos"></div>'
-      + '<div class="btnrow"><button class="btn" type="button" id="ePhoto">' + ic('camera', 14) + 'Добавить фото</button>'
-      + (C.P ? '<button class="btn" type="button" id="eParse">' + ic('link', 14) + 'Заполнить по ссылке</button>' : '')
-      + '</div></div>'
+      + '<div class="btnrow"><button class="btn" type="button" id="ePhoto">' + ic('camera', 14) + 'Добавить фото</button></div></div>'
       + '<div class="btnrow"><button class="btn" id="eCancel">Отмена</button>'
-      + '<button class="btn btn-primary" id="eSave">' + ic('check', 14) + (isNew ? 'Создать товар' : 'Сохранить') + '</button></div>'
-      + '</div>');
-
+      + '<button class="btn btn-primary" id="eSave">' + ic('check', 14) + (isNew ? 'Создать товар' : 'Сохранить') + '</button></div></div>');
     function refreshPhotos() {
       paintPhotos(U.$('ePhotos'), photos, function (i) {
         photos.splice(i, 1);
@@ -559,43 +675,19 @@
       });
     }
     refreshPhotos();
-
     U.$('eCancel').onclick = C.A.close;
     U.$('ePhoto').onclick = function () {
       addPhotoFlow(photos, function () {
         if (item) CT.updateItem(item.id, { photos: photos });
-        refreshPhotos();
-        C.fx.toast('Фото добавлено');
+        refreshPhotos(); C.fx.toast('Фото добавлено');
       });
     };
-
     function collect() {
-      return {
-        name: U.$('eName').value.trim(),
-        qty: Math.max(1, parseInt(U.$('eQty').value) || 1),
-        weightTotal: U.$('eWeight').value,
-        priceCNY: U.$('ePriceCNY').value,
-        priceRUB: U.$('ePriceRUB').value,
-        marketplaceUrl: U.$('eUrl').value.trim(),
-        group: U.$('eGroup').value,
-        note: U.$('eNote').value,
-        photos: photos.slice()
-      };
+      return { name: U.$('eName').value.trim(), qty: Math.max(1, parseInt(U.$('eQty').value) || 1),
+        weightTotal: U.$('eWeight').value, priceCNY: U.$('ePriceCNY').value, priceRUB: U.$('ePriceRUB').value,
+        marketplaceUrl: U.$('eUrl').value.trim(), tags: CT.parseTags(U.$('eTags').value),
+        note: U.$('eNote').value, photos: photos.slice() };
     }
-
-    var pb = U.$('eParse');
-    if (pb) pb.onclick = function () {
-      var target = item;
-      if (!target) {
-        var d = collect();
-        target = CT.addItem(Object.assign(d, { name: d.name || 'Товар', list: U.$('eList').value }));
-      } else {
-        CT.updateItem(target.id, collect());
-      }
-      C.A.close();
-      setTimeout(function () { C.P.openUrlParser(target.id); }, 180);
-    };
-
     U.$('eSave').onclick = function () {
       var d = collect();
       if (!d.name) { C.fx.toast('Введите название товара'); U.$('eName').focus(); return; }
@@ -616,115 +708,139 @@
   C.V.cartEditItem = function (id) { C.V.cartItemForm(id); };
   C.V.cartCreateItem = function () { C.V.cartItemForm(null); };
 
-  /* ---------- форма предложения ---------- */
+  /* ---------- форма предложения (только ручной ввод) ---------- */
   C.V.cartAddOffer = function (itemId) {
     var item = CT.getItem(itemId);
     if (!item) return;
     var mp = '<optgroup label="Китай">';
     Object.keys(CT.MARKETPLACES.china).forEach(function (k) {
       var m = CT.MARKETPLACES.china[k];
-      mp += '<option value="' + k + '" data-cur="' + m.currency + '">' + esc(m.name) + '</option>';
+      mp += '<option value="' + k + '" data-cur="' + m.currency + '" data-origin="' + m.origin + '" data-days="' + m.days + '">' + esc(m.name) + '</option>';
     });
     mp += '</optgroup><optgroup label="Россия">';
     Object.keys(CT.MARKETPLACES.russia).forEach(function (k) {
       var m = CT.MARKETPLACES.russia[k];
-      mp += '<option value="' + k + '" data-cur="' + m.currency + '">' + esc(m.name) + '</option>';
+      mp += '<option value="' + k + '" data-cur="' + m.currency + '" data-origin="' + m.origin + '" data-days="' + m.days + '">' + esc(m.name) + '</option>';
     });
     mp += '</optgroup>';
-
     C.A.open('Предложение · ' + (item.name || 'Товар'),
       '<div class="cc-form">'
-      + '<div><label>Маркетплейс</label><select id="oMp"><option value="manual">Ввести вручную</option>' + mp + '</select></div>'
-      + '<div><label>Поставщик</label><input id="oSup" type="text" placeholder="Название магазина или продавца"></div>'
+      + '<div><label>Маркетплейс</label><select id="oMp"><option value="manual" data-cur="CNY" data-origin="cn" data-days="30">Ввести вручную</option>' + mp + '</select></div>'
+      + '<div class="r2"><div><label>Происхождение</label><select id="oOrigin"><option value="cn">Китай (через карго)</option><option value="ru">Россия (без карго)</option></select></div>'
+      + '<div><label>Поставщик</label><input id="oSup" type="text" placeholder="Магазин или продавец"></div></div>'
       + '<div><label>Ссылка</label><input id="oUrl" type="url" placeholder="https://…"></div>'
       + '<div class="r2"><div><label>Цена за всё количество</label><input id="oPrice" type="number" step="0.01"></div>'
-      + '<div><label>Валюта</label><select id="oCur"><option value="CNY">¥ юань</option><option value="RUB">₽ рубль</option><option value="USD">$ доллар</option></select></div></div>'
-      + '<div><label>Доставка по Китаю, ¥</label><input id="oChina" type="number" step="0.01"></div>'
+      + '<div><label>Валюта</label><select id="oCur"><option value="CNY">¥ юань</option><option value="RUB">₽ рубль</option><option value="USD">$ доллар</option><option value="USDT">₮ tether</option></select></div></div>'
+      + '<div class="r3"><div id="wChina"><label>Доставка по Китаю, ¥</label><input id="oChina" type="number" step="0.01"></div>'
+      + '<div id="wRf" style="display:none"><label>Доставка по РФ, ₽</label><input id="oRf" type="number" step="0.01" value="0"></div>'
+      + '<div><label>Срок, дней</label><input id="oDays" type="number" step="1" value="30"></div>'
+      + '<div><label>Рейтинг продавца</label><input id="oRating" type="number" step="0.1" min="0" max="5" placeholder="4.8"></div></div>'
       + '<div><label>Заметка</label><textarea id="oNote" rows="2"></textarea></div>'
       + '<div class="calc" id="oCalc"></div>'
-      + '<div class="btnrow"><button class="btn" id="oCancel">Отмена</button><button class="btn btn-primary" id="oSave">' + ic('plus', 14) + 'Добавить</button></div>'
-      + '</div>');
-
-    function preview() {
-      var c = E.offerCalc(item, {
-        priceCNY: U.$('oCur').value === 'CNY' ? U.$('oPrice').value : '',
-        priceRUB: U.$('oCur').value === 'RUB' ? U.$('oPrice').value : '',
-        chinaDelivery: U.$('oChina').value
-      }, E.cp());
-      U.$('oCalc').innerHTML =
-        '<span>Товар <b>' + fmt(c.goods) + ' ₽</b> · Китай <b>' + fmt(c.china) + ' ₽</b> · Карго <b>' + fmt(c.cargo) + ' ₽</b> · Комиссия <b>' + fmt(c.comm) + ' ₽</b></span>'
-        + '<span>Себестоимость <b>' + fmt(c.total) + ' ₽</b> · <b>' + fmt(c.per) + ' ₽/шт</b></span>';
+      + '<div class="btnrow"><button class="btn" id="oCancel">Отмена</button><button class="btn btn-primary" id="oSave">' + ic('plus', 14) + 'Добавить</button></div></div>');
+    function syncOrigin() {
+      var ru = U.$('oOrigin').value === 'ru';
+      U.$('wChina').style.display = ru ? 'none' : '';
+      U.$('wRf').style.display = ru ? '' : 'none';
+      if (ru && U.$('oCur').value === 'CNY') U.$('oCur').value = 'RUB';
+      preview();
     }
-    ['oPrice', 'oChina', 'oCur'].forEach(function (k) { U.$(k).oninput = preview; U.$(k).onchange = preview; });
-    preview();
-
+    function preview() {
+      var price = parseFloat(U.$('oPrice').value) || 0;
+      var cur = U.$('oCur').value;
+      var r = E.rates(null);
+      var o = { origin: U.$('oOrigin').value, chinaDelivery: U.$('oChina').value, rfDelivery: U.$('oRf').value, days: U.$('oDays').value };
+      if (cur === 'CNY') o.priceCNY = String(price);
+      else if (cur === 'RUB') o.priceRUB = String(price);
+      else if (cur === 'USD') o.priceRUB = String(Math.round(price * r.usd * 100) / 100);
+      else if (cur === 'USDT') o.priceRUB = String(Math.round(price * r.usdt * 100) / 100);
+      var c = E.offerCalc(item, o, E.cp());
+      U.$('oCalc').innerHTML =
+        '<span>Товар <b>' + fmt(c.goods) + ' ₽</b>' + (c.origin === 'cn' ? ' · Китай <b>' + fmt(c.china) + ' ₽</b> · Карго <b>' + fmt(c.cargo) + ' ₽</b> · Комиссия <b>' + fmt(c.comm) + ' ₽</b>' : ' · Доставка РФ <b>' + fmt(c.rf) + ' ₽</b>') + '</span>'
+        + '<span>Себестоимость <b>' + fmt(c.total) + ' ₽</b> · <b>' + fmt(c.per) + ' ₽/шт</b> · срок ' + (N(o.days) || '—') + ' дн</span>';
+    }
+    ['oPrice', 'oChina', 'oRf', 'oDays', 'oCur', 'oOrigin'].forEach(function (k) { U.$(k).oninput = preview; U.$(k).onchange = function () { if (k === 'oOrigin') syncOrigin(); else preview(); }; });
     U.$('oMp').onchange = function () {
       var opt = this.options[this.selectedIndex];
       if (this.value !== 'manual') {
         U.$('oSup').value = opt.textContent.trim();
         U.$('oCur').value = opt.getAttribute('data-cur') || 'CNY';
+        U.$('oOrigin').value = opt.getAttribute('data-origin') || 'cn';
+        U.$('oDays').value = opt.getAttribute('data-days') || 30;
       }
-      preview();
+      syncOrigin();
     };
+    syncOrigin();
     U.$('oCancel').onclick = C.A.close;
     U.$('oSave').onclick = function () {
       var price = parseFloat(U.$('oPrice').value) || 0;
       if (price <= 0) { C.fx.toast('Укажите цену предложения'); U.$('oPrice').focus(); return; }
       CT.addOffer(itemId, {
-        marketplace: U.$('oMp').value,
-        supplier: U.$('oSup').value.trim() || mpName(U.$('oMp').value),
-        url: U.$('oUrl').value.trim(),
-        price: price,
-        currency: U.$('oCur').value,
-        chinaDelivery: parseFloat(U.$('oChina').value) || 0,
-        note: U.$('oNote').value
+        marketplace: U.$('oMp').value, supplier: U.$('oSup').value.trim() || 'Поставщик',
+        url: U.$('oUrl').value.trim(), price: price, currency: U.$('oCur').value,
+        origin: U.$('oOrigin').value, chinaDelivery: parseFloat(U.$('oChina').value) || 0,
+        rfDelivery: parseFloat(U.$('oRf').value) || 0, days: parseInt(U.$('oDays').value) || 0,
+        rating: parseFloat(U.$('oRating').value) || 0, note: U.$('oNote').value
       });
       C.A.close(); C.render(); C.fx.toast('Предложение добавлено');
     };
     setTimeout(function () { var p = U.$('oPrice'); if (p) p.focus(); }, 60);
   };
 
-  /* ---------- управление списками и группами ---------- */
+  /* ---------- управление списками и тегами ---------- */
   C.V.cartManage = function () {
-    var custom = (S.cartV2.customLists || []);
-    var cgroups = (S.cartV2.customGroups || []);
+    var custom = S.cartV2.customLists || [];
+    var tags = CT.allTags();
     var h = '<div class="cc-form"><div class="cc-mgr"><h4>Свои списки</h4>';
     if (!custom.length) h += '<div class="mrow"><span class="nm" style="color:#94a19a">Пока нет своих списков</span></div>';
     custom.forEach(function (l) {
-      h += '<div class="mrow"><span class="nm">' + esc(l.name) + '</span>'
-        + '<button class="btn" data-lren="' + l.id + '" title="Переименовать">' + ic('edit', 12) + '</button>'
-        + '<button class="btn" data-ldel="' + l.id + '" title="Удалить">' + ic('trash', 12) + '</button></div>';
+      h += '<div class="mrow"><span class="nm">' + esc(l.name) + '</span><button class="btn" data-lren="' + l.id + '" title="Переименовать">' + ic('edit', 12) + '</button><button class="btn" data-ldel="' + l.id + '" title="Удалить">' + ic('trash', 12) + '</button></div>';
     });
-    h += '<div class="btnrow"><button class="btn" id="mNewList">' + ic('plus', 13) + 'Новый список</button></div>';
-    h += '<h4>Свои группы</h4>';
-    if (!cgroups.length) h += '<div class="mrow"><span class="nm" style="color:#94a19a">Пока нет своих групп</span></div>';
-    cgroups.forEach(function (g) {
-      h += '<div class="mrow"><span class="nm">' + esc(g.name) + '</span>'
-        + '<button class="btn" data-gren="' + g.id + '" title="Переименовать">' + ic('edit', 12) + '</button>'
-        + '<button class="btn" data-gdel="' + g.id + '" title="Удалить">' + ic('trash', 12) + '</button></div>';
+    h += '<div class="btnrow"><button class="btn" id="mNewList">' + ic('plus', 13) + 'Новый список</button></div><h4>Хэштеги в использовании</h4>';
+    if (!tags.length) h += '<div class="mrow"><span class="nm" style="color:#94a19a">Теги появятся, когда вы добавите их товарам</span></div>';
+    tags.forEach(function (t) {
+      h += '<div class="mrow"><span class="nm">#' + esc(t) + '</span><button class="btn" data-tren="' + esc(t) + '" title="Переименовать во всех товарах">' + ic('edit', 12) + '</button><button class="btn" data-tdel="' + esc(t) + '" title="Удалить тег из всех товаров">' + ic('trash', 12) + '</button></div>';
     });
-    h += '<div class="btnrow"><button class="btn" id="mNewGroup">' + ic('plus', 13) + 'Новая группа</button></div></div></div>';
-    C.A.open('Списки и группы', h);
-
+    h += '</div></div>';
+    C.A.open('Списки и хэштеги', h);
     U.$('mNewList').onclick = function () { C.A.close(); CT.addList(); };
-    U.$('mNewGroup').onclick = function () { C.A.close(); CT.addGroup(); };
-    U.$('dBody').querySelectorAll('[data-lren]').forEach(function (b) {
-      b.onclick = function () { CT.renameList(b.getAttribute('data-lren')); C.V.cartManage(); };
-    });
-    U.$('dBody').querySelectorAll('[data-ldel]').forEach(function (b) {
-      b.onclick = function () { if (CT.removeList(b.getAttribute('data-ldel'))) C.V.cartManage(); };
-    });
-    U.$('dBody').querySelectorAll('[data-gren]').forEach(function (b) {
+    U.$('dBody').querySelectorAll('[data-lren]').forEach(function (b) { b.onclick = function () { CT.renameList(b.getAttribute('data-lren')); C.V.cartManage(); }; });
+    U.$('dBody').querySelectorAll('[data-ldel]').forEach(function (b) { b.onclick = function () { if (CT.removeList(b.getAttribute('data-ldel'))) C.V.cartManage(); }; });
+    U.$('dBody').querySelectorAll('[data-tren]').forEach(function (b) {
       b.onclick = function () {
-        var g = (S.cartV2.customGroups || []).find(function (x) { return x.id === b.getAttribute('data-gren'); });
-        if (!g) return;
-        var nm = prompt('Название группы', g.name);
-        if (nm && nm.trim()) { g.name = nm.trim(); CT.save(); C.render(); C.V.cartManage(); }
+        var old = b.getAttribute('data-tren');
+        var nw = prompt('Новое имя тега', old); if (!nw || !nw.trim()) return;
+        nw = nw.trim().replace(/^#/, '');
+        S.cartV2.items.forEach(function (it) {
+          var t = CT.itemTags(it); var i = t.indexOf(old);
+          if (i >= 0) { t[i] = nw; it.tags = t.filter(function (x, j, a) { return a.indexOf(x) === j; }); }
+        });
+        CT.save(); C.render(); C.V.cartManage();
       };
     });
-    U.$('dBody').querySelectorAll('[data-gdel]').forEach(function (b) {
-      b.onclick = function () { if (CT.removeGroup(b.getAttribute('data-gdel'))) C.V.cartManage(); };
+    U.$('dBody').querySelectorAll('[data-tdel]').forEach(function (b) {
+      b.onclick = function () {
+        var t = b.getAttribute('data-tdel');
+        if (!confirm('Удалить тег «' + t + '» из всех товаров?')) return;
+        S.cartV2.items.forEach(function (it) { it.tags = CT.itemTags(it).filter(function (x) { return x !== t; }); });
+        if (S.cartV2.currentTag === t) S.cartV2.currentTag = null;
+        CT.save(); C.render(); C.V.cartManage();
+      };
     });
+  };
+
+  C.V.cartFabMenu = function () {
+    C.A.open('Быстрое действие',
+      '<div class="cc-form"><div class="btnrow" style="flex-direction:column">'
+      + '<button class="btn btn-primary" id="fabNew" style="min-height:44px">' + ic('plus', 15) + 'Новый товар вручную</button>'
+      + '<button class="btn" id="fabList" style="min-height:44px">' + ic('list', 15) + 'Новый список</button>'
+      + '<button class="btn" id="fabImport" style="min-height:44px">' + ic('imp', 15) + 'Импорт CSV</button>'
+      + '<button class="btn" id="fabQuick" style="min-height:44px">' + ic('arrow', 15) + 'Быстрый расчёт товара</button>'
+      + '</div></div>');
+    U.$('fabNew').onclick = function () { C.A.close(); setTimeout(function () { C.V.cartCreateItem(); }, 150); };
+    U.$('fabList').onclick = function () { C.A.close(); CT.addList(); };
+    U.$('fabImport').onclick = function () { C.A.close(); CT.importFromFile(); };
+    U.$('fabQuick').onclick = function () { C.A.close(); S.view = 'goods'; C.store.persist(); C.render(); };
   };
 
   /* ---------- операции с отменой ---------- */
@@ -739,30 +855,22 @@
     ids.forEach(function (id) { if (S.cartSel) delete S.cartSel[id]; });
     CT.save(); C.render();
     C.fx.toast(saved.length === 1 ? 'Товар удалён' : 'Удалено товаров: ' + saved.length, function () {
-      saved.sort(function (a, b) { return a.idx - b.idx; }).forEach(function (s) {
-        S.cartV2.items.splice(Math.min(s.idx, S.cartV2.items.length), 0, s.item);
-      });
+      saved.sort(function (a, b) { return a.idx - b.idx; }).forEach(function (s) { S.cartV2.items.splice(Math.min(s.idx, S.cartV2.items.length), 0, s.item); });
       CT.save(); C.render();
     });
   }
-
   function moveWithUndo(ids, to) {
     var prev = [];
-    ids.forEach(function (id) {
-      var it = CT.getItem(id);
-      if (it && it.list !== to) { prev.push({ id: id, list: it.list }); CT.moveItemToList(id, to); }
-    });
+    ids.forEach(function (id) { var it = CT.getItem(id); if (it && it.list !== to) { prev.push({ id: id, list: it.list }); CT.moveItemToList(id, to); } });
     if (!prev.length) { C.render(); return; }
     var list = CT.getList(to);
-    S.cartV2.currentList = to;
-    S.cartSel = {};
+    S.cartV2.currentList = to; S.cartSel = {};
     CT.save(); C.render();
     C.fx.toast((prev.length === 1 ? 'Перемещено' : 'Перемещено товаров: ' + prev.length) + ' в «' + (list ? list.name : to) + '»', function () {
       prev.forEach(function (p) { CT.moveItemToList(p.id, p.list); });
       CT.save(); C.render();
     });
   }
-
   function reorderWithUndo(ids, beforeId) {
     var snapshot = S.cartV2.items.slice();
     var dragged = snapshot.filter(function (x) { return ids.indexOf(String(x.id)) >= 0; });
@@ -773,10 +881,7 @@
     S.cartV2.items = rest.slice(0, at).concat(dragged, rest.slice(at));
     S.cartSort = 'manual';
     CT.save(); C.render();
-    C.fx.toast('Порядок изменён', function () {
-      S.cartV2.items = snapshot;
-      CT.save(); C.render();
-    });
+    C.fx.toast('Порядок изменён', function () { S.cartV2.items = snapshot; CT.save(); C.render(); });
   }
 
   /* ---------- перетаскивание ---------- */
@@ -793,102 +898,105 @@
     dragIds = (sel.length > 1 && sel.indexOf(String(id)) >= 0) ? sel : [String(id)];
     var card = grip.closest('.cc-card');
     if (card) card.classList.add('dragging');
-    try {
-      e.dataTransfer.setData('text/plain', dragIds.join(','));
-      e.dataTransfer.effectAllowed = 'move';
-      if (card) e.dataTransfer.setDragImage(card, 24, 24);
-    } catch (err) {}
+    try { e.dataTransfer.setData('text/plain', dragIds.join(',')); e.dataTransfer.effectAllowed = 'move'; if (card) e.dataTransfer.setDragImage(card, 24, 24); } catch (err) {}
   }, true);
-
   document.addEventListener('dragend', function () {
     dragIds = [];
     document.querySelectorAll('.cc-card.dragging').forEach(function (el) { el.classList.remove('dragging'); });
     clearDropMarks();
   }, true);
-
   document.addEventListener('dragover', function (e) {
     if (!dragIds.length) return;
     var t = e.target;
     var tab = t.closest && t.closest('.cc-tab');
     var card = t.closest && t.closest('.cc-card');
     clearDropMarks();
-    if (tab) {
-      e.preventDefault(); e.dataTransfer.dropEffect = 'move'; tab.classList.add('drop');
-    } else if (card && dragIds.indexOf(card.getAttribute('data-item')) < 0) {
-      e.preventDefault(); e.dataTransfer.dropEffect = 'move'; card.classList.add('drop-before');
-    }
+    if (tab) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; tab.classList.add('drop'); }
+    else if (card && dragIds.indexOf(card.getAttribute('data-item')) < 0) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; card.classList.add('drop-before'); }
   }, true);
-
   document.addEventListener('drop', function (e) {
     if (!dragIds.length) return;
     var t = e.target;
     var tab = t.closest && t.closest('.cc-tab');
     var card = t.closest && t.closest('.cc-card');
-    var ids = dragIds.slice();
-    dragIds = [];
-    clearDropMarks();
-    if (tab) {
-      e.preventDefault();
-      moveWithUndo(ids, tab.getAttribute('data-list'));
-    } else if (card && ids.indexOf(card.getAttribute('data-item')) < 0) {
-      e.preventDefault();
-      reorderWithUndo(ids, card.getAttribute('data-item'));
-    }
+    var ids = dragIds.slice(); dragIds = []; clearDropMarks();
+    if (tab) { e.preventDefault(); moveWithUndo(ids, tab.getAttribute('data-list')); }
+    else if (card && ids.indexOf(card.getAttribute('data-item')) < 0) { e.preventDefault(); reorderWithUndo(ids, card.getAttribute('data-item')); }
   }, true);
 
-  /* ---------- делегированные обработчики ---------- */
-  if (!C.__ccCartUIv5) {
-    C.__ccCartUIv5 = true;
+  /* ---------- inline-правка ---------- */
+  function startInline(span) {
+    var id = span.getAttribute('data-id');
+    var kind = span.getAttribute('data-inline');
+    var item = CT.getItem(id); if (!item) return;
+    var cur = kind === 'qty' ? (parseInt(item.qty) || 1) : (function () { var b = CT.getBestOffer(id); return b ? N(b.offer.price) : 0; })();
+    var inp = document.createElement('input');
+    inp.type = 'number'; inp.step = kind === 'qty' ? '1' : '0.01'; inp.min = kind === 'qty' ? '1' : '0';
+    inp.className = 'cc-inline'; inp.value = cur;
+    span.replaceWith(inp); inp.focus(); inp.select();
+    var done = false;
+    function commit(ok) {
+      if (done) return; done = true;
+      var v = parseFloat(inp.value);
+      if (ok && isFinite(v) && v > 0) {
+        if (kind === 'qty') CT.updateItem(id, { qty: Math.max(1, Math.round(v)) });
+        else {
+          var b = CT.getBestOffer(id);
+          if (b && b.offer.id) CT.updateOffer(id, b.offer.id, { price: v });
+          else CT.updateItem(id, N(item.priceCNY) > 0 ? { priceCNY: String(v) } : { priceRUB: String(v) });
+        }
+        C.fx.toast(kind === 'qty' ? 'Количество обновлено' : 'Цена обновлена');
+      }
+      C.render();
+    }
+    inp.addEventListener('blur', function () { commit(true); });
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); commit(true); }
+      if (e.key === 'Escape') { e.preventDefault(); commit(false); }
+    });
+  }
 
+  /* ---------- делегированные обработчики ---------- */
+  if (!C.__ccCartUIv7) {
+    C.__ccCartUIv7 = true;
     document.addEventListener('click', function (e) {
       var t = e.target;
-      if (!t.closest || !t.closest('.cc-cart')) return;
-
+      var inCart = t.closest && t.closest('.cc-cart');
+      var inDrawer = t.closest && t.closest('#drawer');
+      if (!inCart && !inDrawer) return;
+      if (inDrawer) {
+        var cr = t.closest('[data-cmp-crit]');
+        if (cr) { S.cartV2.cmpCrit = cr.getAttribute('data-cmp-crit'); CT.save(); var id = S.cartV2.cmpItem; if (id) C.V.cartCompare(id); return; }
+        return;
+      }
+      var inl = t.closest('[data-inline]');
+      if (inl && inl.tagName !== 'INPUT') { startInline(inl); return; }
       var mode = t.closest('[data-mode]');
       if (mode) { CT.setMode(mode.getAttribute('data-mode')); return; }
-
       var colb = t.closest('[data-cols-set]');
-      if (colb) {
-        S.cartV2.cols = colb.getAttribute('data-cols-set');
-        CT.save(); C.render(); return;
-      }
-
+      if (colb) { S.cartV2.cols = colb.getAttribute('data-cols-set'); CT.save(); C.render(); return; }
       var tab = t.closest('[data-list]');
-      if (tab) {
-        S.cartV2.currentList = tab.getAttribute('data-list');
-        S.cartSel = {}; CT.save(); C.render(); return;
-      }
-
-      var chip = t.closest('[data-group]');
-      if (chip) {
-        var g = chip.getAttribute('data-group');
-        S.cartV2.currentGroup = g || null;
-        CT.save(); C.render(); return;
-      }
-
+      if (tab) { S.cartV2.currentList = tab.getAttribute('data-list'); S.cartSel = {}; CT.save(); C.render(); return; }
+      var chip = t.closest('[data-tag]');
+      if (chip) { var tg = chip.getAttribute('data-tag'); S.cartV2.currentTag = tg || null; CT.save(); C.render(); return; }
       var act = t.closest('[data-act]');
       if (act) {
         var a = act.getAttribute('data-act');
         if (a === 'newitem') C.V.cartCreateItem();
+        else if (a === 'fab') C.V.cartFabMenu();
         else if (a === 'import') CT.importFromFile();
-        else if (a === 'parser' && C.P) C.P.openUrlParser(null);
         else if (a === 'newlist') CT.addList();
-        else if (a === 'newgroup') CT.addGroup();
         else if (a === 'manage') C.V.cartManage();
         else if (a === 'goquick') { S.view = 'goods'; C.store.persist(); C.render(); }
-        else if (a === 'resetfilter') { S.cartQ = ''; S.cartV2.currentGroup = null; CT.save(); C.render(); }
+        else if (a === 'resetfilter') { S.cartQ = ''; S.cartV2.currentTag = null; S.cartV2.filter = 'all'; CT.save(); C.render(); }
         else if (a === 'selnone') { S.cartSel = {}; C.render(); }
         else if (a === 'bulkdel') removeWithUndo(selectedIds());
         else if (a === 'makebox') CT.createBoxFromList(S.cartV2.currentList);
         else if (a === 'buyer') { if (C.B) C.B.openDialog(S.cartV2.currentList); else CT.buyerRequest(S.cartV2.currentList); }
         else if (a === 'csv') CT.exportList(S.cartV2.currentList);
-        else if (a === 'clearlist') {
-          var ids = CT.getItemsInList(S.cartV2.currentList).map(function (i) { return String(i.id); });
-          if (ids.length) removeWithUndo(ids);
-        }
+        else if (a === 'clearlist') { var ids = CT.getItemsInList(S.cartV2.currentList).map(function (i) { return String(i.id); }); if (ids.length) removeWithUndo(ids); }
         return;
       }
-
       var tog = t.closest('[data-toggle]');
       if (tog) {
         var id = tog.getAttribute('data-toggle');
@@ -897,48 +1005,42 @@
         var box = U.$('offers-' + id);
         if (box) box.style.display = S.cartV2.openOffers[id] ? 'grid' : 'none';
         tog.classList.toggle('open', !!S.cartV2.openOffers[id]);
-        CT.save();
-        return;
+        CT.save(); return;
       }
-
+      var cmp = t.closest('[data-compare]');
+      if (cmp) { S.cartV2.cmpItem = cmp.getAttribute('data-compare'); CT.save(); C.V.cartCompare(S.cartV2.cmpItem); return; }
       var ed = t.closest('[data-edit]');
       if (ed) { C.V.cartItemForm(ed.getAttribute('data-edit')); return; }
-
       var ao = t.closest('[data-addoffer]');
       if (ao) { C.V.cartAddOffer(ao.getAttribute('data-addoffer')); return; }
-
+      var dup = t.closest('[data-dup]');
+      if (dup) {
+        var src = CT.getItem(dup.getAttribute('data-dup'));
+        if (src) {
+          CT.addItem({ name: src.name + ' (копия)', qty: src.qty, weightTotal: src.weightTotal, priceCNY: src.priceCNY, priceRUB: src.priceRUB, note: src.note, marketplaceUrl: src.marketplaceUrl, photos: (src.photos || []).slice(), tags: CT.itemTags(src).slice(), offers: JSON.parse(JSON.stringify(src.offers || [])), list: src.list, group: src.group });
+          C.render(); C.fx.toast('Товар продублирован');
+        }
+        return;
+      }
       var ag = t.closest('[data-again]');
       if (ag) {
-        var src = CT.getItem(ag.getAttribute('data-again'));
-        if (src) {
-          CT.addItem({
-            name: src.name, qty: src.qty, weightTotal: src.weightTotal,
-            priceCNY: src.priceCNY, priceRUB: src.priceRUB, note: src.note,
-            marketplaceUrl: src.marketplaceUrl, photos: (src.photos || []).slice(),
-            offers: JSON.parse(JSON.stringify(src.offers || [])),
-            list: 'want', group: src.group
-          });
-          S.cartV2.currentList = 'want';
-          CT.save(); C.render();
+        var s2 = CT.getItem(ag.getAttribute('data-again'));
+        if (s2) {
+          CT.addItem({ name: s2.name, qty: s2.qty, weightTotal: s2.weightTotal, priceCNY: s2.priceCNY, priceRUB: s2.priceRUB, note: s2.note, marketplaceUrl: s2.marketplaceUrl, photos: (s2.photos || []).slice(), tags: CT.itemTags(s2).slice(), offers: JSON.parse(JSON.stringify(s2.offers || [])), list: 'want', group: s2.group });
+          S.cartV2.currentList = 'want'; CT.save(); C.render();
           C.fx.toast('Товар добавлен в «Хочу» — обновите цену перед заказом');
         }
         return;
       }
-
       var odel = t.closest('[data-offer-del]');
       if (odel) {
         var parts = odel.getAttribute('data-offer-del').split(':');
         var it = CT.getItem(parts[0]);
         var off = it && (it.offers || []).find(function (o) { return String(o.id) === parts[1]; });
-        CT.removeOffer(parts[0], parts[1]);
-        C.render();
-        C.fx.toast('Предложение удалено', off ? function () {
-          var item2 = CT.getItem(parts[0]);
-          if (item2) { item2.offers = item2.offers || []; item2.offers.push(off); CT.save(); C.render(); }
-        } : null);
+        CT.removeOffer(parts[0], parts[1]); C.render();
+        C.fx.toast('Предложение удалено', off ? function () { var i2 = CT.getItem(parts[0]); if (i2) { i2.offers.push(off); CT.save(); C.render(); } } : null);
         return;
       }
-
       var del = t.closest('[data-del]');
       if (del) { removeWithUndo([del.getAttribute('data-del')]); return; }
     }, true);
@@ -946,115 +1048,38 @@
     document.addEventListener('change', function (e) {
       var t = e.target;
       if (!t.closest || !t.closest('.cc-cart')) return;
-
-      if (t.id === 'ccSelAll') {
-        S.cartSel = S.cartSel || {};
-        var on = t.checked;
-        viewItems().forEach(function (i) { S.cartSel[i.id] = on; });
-        C.render(); return;
-      }
-
+      if (t.id === 'ccSelAll') { S.cartSel = S.cartSel || {}; var on = t.checked; viewItems().forEach(function (i) { S.cartSel[i.id] = on; }); C.render(); return; }
       var sel = t.closest('[data-cart-sel]');
-      if (sel) {
-        S.cartSel = S.cartSel || {};
-        S.cartSel[sel.getAttribute('data-cart-sel')] = sel.checked;
-        C.render(); return;
-      }
-
+      if (sel) { S.cartSel = S.cartSel || {}; S.cartSel[sel.getAttribute('data-cart-sel')] = sel.checked; C.render(); return; }
       if (t.id === 'ccBulkMove' && t.value) { moveWithUndo(selectedIds(), t.value); return; }
-
       var mv = t.closest('[data-move]');
       if (mv && mv.value) { moveWithUndo([mv.getAttribute('data-move')], mv.value); return; }
-
       if (t.id === 'cartSortSelect') { S.cartSort = t.value; C.render(); return; }
+      if (t.id === 'cartFilterSelect') { S.cartV2.filter = t.value; CT.save(); C.render(); return; }
+      var cp = t.closest('[data-cp]');
+      if (cp) {
+        var k = cp.getAttribute('data-cp');
+        if (k === 'commBase') { S.settings.cart = S.settings.cart || {}; S.settings.cart.commBase = cp.value; C.store.persist(); }
+        else E.setCp(k, parseFloat(cp.value) || 0);
+        C.render(); return;
+      }
     }, true);
 
     document.addEventListener('input', function (e) {
       if (e.target.id === 'cartSearch') {
         S.cartQ = e.target.value;
         C.render();
-        setTimeout(function () {
-          var inp = U.$('cartSearch');
-          if (inp) { inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (err) {} }
-        }, 0);
+        setTimeout(function () { var inp = U.$('cartSearch'); if (inp) { inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (err) {} } }, 0);
       }
     }, true);
+
+    document.addEventListener('keydown', function (e) {
+      if (S.view !== 'cart') return;
+      var tag = (e.target.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
+      if (e.key === '/') { e.preventDefault(); var s = U.$('cartSearch'); if (s) s.focus(); }
+      else if (e.key === 'n' || e.key === 'т') { e.preventDefault(); C.V.cartCreateItem(); }
+      else if (e.key === 'Escape') { C.A.close(); }
+    }, true);
   }
-
-})(window.CC);
-/* --- дополнение v6: форма предложения считает USD и USDT по курсам настроек --- */
-(function (C) {
-  "use strict";
-  var U = C.U, E = C.E, CT = C.CT, esc = U.esc, fmt = U.fmt;
-
-  C.V.cartAddOffer = function (itemId) {
-    var item = CT.getItem(itemId);
-    if (!item) return;
-    var mp = '<optgroup label="Китай">';
-    Object.keys(CT.MARKETPLACES.china).forEach(function (k) {
-      var m = CT.MARKETPLACES.china[k];
-      mp += '<option value="' + k + '" data-cur="' + m.currency + '">' + esc(m.name) + '</option>';
-    });
-    mp += '</optgroup><optgroup label="Россия">';
-    Object.keys(CT.MARKETPLACES.russia).forEach(function (k) {
-      var m = CT.MARKETPLACES.russia[k];
-      mp += '<option value="' + k + '" data-cur="' + m.currency + '">' + esc(m.name) + '</option>';
-    });
-    mp += '</optgroup>';
-
-    C.A.open('Предложение · ' + (item.name || 'Товар'),
-      '<div class="cc-form">'
-      + '<div><label>Маркетплейс</label><select id="oMp"><option value="manual">Ввести вручную</option>' + mp + '</select></div>'
-      + '<div><label>Поставщик</label><input id="oSup" type="text" placeholder="Название магазина или продавца"></div>'
-      + '<div><label>Ссылка</label><input id="oUrl" type="url" placeholder="https://…"></div>'
-      + '<div class="r2"><div><label>Цена за всё количество</label><input id="oPrice" type="number" step="0.01"></div>'
-      + '<div><label>Валюта</label><select id="oCur"><option value="CNY">¥ юань</option><option value="RUB">₽ рубль</option><option value="USD">$ доллар</option><option value="USDT">₮ tether</option></select></div></div>'
-      + '<div><label>Доставка по Китаю, ¥</label><input id="oChina" type="number" step="0.01"></div>'
-      + '<div><label>Заметка</label><textarea id="oNote" rows="2"></textarea></div>'
-      + '<div class="calc" id="oCalc"></div>'
-      + '<div class="btnrow"><button class="btn" id="oCancel">Отмена</button><button class="btn btn-primary" id="oSave">Добавить</button></div>'
-      + '</div>');
-
-    function preview() {
-      var price = parseFloat(U.$('oPrice').value) || 0;
-      var cur = U.$('oCur').value;
-      var r = E.rates(null);
-      var o = { chinaDelivery: U.$('oChina').value };
-      if (cur === 'CNY') o.priceCNY = String(price);
-      else if (cur === 'RUB') o.priceRUB = String(price);
-      else if (cur === 'USD') o.priceRUB = String(Math.round(price * r.usd * 100) / 100);
-      else if (cur === 'USDT') o.priceRUB = String(Math.round(price * r.usdt * 100) / 100);
-      var c = E.offerCalc(item, o, E.cp());
-      U.$('oCalc').innerHTML =
-        '<span>Товар <b>' + fmt(c.goods) + ' ₽</b> · Китай <b>' + fmt(c.china) + ' ₽</b> · Карго <b>' + fmt(c.cargo) + ' ₽</b> · Комиссия <b>' + fmt(c.comm) + ' ₽</b></span>'
-        + '<span>Себестоимость <b>' + fmt(c.total) + ' ₽</b> · <b>' + fmt(c.per) + ' ₽/шт</b></span>';
-    }
-    ['oPrice', 'oChina', 'oCur'].forEach(function (k) { U.$(k).oninput = preview; U.$(k).onchange = preview; });
-    preview();
-
-    U.$('oMp').onchange = function () {
-      var opt = this.options[this.selectedIndex];
-      if (this.value !== 'manual') {
-        U.$('oSup').value = opt.textContent.trim();
-        U.$('oCur').value = opt.getAttribute('data-cur') || 'CNY';
-      }
-      preview();
-    };
-    U.$('oCancel').onclick = C.A.close;
-    U.$('oSave').onclick = function () {
-      var price = parseFloat(U.$('oPrice').value) || 0;
-      if (price <= 0) { C.fx.toast('Укажите цену предложения'); U.$('oPrice').focus(); return; }
-      CT.addOffer(itemId, {
-        marketplace: U.$('oMp').value,
-        supplier: U.$('oSup').value.trim() || 'Поставщик',
-        url: U.$('oUrl').value.trim(),
-        price: price,
-        currency: U.$('oCur').value,
-        chinaDelivery: parseFloat(U.$('oChina').value) || 0,
-        note: U.$('oNote').value
-      });
-      C.A.close(); C.render(); C.fx.toast('Предложение добавлено');
-    };
-    setTimeout(function () { var p = U.$('oPrice'); if (p) p.focus(); }, 60);
-  };
 })(window.CC);
