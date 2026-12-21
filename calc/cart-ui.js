@@ -982,3 +982,79 @@
   }
 
 })(window.CC);
+/* --- дополнение v6: форма предложения считает USD и USDT по курсам настроек --- */
+(function (C) {
+  "use strict";
+  var U = C.U, E = C.E, CT = C.CT, esc = U.esc, fmt = U.fmt;
+
+  C.V.cartAddOffer = function (itemId) {
+    var item = CT.getItem(itemId);
+    if (!item) return;
+    var mp = '<optgroup label="Китай">';
+    Object.keys(CT.MARKETPLACES.china).forEach(function (k) {
+      var m = CT.MARKETPLACES.china[k];
+      mp += '<option value="' + k + '" data-cur="' + m.currency + '">' + esc(m.name) + '</option>';
+    });
+    mp += '</optgroup><optgroup label="Россия">';
+    Object.keys(CT.MARKETPLACES.russia).forEach(function (k) {
+      var m = CT.MARKETPLACES.russia[k];
+      mp += '<option value="' + k + '" data-cur="' + m.currency + '">' + esc(m.name) + '</option>';
+    });
+    mp += '</optgroup>';
+
+    C.A.open('Предложение · ' + (item.name || 'Товар'),
+      '<div class="cc-form">'
+      + '<div><label>Маркетплейс</label><select id="oMp"><option value="manual">Ввести вручную</option>' + mp + '</select></div>'
+      + '<div><label>Поставщик</label><input id="oSup" type="text" placeholder="Название магазина или продавца"></div>'
+      + '<div><label>Ссылка</label><input id="oUrl" type="url" placeholder="https://…"></div>'
+      + '<div class="r2"><div><label>Цена за всё количество</label><input id="oPrice" type="number" step="0.01"></div>'
+      + '<div><label>Валюта</label><select id="oCur"><option value="CNY">¥ юань</option><option value="RUB">₽ рубль</option><option value="USD">$ доллар</option><option value="USDT">₮ tether</option></select></div></div>'
+      + '<div><label>Доставка по Китаю, ¥</label><input id="oChina" type="number" step="0.01"></div>'
+      + '<div><label>Заметка</label><textarea id="oNote" rows="2"></textarea></div>'
+      + '<div class="calc" id="oCalc"></div>'
+      + '<div class="btnrow"><button class="btn" id="oCancel">Отмена</button><button class="btn btn-primary" id="oSave">Добавить</button></div>'
+      + '</div>');
+
+    function preview() {
+      var price = parseFloat(U.$('oPrice').value) || 0;
+      var cur = U.$('oCur').value;
+      var r = E.rates(null);
+      var o = { chinaDelivery: U.$('oChina').value };
+      if (cur === 'CNY') o.priceCNY = String(price);
+      else if (cur === 'RUB') o.priceRUB = String(price);
+      else if (cur === 'USD') o.priceRUB = String(Math.round(price * r.usd * 100) / 100);
+      else if (cur === 'USDT') o.priceRUB = String(Math.round(price * r.usdt * 100) / 100);
+      var c = E.offerCalc(item, o, E.cp());
+      U.$('oCalc').innerHTML =
+        '<span>Товар <b>' + fmt(c.goods) + ' ₽</b> · Китай <b>' + fmt(c.china) + ' ₽</b> · Карго <b>' + fmt(c.cargo) + ' ₽</b> · Комиссия <b>' + fmt(c.comm) + ' ₽</b></span>'
+        + '<span>Себестоимость <b>' + fmt(c.total) + ' ₽</b> · <b>' + fmt(c.per) + ' ₽/шт</b></span>';
+    }
+    ['oPrice', 'oChina', 'oCur'].forEach(function (k) { U.$(k).oninput = preview; U.$(k).onchange = preview; });
+    preview();
+
+    U.$('oMp').onchange = function () {
+      var opt = this.options[this.selectedIndex];
+      if (this.value !== 'manual') {
+        U.$('oSup').value = opt.textContent.trim();
+        U.$('oCur').value = opt.getAttribute('data-cur') || 'CNY';
+      }
+      preview();
+    };
+    U.$('oCancel').onclick = C.A.close;
+    U.$('oSave').onclick = function () {
+      var price = parseFloat(U.$('oPrice').value) || 0;
+      if (price <= 0) { C.fx.toast('Укажите цену предложения'); U.$('oPrice').focus(); return; }
+      CT.addOffer(itemId, {
+        marketplace: U.$('oMp').value,
+        supplier: U.$('oSup').value.trim() || 'Поставщик',
+        url: U.$('oUrl').value.trim(),
+        price: price,
+        currency: U.$('oCur').value,
+        chinaDelivery: parseFloat(U.$('oChina').value) || 0,
+        note: U.$('oNote').value
+      });
+      C.A.close(); C.render(); C.fx.toast('Предложение добавлено');
+    };
+    setTimeout(function () { var p = U.$('oPrice'); if (p) p.focus(); }, 60);
+  };
+})(window.CC);
