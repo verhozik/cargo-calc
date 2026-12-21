@@ -99,6 +99,16 @@ label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-t
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .kv:last-child{border-bottom:none}
 .kv b{color:var(--green-d);font-variant-numeric:tabular-nums;text-align:right}
+.rebillrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rs);background:var(--surface)}
+.rebillrow .tx{flex:1;min-width:150px}
+.rebillrow .tx b{display:block;font-size:13px;color:var(--ink)}
+.rebillrow .tx p{margin:2px 0 0;font-size:11.5px;color:var(--ink3)}
+.prefrow{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line)}
+.prefrow:last-child{border-bottom:none}
+.prefrow .tx{flex:1;min-width:0}
+.prefrow .tx b{display:block;font-size:13px;color:var(--ink)}
+.prefrow .tx p{margin:3px 0 0;font-size:12px;color:var(--ink3)}
+.prefrow .ctl{flex:none;display:flex;align-items:center;gap:8px;padding-top:2px}
 .subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .subnav a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);text-decoration:none;font-weight:600;font-size:12px;transition:all .15s}
 .subnav a:hover{color:var(--green-d);border-color:var(--green);background:var(--green-s)}
@@ -212,8 +222,6 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
       <div class="meta"><span id="pSince"></span><span id="pBadge"></span></div>
     </div>
     <div class="sp">
-      <button class="btn sec sm" id="themeBtn">Тёмная тема</button>
-      <button class="btn sec sm" id="motionBtn">Меньше анимации</button>
       <button class="btn dgr sm" id="logoutBtn">Выйти</button>
     </div>
   </div>
@@ -235,17 +243,23 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
           <div style="flex:1">
             <div class="kv"><span>Тариф</span><b id="subPlan">—</b></div>
             <div class="kv"><span>Действует до</span><b id="subUntil">—</b></div>
-            <div class="kv"><span>Автосписание</span><b id="subRenew">—</b></div>
             <div class="kv" id="subNextRow" style="display:none"><span>Следующее списание</span><b id="subNext">—</b></div>
           </div>
         </div>
         <div class="ringcap" id="ringCaption"></div>
+        <div class="rebillrow">
+          <div class="tx">
+            <b>Автосписание</b>
+            <p id="rebillHint">—</p>
+          </div>
+          <span class="badge idle" id="rebillBadge">—</span>
+        </div>
+        <div style="display:grid;gap:8px;margin-top:10px">
+          <button class="btn" id="btnRebill">Включить автосписание</button>
+          <button class="btn sec" id="btnPay">Оформить / продлить подписку</button>
+        </div>
         <div id="trialNote"></div>
         <div id="subLifecycle"></div>
-        <div style="display:grid;gap:8px;margin-top:12px">
-          <button class="btn" id="btnPay">Оформить / продлить</button>
-          <button class="btn dgr" id="btnCancel" style="display:none">Отключить автосписание</button>
-        </div>
       </div>
       <div class="card">
         <h3>Операции</h3>
@@ -263,10 +277,24 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
         </div>
       </div>
       <div class="card">
-        <h3>Предпочтения</h3>
-        <div class="tgl"><span class="switch"><input type="checkbox" id="pollTgl" checked><i></i></span> Автообновление статуса подписки</div>
-        <div class="tgl"><span class="switch"><input type="checkbox" id="compactTgl"><i></i></span> Компактные таблицы</div>
-        <p style="font-size:12px;color:var(--ink3);margin:8px 0 0">Статус проверяется при возврате с оплаты, при фокусе вкладки и раз в минуту, пока включено автообновление. Тема совпадает с темой калькулятора.</p>
+        <h3>Настройки кабинета</h3>
+        <p style="font-size:12px;color:var(--ink3);margin:0 0 6px">Локальные настройки этого браузера: как кабинет выглядит и как проверяет оплату. На сервер и на другие устройства не влияют.</p>
+        <div class="prefrow">
+          <div class="tx"><b>Проверять оплату автоматически</b><p>Кабинет сам спрашивает сервер о статусе подписки раз в минуту и сразу после возврата со страницы оплаты. Выключите, если экономите трафик; кнопка «Обновить статус» работает всегда.</p></div>
+          <div class="ctl"><span class="switch"><input type="checkbox" id="pollTgl" checked><i></i></span></div>
+        </div>
+        <div class="prefrow">
+          <div class="tx"><b>Компактные таблицы</b><p>Меньше шрифт и отступы в таблицах данных, операций и промокодов — больше строк помещается на экране.</p></div>
+          <div class="ctl"><span class="switch"><input type="checkbox" id="compactTgl"><i></i></span></div>
+        </div>
+        <div class="prefrow">
+          <div class="tx"><b>Тёмная тема</b><p>Тёмное оформление кабинета. Совпадает с темой калькулятора и сохраняется в этом браузере.</p></div>
+          <div class="ctl"><button class="btn sec sm" id="themeBtn">Тёмная тема</button></div>
+        </div>
+        <div class="prefrow">
+          <div class="tx"><b>Меньше анимации</b><p>Отключает плавные переходы и появления. Полезно на слабых устройствах и при чувствительности к движению.</p></div>
+          <div class="ctl"><button class="btn sec sm" id="motionBtn">Меньше анимации</button></div>
+        </div>
       </div>
     </aside>
 
@@ -353,16 +381,17 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
         </div>
         <input type="search" id="faqSearch" placeholder="Поиск по вопросам…" style="margin-bottom:10px">
         <div id="faqList">
+        <details><summary>Как включить или отключить автосписание?</summary><div class="bd">В карточке подписки есть постоянная кнопка: «Включить автосписание» или «Отключить автосписание», рядом бейдж текущего состояния. Отключение — один клик, доступ сохраняется до конца оплаченного периода. Включение подтверждается оплатой с согласием на рекуррентные списания: Т-Банк регистрирует автоплатёж при первом списании, поэтому отдельной кнопки «включить без оплаты» не существует.</div></details>
         <details><summary>Как работает пробный период?</summary><div class="bd">Первые 14 дней доступен полный функционал. Затем включается бесплатный тариф: одна коробка, без экспорта и печати. Подписка снимает все ограничения и добавляет синхронизацию между устройствами.</div></details>
         <details><summary>Где ввести промокод?</summary><div class="bd">Вкладка «Промокод» в кабинете: введите код, выберите тариф и нажмите «Проверить» — увидите цену со скидкой. Кнопка «Оформить с промокодом» откроет окно оплаты с уже подставленным кодом. То же поле есть в окне оплаты подписки.</div></details>
-        <details><summary>Как обновляется статус подписки?</summary><div class="bd">Кабинет проверяет статус сразу при возврате со страницы оплаты (несколько раз в первые полторы минуты, пока банк подтверждает платёж), при возвращении фокуса на вкладку и раз в минуту при включённом автообновлении. Кнопка «Обновить статус» проверяет вручную. После подтверждения оплата отмечается в журнале операций, а кольцо и даты пересчитываются.</div></details>
+        <details><summary>Как обновляется статус подписки?</summary><div class="bd">Кабинет проверяет статус сразу при возврате со страницы оплаты (несколько раз в первые полторы минуты, пока банк подтверждает платёж), при возвращении фокуса на вкладку и раз в минуту при включённой настройке «Проверять оплату автоматически». Кнопка «Обновить статус» проверяет вручную. После подтверждения оплата отмечается в журнале операций, а кольцо и даты пересчитываются.</div></details>
         <details><summary>Когда придут напоминания о списании?</summary><div class="bd">За 1–4 дня до каждого списания на email придёт напоминание с суммой, датой и ссылкой отмены; в день списания — отдельное уведомление. Сумма и периодичность указываются перед оплатой рядом с чек-боксом согласия.</div></details>
-        <details><summary>Как отменить автосписание?</summary><div class="bd">Три способа: кнопка «Отключить автосписание» в карточке подписки, письмо на поддержку или отключение рекуррентного платежа в приложении банка. После отмены доступ сохранится до конца оплаченного периода, данные не удаляются.</div></details>
         <details><summary>Где хранятся мои данные?</summary><div class="bd">Расчёты хранятся в вашем браузере и, при активной подписке, синхронизируются с сервером в России. Бэкап можно скачать в разделе «Данные» и восстановить из файла.</div></details>
         <details><summary>Как работает реферальная программа?</summary><div class="bd">Поделитесь ссылкой из карточки «Рефералы». После первой оплаты приглашённого вам начисляются бонусные дни подписки автоматически.</div></details>
         <details><summary>Что делать, если оплата не прошла?</summary><div class="bd">Проверьте баланс и лимиты карты, попробуйте ещё раз или напишите в поддержку. Списания без вашего согласия не происходят: автосписание можно отключить в любой момент.</div></details>
         <details><summary>Где чек и закрывающие документы?</summary><div class="bd">Чек приходит на email от Т-Банка сразу после списания. Копию чека или счёт для юрлица можно запросить кнопкой «Чек» в карточке «Операции» или письмом в поддержку.</div></details>
         <details><summary>Почему синхронизация спрашивает направление?</summary><div class="bd">Чтобы не потерять данные: перед отправкой или загрузкой кабинет показывает, сколько коробок и товаров в браузере и на сервере, и даёт выбрать направление. Любое действие можно отменить в тосте.</div></details>
+        <details><summary>Зачем блок «Настройки кабинета»?</summary><div class="bd">Это локальные настройки этого браузера: автоматическая проверка оплаты, компактные таблицы, тёмная тема и меньше анимации. Под каждым переключателем написано, что именно он меняет. На сервер и другие устройства они не влияют.</div></details>
         </div>
       </section>
     </div>
@@ -372,6 +401,7 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
 
 <div class="modal" id="payModal"><div class="box">
   <h3>Оформление подписки</h3>
+  <div class="note ok" id="payRebillNote" style="display:none">Автосписание включится после подтверждения этой оплаты: Т-Банк зарегистрирует рекуррентный платёж при первом списании.</div>
   <label>Тариф</label><select id="payTariff"></select>
   <label>Промокод</label>
   <div class="refrow"><input id="payPromo" placeholder="например WELCOME10" style="text-transform:uppercase"><button class="btn sec sm" id="payApply">Применить</button></div>
@@ -381,9 +411,25 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
   <div class="acts"><button class="btn sec" id="payClose">Отмена</button><button class="btn" id="payGo" disabled>Перейти к оплате</button></div>
 </div></div>
 
+<div class="modal" id="rebillModal"><div class="box">
+  <h3>Включить автосписание</h3>
+  <p style="font-size:13px;color:var(--ink2)">Автоплатёж регистрируется банком при первом списании, поэтому включение подтверждается оплатой тарифа. Сумма и периодичность — ниже; после оплаты кнопка в карточке подписки станет «Отключить автосписание».</p>
+  <div class="kv"><span>Тариф</span><b id="rbPlan">—</b></div>
+  <div class="kv"><span>Сумма списания</span><b id="rbSum">—</b></div>
+  <div class="kv"><span>Периодичность</span><b id="rbPer">—</b></div>
+  <div class="kv"><span>Первое списание</span><b>сегодня, при оплате</b></div>
+  <label class="consent"><input type="checkbox" id="rbAgree"><span id="rbAgreeTxt">Согласен на рекуррентные списания указанной суммы с указанной периодичностью. Отключить можно в кабинете в любой момент; доступ сохранится до конца оплаченного периода.</span></label>
+  <div class="err" id="rbMsg"></div>
+  <div class="acts">
+    <button class="btn sec" id="rbClose">Отмена</button>
+    <button class="btn sec" id="rbLater">Включить при следующей оплате</button>
+    <button class="btn" id="rbGo" data-track="pay_start" disabled>Оплатить и включить</button>
+  </div>
+</div></div>
+
 <div class="modal" id="cancelModal"><div class="box">
   <h3>Отключить автосписание?</h3>
-  <p style="font-size:13px;color:var(--ink2)">Доступ сохранится до <b id="cancelUntil">—</b>. Данные и бэкапы останутся на месте, списаний больше не будет.</p>
+  <p style="font-size:13px;color:var(--ink2)">Доступ сохранится до <b id="cancelUntil">—</b>. Данные и бэкапы останутся на месте, списаний больше не будет. Включить снова можно кнопкой в карточке подписки.</p>
   <div class="acts"><button class="btn sec" id="cancelNo">Оставить</button><button class="btn dgr" id="cancelYes">Отключить</button></div>
 </div></div>
 
@@ -423,7 +469,7 @@ var EXTRA=['cargo_views','cargo_cart_views'];
 var PAL=['#235C43','#A8762A','#3E6B8A','#2E7C6F','#7A4A6B','#A33A2E','#6B8F3E','#B08AA0'];
 var ST={paid:'Оплачен',warehouse:'Склад',transit:'В пути',received:'Получен',problem:'Проблема'};
 var ME=null,CFG=null,BOXES=[],SEL={},EDIT=null,APPLIED='',PAYDISC=null,POLL=null,FASTPOLL=null,RESTORE=null,SERVER=null,SORTDIR={},SORTKEY='new';
-var PROMO_STORE='cargo_promo',PROMO_LOG='cargo_promo_log';
+var PROMO_STORE='cargo_promo',PROMO_LOG='cargo_promo_log',REBILL_WANT='cargo_rebill_want';
 var SETTINGS=read('cargo_settings',{})||{};
 var THEME=localStorage.getItem('cargo_acc_theme')||(SETTINGS.dark?'dark':'light');
 var MOTION=localStorage.getItem('cargo_acc_motion')==='off';
@@ -439,22 +485,18 @@ function read(k,d){try{var r=localStorage.getItem(k);return r?JSON.parse(r):d;}c
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function supMail(){return (CFG&&CFG.contacts&&CFG.contacts.mail)||'cargo-calc@yandex.ru';}
 var ICONS={
- down:'<path d="M12 4v11M6 11l6 6 6-6M4 20h16"/>',
- up:'<path d="M12 20V9M6 13l6-6 6 6M4 4h16"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
  edit:'<path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM13 8l3 3"/>',
  open:'<path d="M4 12h14M13 6l6 6-6 6"/>',
  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
- refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',
  receipt:'<path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4"/>',
  check:'<path d="M4 12.5l5 5L20 6.5"/>',
  alert:'<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',
  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
- tg:'<path d="M21 4L3 11l6 3 2 6 3-4 5 4z"/>',
- box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/>',
  moon:'<path d="M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10z"/>',
- tag:'<path d="M20 12l-8 8-9-9V4h7z"/><circle cx="7.5" cy="7.5" r="1"/>'
+ card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+ cardoff:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M4 4l16 16"/>'
 };
 function ic(n,s){s=s||14;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>';}
 function applyPrefs(){
@@ -567,6 +609,7 @@ function trialInfo(){
 }
 function tariffDays(id){return id==='m12'?365:id==='m6'?183:id==='life'?36500:30;}
 function tariffName(id){var t=CFG&&CFG.tariffs&&CFG.tariffs.find(function(x){return x.id===id;});return t?t.name:(id==='m12'?'Год':id==='m6'?'6 месяцев':id==='life'?'Навсегда':'Месяц');}
+function rebillOn(){return !!((ME.sub||{}).rebillId);}
 function renderSub(){
   var sub=ME.sub||{},active=ME.access&&sub.until>Date.now();
   var ti=trialInfo();
@@ -579,27 +622,36 @@ function renderSub(){
   $('ringCaption').textContent=active?('Подписка активна до '+dstr(sub.until)+(sub.tariff==='life'?' (бессрочно)':'')):(ti.trial?('Пробный период: полный доступ ещё '+ti.left+' дн.'):'Бесплатный тариф: ограничения сняты подпиской.');
   $('subPlan').textContent=active?tariffName(sub.tariff):(ti.trial?'Пробный период':'Бесплатный');
   $('subUntil').textContent=active?(sub.tariff==='life'?'бессрочно':dstr(sub.until)):'—';
-  $('subRenew').textContent=sub.rebillId?'включено':'выключено';
-  $('subNextRow').style.display=(sub.rebillId&&active&&sub.tariff!=='life')?'flex':'none';
+  $('subNextRow').style.display=(rebillOn()&&active&&sub.tariff!=='life')?'flex':'none';
   $('subNext').textContent=dstr(sub.until);
   $('pBadge').innerHTML=active?'<span class="badge ok">'+ic('check',11)+'подписка активна</span>':(ti.trial?'<span class="badge warn">'+ic('clock',11)+'пробный период</span>':'<span class="badge info">бесплатный тариф</span>');
-  $('btnCancel').style.display=sub.rebillId?'flex':'none';
+  var on=rebillOn();
+  var rb=$('rebillBadge');
+  rb.className='badge '+(on?'ok':'idle');
+  rb.innerHTML=on?(ic('card',11)+'включено'):(ic('cardoff',11)+'выключено');
+  $('rebillHint').textContent=on
+    ?(sub.tariff==='life'?'Тариф «Навсегда»: списаний не будет.' :'Следующее списание '+dstr(sub.until)+'. Напоминание на email за 1–4 дня.')
+    :'Списаний не будет. Доступ '+(active?'сохранится до '+dstr(sub.until)+'.':'появится после оплаты подписки.');
+  var btn=$('btnRebill');
+  btn.className='btn '+(on?'dgr':'');
+  btn.innerHTML=on?(ic('cardoff',14)+'Отключить автосписание'):(ic('card',14)+'Включить автосписание');
   $('trialNote').innerHTML=active?'':(ti.trial?'<div class="note warn" style="margin-top:12px">Пробный период: осталось '+ti.left+' дн. полного доступа. Оформите подписку, чтобы снять ограничения.</div>':'<div class="note bad" style="margin-top:12px">Бесплатный тариф: 1 коробка, без экспорта и печати. Подписка снимает ограничения.</div>');
   var mail=supMail();
   $('subLifecycle').innerHTML='<div class="note" style="margin-top:12px">'
-    +(sub.rebillId&&active&&sub.tariff!=='life'
+    +(on&&active&&sub.tariff!=='life'
       ?('Следующее списание: <b>'+dstr(sub.until)+'</b>. За 1–4 дня придёт email-напоминание с суммой и ссылкой отмены, в день списания — уведомление.<br>')
-      :(sub.rebillId?'':'Автоплатёж выключен: списаний не будет.<br>'))
+      :'')
     +'Отменить в любой момент: кнопка выше, письмом на <a href="mailto:'+mail+'">'+mail+'</a> или в приложении банка (рекуррентные платежи). После отмены доступ сохранится до конца оплаченного периода.</div>';
 }
 function refreshStatus(silent){
   return api('/pay/status').then(function(d){
-    var was=ME.access;
+    var was=ME.access,wasRebill=rebillOn();
     ME.sub=d.sub;ME.access=d.access;
     if(d.access)localStorage.setItem('cargo_access','1');else localStorage.removeItem('cargo_access');
     markPaidOps();renderSub();renderPayLog();
     $('subUpdAt').textContent='обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
     if(!was&&d.access){toast('Подписка активна до '+dstr((d.sub||{}).until));stopFast();localStorage.removeItem('cargo_pay_pending');}
+    if(!wasRebill&&rebillOn()){localStorage.removeItem(REBILL_WANT);toast('Автосписание включено');}
     return d;
   }).catch(function(e){if(!silent)toast('Не удалось обновить статус: '+e.message);});
 }
@@ -624,9 +676,9 @@ function maybeFastPoll(){
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&tok()&&ME)refreshStatus(true);});
 window.addEventListener('focus',function(){if(tok()&&ME)refreshStatus(true);});
-$('pollTgl').onchange=function(){startPoll();toast(this.checked?'Автообновление включено':'Автообновление выключено');};
+$('pollTgl').onchange=function(){startPoll();toast(this.checked?'Автопроверка оплаты включена':'Автопроверка оплаты выключена');};
 $('compactTgl').checked=COMPACT;
-$('compactTgl').onchange=function(){COMPACT=this.checked;localStorage.setItem('cargo_acc_compact',COMPACT?'1':'0');applyPrefs();};
+$('compactTgl').onchange=function(){COMPACT=this.checked;localStorage.setItem('cargo_acc_compact',COMPACT?'1':'0');applyPrefs();toast(COMPACT?'Компактные таблицы включены':'Компактные таблицы выключены');};
 $('themeBtn').onclick=function(){
   THEME=THEME==='dark'?'light':'dark';
   localStorage.setItem('cargo_acc_theme',THEME);
@@ -634,6 +686,53 @@ $('themeBtn').onclick=function(){
   applyPrefs();drawDonut();
 };
 $('motionBtn').onclick=function(){MOTION=!MOTION;localStorage.setItem('cargo_acc_motion',MOTION?'off':'on');applyPrefs();};
+/* ---------- rebill enable / disable ---------- */
+$('btnRebill').onclick=function(){
+  if(rebillOn()){$('cancelUntil').textContent=dstr((ME.sub||{}).until);openModal('cancelModal');}
+  else openRebillModal();
+};
+function rebillTariff(){
+  var sub=ME.sub||{};
+  var id=(sub.tariff&&sub.tariff!=='life')?sub.tariff:(((CFG&&CFG.tariffs||[]).find(function(t){return t.hit;})||{}).id||'m1');
+  if(id==='life')id='m1';
+  return tariffList().find(function(t){return t.id===id;})||tariffList()[0];
+}
+function openRebillModal(){
+  var t=rebillTariff();
+  $('rbPlan').textContent=t.name;
+  $('rbSum').textContent=fmt(t.price)+' ₽';
+  $('rbPer').textContent=t.period;
+  $('rbAgreeTxt').textContent='Согласен на рекуррентные списания '+fmt(t.price)+' ₽ с периодичностью «'+t.period+'». Первое списание — сегодня при оплате. Отключить можно в кабинете в любой момент; доступ сохранится до конца оплаченного периода.';
+  $('rbAgree').checked=false;$('rbGo').disabled=true;$('rbMsg').textContent='';
+  openModal('rebillModal');
+}
+$('rbAgree').onchange=function(){$('rbGo').disabled=!this.checked;};
+$('rbClose').onclick=function(){closeModal('rebillModal');};
+$('rbLater').onclick=function(){
+  localStorage.setItem(REBILL_WANT,'1');
+  closeModal('rebillModal');
+  toast('Автосписание включится при следующей оплате подписки');
+};
+$('rbGo').onclick=function(){
+  if(!$('rbAgree').checked){$('rbMsg').textContent='Отметьте согласие на списания';return;}
+  var t=rebillTariff();
+  $('rbGo').disabled=true;$('rbMsg').textContent='Создаю платёж…';
+  api('/pay/init',{method:'POST',body:JSON.stringify({tariff:t.id,promo:'',consent:true,agent:navigator.userAgent})})
+  .then(function(d){
+    if(d.paymentUrl){
+      var l=payLog();l.push({id:Date.now(),at:Date.now(),tariff:t.id,name:t.name,amount:N(t.price),promo:'',status:'pending',rebill:true});savePayLog(l);renderPayLog();
+      localStorage.setItem('cargo_pay_pending','1');localStorage.setItem(REBILL_WANT,'1');
+      location.href=d.paymentUrl;
+    } else {$('rbMsg').textContent='Нет ссылки оплаты';$('rbGo').disabled=false;}
+  })
+  .catch(function(e){$('rbMsg').textContent=e.message;$('rbGo').disabled=false;});
+};
+$('cancelNo').onclick=function(){closeModal('cancelModal');};
+$('cancelYes').onclick=function(){
+  api('/pay/cancel',{method:'POST',body:'{}'})
+  .then(function(){ME.sub.rebillId='';ME.sub.active=false;localStorage.removeItem(REBILL_WANT);renderSub();closeModal('cancelModal');toast('Автосписание отключено');})
+  .catch(function(e){toast('Ошибка: '+e.message);});
+};
 /* ---------- payment journal ---------- */
 function payLog(){var l=read('cargo_pay_log',[]);return Array.isArray(l)?l:[];}
 function savePayLog(l){write('cargo_pay_log',l.slice(-40));}
@@ -651,7 +750,7 @@ function renderPayLog(){
   var l=payLog().slice().reverse().slice(0,8);
   $('payLog').innerHTML='<tr><th>Дата</th><th>Тариф</th><th class="num">Сумма</th><th>Статус</th><th></th></tr>'
    +(l.map(function(x){
-     return '<tr><td>'+dstr(x.at)+'</td><td>'+esc(x.name)+'</td><td class="num">'+fmt(x.amount)+' ₽</td><td><span class="badge '+(x.status==='paid'?'ok':'warn')+'">'+(x.status==='paid'?'оплачено':'ожидает')+'</span></td><td><button class="btn sec sm" data-receipt="'+x.id+'">'+ic('receipt',12)+'Чек</button></td></tr>';
+     return '<tr><td>'+dstr(x.at)+'</td><td>'+esc(x.name)+(x.rebill?' · авто':'')+'</td><td class="num">'+fmt(x.amount)+' ₽</td><td><span class="badge '+(x.status==='paid'?'ok':'warn')+'">'+(x.status==='paid'?'оплачено':'ожидает')+'</span></td><td><button class="btn sec sm" data-receipt="'+x.id+'">'+ic('receipt',12)+'Чек</button></td></tr>';
    }).join('')||'<tr><td colspan="5"><div style="padding:16px;text-align:center;color:var(--ink3)">Операций пока не было</div></td></tr>');
   $('payLog').querySelectorAll('[data-receipt]').forEach(function(b){
     b.onclick=function(){
@@ -760,6 +859,7 @@ function openPayModal(pref){
   PAYDISC=(use&&use.disc&&use.disc.code===use.code)?use.disc:null;
   $('payPromo').value=APPLIED;
   $('payMsg').textContent='';$('payAgree').checked=false;
+  $('payRebillNote').style.display=(localStorage.getItem(REBILL_WANT)==='1'&&!rebillOn())?'block':'none';
   paySummary();openModal('payModal');
 }
 $('btnPay').onclick=function(){openPayModal(null);};
@@ -811,6 +911,7 @@ $('payGo').onclick=function(){
     if(d.paymentUrl){
       var l=payLog();l.push({id:Date.now(),at:Date.now(),tariff:t.id,name:t.name,amount:amount,promo:APPLIED||'',status:'pending'});savePayLog(l);renderPayLog();
       localStorage.setItem('cargo_pay_pending','1');
+      if(isRecurrent(t.id))localStorage.setItem(REBILL_WANT,'1');
       location.href=d.paymentUrl;
     } else $('payMsg').textContent='Нет ссылки оплаты';
   })
@@ -818,13 +919,6 @@ $('payGo').onclick=function(){
   .then(function(){$('payGo').disabled=!$('payAgree').checked;});
 };
 $('payClose').onclick=function(){closeModal('payModal');};
-$('btnCancel').onclick=function(){$('cancelUntil').textContent=dstr((ME.sub||{}).until);openModal('cancelModal');};
-$('cancelNo').onclick=function(){closeModal('cancelModal');};
-$('cancelYes').onclick=function(){
-  api('/pay/cancel',{method:'POST',body:'{}'})
-  .then(function(){ME.sub.rebillId='';ME.sub.active=false;renderSub();closeModal('cancelModal');toast('Автосписание отключено');})
-  .catch(function(e){toast('Ошибка: '+e.message);});
-};
 /* ---------- referrals ---------- */
 function renderRef(){
   var code=ME.refCode||'';
@@ -1084,7 +1178,7 @@ $('faqSearch').oninput=function(){
   });
 };
 /* ---------- modals backdrop ---------- */
-['payModal','cancelModal','restoreModal','syncModal','sessModal'].forEach(function(id){
+['payModal','rebillModal','cancelModal','restoreModal','syncModal','sessModal'].forEach(function(id){
   $(id).addEventListener('click',function(e){if(e.target===$(id))closeModal(id);});
 });
 /* ---------- boot ---------- */
