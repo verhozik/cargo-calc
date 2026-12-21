@@ -1,5 +1,6 @@
 /* mailto-fix.js — заменяет mailto-ссылки на форму обращения через сервер.
-   Не зависит от почтовой программы на компьютере пользователя. */
+   Не зависит от почтовой программы на компьютере пользователя.
+   Показывает точную причину, если письмо не ушло. */
 (function () {
   "use strict";
   var API = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
@@ -14,18 +15,22 @@
   css.textContent =
     '.mf-back{position:fixed;inset:0;background:rgba(38,37,31,.5);z-index:900;display:none;align-items:center;justify-content:center;padding:16px}' +
     '.mf-back.on{display:flex}' +
-    '.mf-win{background:#fff;border-radius:10px;max-width:440px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);font:14px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#26251F}' +
+    '.mf-win{background:#fff;border-radius:10px;max-width:440px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);font:14px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#26251F;max-height:92vh;overflow:auto}' +
     '.mf-win h3{margin:0 0 4px;font-size:17px;color:#2F5239}' +
     '.mf-to{font-size:12.5px;color:#6B675B;margin-bottom:12px}' +
     '.mf-to b{color:#3E6B8A}' +
     '.mf-win label{display:block;font-size:11px;font-weight:700;color:#6B675B;margin:8px 0 3px;text-transform:uppercase;letter-spacing:.3px}' +
     '.mf-win input,.mf-win textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #E0DBCC;border-radius:6px;font:14px/1.4 inherit;color:#26251F;background:#FBFAF6}' +
+    '.mf-win input:focus,.mf-win textarea:focus{outline:none;border-color:#3F6B4C;box-shadow:inset 0 0 0 1px #3F6B4C}' +
     '.mf-win textarea{min-height:90px;resize:vertical}' +
     '.mf-row{display:flex;gap:8px;margin-top:14px}' +
     '.mf-send{flex:1;border:none;background:#3F6B4C;color:#fff;padding:11px;border-radius:6px;font-weight:700;cursor:pointer}' +
+    '.mf-send:hover{filter:brightness(1.07)}' +
     '.mf-send:disabled{opacity:.5;cursor:not-allowed}' +
     '.mf-copy{border:1px solid #3F6B4C;background:#fff;color:#2F5239;padding:11px 12px;border-radius:6px;font-weight:700;cursor:pointer}' +
+    '.mf-copy:hover{background:#E4EDE5}' +
     '.mf-x{border:none;background:none;color:#9B9689;font-size:20px;cursor:pointer;padding:4px 8px}' +
+    '.mf-x:hover{color:#B4503C}' +
     '.mf-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}' +
     '.mf-msg{font-size:12.5px;margin-top:10px;min-height:16px;font-weight:600}' +
     '.mf-msg.ok{color:#2F5239}.mf-msg.bad{color:#B4503C}';
@@ -88,7 +93,8 @@
         .then(function (r) { return r.json(); })
         .then(function (d) {
           b.disabled = false;
-          if (d.sent) { msg('Отправлено. Ответим на ' + email, 'ok'); setTimeout(closeBox, 1800); }
+          if (d.sent && d.mailed) { msg('Отправлено. Ответим на ' + email, 'ok'); setTimeout(closeBox, 1800); }
+          else if (d.sent) { msg('Обращение сохранено, но письмо не ушло: ' + (d.mailError || 'почта не настроена на сервере'), 'bad'); }
           else msg(d.error || 'Не удалось отправить', 'bad');
         })
         .catch(function () { b.disabled = false; msg('Ошибка связи. Попробуйте ещё раз', 'bad'); });
@@ -110,8 +116,12 @@
     if (parts[0] && parts[0].indexOf('@') > 0) addr = parts[0];
     if (parts[1]) {
       var m = parts[1].match(/subject=([^&]*)/i);
-      if (m) { try { subject = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (err) { subject = m[1]; } }
+      if (m) { try { subject = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (err2) { subject = m[1]; } }
     }
     openBox(addr, subject);
   }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeBox();
+  });
 })();
