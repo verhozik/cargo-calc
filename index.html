@@ -828,16 +828,4 @@ module.exports.handler=async function(event){
     <script src="mailto-fix.js"></script>
 </body>
 </html>
-  const raw=event.httpMethod||event.method||'GET';
-  const method=String(raw).toUpperCase();
-  const path=String(event.path||'/').split('?')[0];
-  if(method==='OPTIONS')return cors(200,'');
-  let body=event.body;
-  if(event.isBase64Encoded&&typeof body==='string')body=Buffer.from(body,'base64').toString('utf8');
-  if(typeof body==='string'){try{body=JSON.parse(body);}catch(e){body={};}}
-  body=body||{};
-  const h=event.headers||{};
-  const token=String(h.authorization||h.Authorization||'').replace(/^Bearer\s+/i,'')||String(h['x-token']||h['X-Token']||'')||String(body.token||'');
-  try{return await route(method,path,body,token);}
-  catch(e){return err(500,String((e&&e.message)||e));}
-};
+  
