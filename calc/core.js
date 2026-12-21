@@ -2,7 +2,8 @@
    Фотографии хранятся локально и НЕ попадают в серверную синхронизацию.
    В демо-режиме любые записи отключены.
    Текущая вкладка (view) сохраняется вместе с остальными данными.
-   Брендирование экспорта и копирования — через C.brand.* */
+   Брендирование экспорта и копирования — через C.brand.*
+   Версия 14: ключ новой корзины включён в серверную синхронизацию. */
 window.CC = window.CC || {};
 (function (C) {
   "use strict";
@@ -10,7 +11,7 @@ window.CC = window.CC || {};
   C.site = 'cargo-calc.ru';
   C.K = { rates:'cargo_rates', history:'cargo_history', settings:'cargo_settings', cargo:'cargo_companies',
           boxes:'cargo_boxes', currentBox:'cargo_current_box', favorites:'cargo_favorites',
-          cart:'cargo_cart_v1', view:'cargo_view' };
+          cart:'cargo_cart_v1', cartV2:'cargo_cart_v2', view:'cargo_view' };
   C.LEGACY_CART = ['cargo_cart_v1','cargo_ct_v1','cargo_cart','cargo_offers_v1','cargo_ct'];
   C.DAY = 864e5; C.TRIAL = 14;
   C.PHOTO_MAX = 6; C.PHOTO_PX = 420; C.PHOTO_Q = 0.6;
@@ -117,21 +118,18 @@ window.CC = window.CC || {};
         ? 'Карго Калькулятор · ' + C.site
         : 'Карго Калькулятор · ' + C.site + ' · оформите подписку для полного доступа';
     },
-    /* Для текстовых экспортов: две строки в конце, с пустой строкой-разделителем */
     textFooter: function () {
       var paid = C.auth.access();
       var base = '\n\n—\nКарго Калькулятор · ' + C.site;
       if (!paid) base += '\nОформите подписку для полного доступа: экспорт, синхронизация и безлимит коробок.';
       return base;
     },
-    /* Для CSV/Excel: две строки-комментарии в начале файла, совместимые с Excel */
     csvHeader: function () {
       var paid = C.auth.access();
       var line1 = 'Карго Калькулятор · ' + C.site;
       var line2 = paid ? 'Подписка активна' : 'Оформите подписку для полного доступа';
       return '"' + line1 + '"\n"' + line2 + '"\n';
     },
-    /* Для HTML-печати этикеток: шапка с логотипом и сайтом */
     htmlHeader: function () {
       var paid = C.auth.access();
       return '<div style="grid-column:1/-1;border-bottom:2px solid #000;padding-bottom:4mm;margin-bottom:4mm;display:flex;justify-content:space-between;align-items:baseline">'
