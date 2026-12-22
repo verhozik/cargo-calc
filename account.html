@@ -5,90 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Мой кабинет — Карго Калькулятор</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<meta name="theme-color" content="#235C43">
+<meta name="theme-color" content="#3F6B4C">
+<link rel="stylesheet" href="calc/calc.css?v=11">
 <style>
-:root{
---bg:#F1EFE8;--surface:#FBFAF6;--card:#fff;--sunk:#F6F4EC;
---ink:#20302A;--ink2:#5F6F66;--ink3:#94A19A;--line:#E6E2D6;--line2:#CFC9B8;
---green:#235C43;--green-d:#1B4A36;--green-s:#EAF2EC;--amber:#A8762A;--amber-s:#FAF3E3;
---clay:#A33A2E;--clay-s:#F9ECE9;--steel:#3E6B8A;--steel-s:#E3EBF1;--teal:#2E7C6F;--plum:#7A4A6B;--moss:#6B8F3E;
---scrim:rgba(32,48,42,.45);--r:10px;--rs:7px;--shadow:0 1px 2px rgba(32,48,42,.06);
-}
-[data-theme="dark"]{
---bg:#1C211D;--surface:#242A26;--card:#242A26;--sunk:#1A1F1B;
---ink:#E6E9E4;--ink2:#A7B2AA;--ink3:#6F7A73;--line:#39423C;--line2:#4A554E;
---green:#7FBF9A;--green-d:#9CC7A6;--green-s:#2B3A31;--amber:#D3A45C;--amber-s:#332C1D;
---clay:#D98A7E;--clay-s:#3A2724;--steel:#7FA6C4;--steel-s:#1E2830;--teal:#5FA89B;--plum:#B08AA0;--moss:#93B36A;
---scrim:rgba(0,0,0,.62);--shadow:0 1px 2px rgba(0,0,0,.4);
-}
-[data-theme="dark"] #cnv{background:rgba(28,33,29,.94);border-bottom-color:#39423C}
-[data-theme="dark"] #cnv a{color:#A7B2AA}
-[data-theme="dark"] #cnv .cnv-brand{color:#9CC7A6}
-[data-theme="dark"] #cnv .cnv-acctwrap{background:#242A26;border-color:#7FBF9A}
-[data-theme="dark"] #cnv .cnv-acctpill{color:#9CC7A6}
-[data-theme="dark"] #cnv .cnv-acctmail{color:#A7B2AA}
-[data-theme="dark"] #cnv .cnv-menu{background:#242A26;border-color:#39423C}
-[data-theme="dark"] #cnv .cnv-menu a,[data-theme="dark"] #cnv .cnv-menu button{color:#E6E9E4}
-[data-theme="dark"] #cnv .cnv-burger{background:#242A26;border-color:#39423C}
-[data-theme="dark"] #cnv .cnv-burger i{background:#9CC7A6}
-[data-motion="off"] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
-*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
-*::-webkit-scrollbar{width:8px;height:8px}
-*::-webkit-scrollbar-track{background:transparent}
-*::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
-*::-webkit-scrollbar-thumb:hover{background:var(--ink3)}
-button{font:inherit;cursor:pointer}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--rs);padding:8px 10px;width:100%;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-s)}
-label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:10px 0 4px}
-.btn{border:1px solid var(--green);border-radius:var(--rs);padding:8px 14px;font-weight:600;font-size:13px;color:#fff;background:var(--green);transition:background .15s,color .15s,border-color .15s,transform .1s;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
-.btn:hover{background:var(--green-d);border-color:var(--green-d)}
-.btn:active{transform:scale(.98)}
-.btn.sec{background:var(--card);color:var(--ink2);border:1px solid var(--line)}
-.btn.sec:hover{background:var(--surface);color:var(--ink);border-color:var(--line2)}
-.btn.dgr{background:var(--card);color:var(--clay);border:1px solid var(--line)}
-.btn.dgr:hover{background:var(--clay-s);border-color:var(--clay);color:var(--clay)}
-.btn.sm{padding:6px 10px;font-size:12px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-[data-theme="dark"] .btn{color:#12241B}
-[data-theme="dark"] .btn.sec,[data-theme="dark"] .btn.dgr{color:var(--ink2)}
-[data-theme="dark"] .btn.dgr{color:var(--clay)}
-.ic{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-2px}
-.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600}
-.badge.ok{background:var(--green-s);color:var(--green-d)}
-.badge.warn{background:var(--amber-s);color:var(--amber)}
-.badge.bad{background:var(--clay-s);color:var(--clay)}
-.badge.info{background:var(--steel-s);color:var(--steel)}
-.badge.idle{background:var(--surface);color:var(--ink3);border:1px solid var(--line)}
-.wrap{position:relative;max-width:1180px;margin:0 auto;padding:22px 18px 70px}
-#loginView{display:none;min-height:70vh;align-items:center;justify-content:center;padding:20px 0}
-#loginView.on{display:flex}
-.login-card{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--shadow)}
-.login-card h1{margin:0 0 4px;font-size:20px;color:var(--green-d);letter-spacing:-.01em}
-.login-card p{margin:0 0 14px;color:var(--ink2);font-size:13px}
-.ltabs{display:flex;gap:6px;margin-bottom:14px}
-.ltabs button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:var(--rs);padding:8px;font-weight:600;color:var(--ink2)}
-.ltabs button.on{background:var(--green-s);color:var(--green-d);border-color:var(--green)}
-.passrow{position:relative}
-.passrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--ink3);font-size:12px;font-weight:600;padding:6px}
-.err{color:var(--clay);font-weight:600;font-size:13px;margin-top:10px;min-height:18px}
-.shake{animation:shake .4s}
-@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-#appView{display:none}
-#appView.on{display:block}
-.hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.avatar{width:52px;height:52px;border-radius:12px;background:var(--green-s);border:1px solid var(--line);color:var(--green-d);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;flex:none}
-.hero h1{margin:0;font-size:19px;color:var(--ink);letter-spacing:-.01em;font-weight:600}
-.hero .meta{color:var(--ink3);font-size:12.5px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:3px}
-.hero .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.cols{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
-.profile{display:grid;gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
-.card h3{margin:0 0 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--green-d);display:flex;align-items:center;gap:8px;font-weight:700;flex-wrap:wrap;row-gap:6px}
-.card h3 .sp{margin-left:auto;display:flex;gap:6px;align-items:center}
+/* Дополнительные стили кабинета поверх calc.css */
+.acct-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.acct-avatar{width:52px;height:52px;border-radius:var(--r);background:var(--green-s);border:1px solid var(--line);color:var(--green-d);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;flex:none}
+.acct-hero h1{margin:0;font-size:19px;color:var(--ink);letter-spacing:-.01em;font-weight:600}
+.acct-hero .meta{color:var(--ink3);font-size:12.5px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:3px}
+.acct-hero .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+.acct-cols{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.acct-profile{display:grid;gap:14px}
+
+.acct-card .acct-card-h3{margin:0 0 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--green-d);display:flex;align-items:center;gap:8px;font-weight:700;flex-wrap:wrap;row-gap:6px}
+.acct-card .acct-card-h3 .sp{margin-left:auto;display:flex;gap:6px;align-items:center}
+
 .ringwrap{display:flex;align-items:center;gap:16px}
 .ring{position:relative;width:110px;height:110px;flex:none}
 .ring svg{transform:rotate(-90deg)}
@@ -96,93 +28,56 @@ label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-t
 .ring .val b{font-size:24px;line-height:1;color:var(--green-d);font-variant-numeric:tabular-nums}
 .ring .val span{font-size:9px;line-height:1.1;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
 .ringcap{font-size:11.5px;color:var(--ink3);margin-top:8px}
+
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .kv:last-child{border-bottom:none}
 .kv b{color:var(--green-d);font-variant-numeric:tabular-nums;text-align:right}
-.rebillrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rs);background:var(--surface)}
+
+.rebillrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
 .rebillrow .tx{flex:1;min-width:150px}
 .rebillrow .tx b{display:block;font-size:13px;color:var(--ink)}
 .rebillrow .tx p{margin:2px 0 0;font-size:11.5px;color:var(--ink3)}
+
 .prefrow{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line)}
 .prefrow:last-child{border-bottom:none}
 .prefrow .tx{flex:1;min-width:0}
 .prefrow .tx b{display:block;font-size:13px;color:var(--ink)}
 .prefrow .tx p{margin:3px 0 0;font-size:12px;color:var(--ink3)}
 .prefrow .ctl{flex:none;display:flex;align-items:center;gap:8px;padding-top:2px}
-.subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.subnav a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);text-decoration:none;font-weight:600;font-size:12px;transition:all .15s}
-.subnav a:hover{color:var(--green-d);border-color:var(--green);background:var(--green-s)}
-section{scroll-margin-top:80px}
-section + section{margin-top:16px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.toolbar input[type=search]{flex:1;min-width:170px}
-.toolbar select{width:auto}
+
+.acct-subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.acct-subnav a{padding:6px 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card);color:var(--ink2);text-decoration:none;font-weight:600;font-size:12px;transition:all .15s}
+.acct-subnav a:hover{color:var(--green-d);border-color:var(--green);background:var(--green-s)}
+
 .prow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .prow>div{flex:1;min-width:160px}
 .prow .btn{flex:none}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);user-select:none;font-weight:700}
-th[data-sort]{cursor:pointer}
-th[data-sort]:hover{color:var(--green-d)}
-th[data-sort]::after{content:'';display:inline-block;width:0;height:0;margin-left:5px;vertical-align:2px;border-left:4px solid transparent;border-right:4px solid transparent}
-th[data-sort].asc::after{border-bottom:5px solid currentColor}
-th[data-sort].desc::after{border-top:5px solid currentColor}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-tbody tr{transition:background .12s}
-tbody tr:hover td{background:var(--surface)}
-.tblwrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:var(--rs)}
-.bulkbar{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--steel-s);border:1px solid var(--steel);border-radius:var(--rs);padding:8px 12px;margin-bottom:12px}
-.bulkbar.on{display:flex}
-.bulkbar b{color:var(--steel)}
+
 .rename-input{padding:5px 7px;font-size:13px;width:180px}
-.statussel{padding:3px 8px;font-size:11.5px;width:auto;border-radius:999px;font-weight:600}
+.statussel{padding:3px 8px;font-size:11.5px;width:auto;border-radius:var(--r-sm);font-weight:600}
+
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--green);border-radius:var(--rs);padding:10px 12px}
-.kpi:nth-child(2){border-top-color:var(--amber)}.kpi:nth-child(3){border-top-color:var(--steel)}.kpi:nth-child(4){border-top-color:var(--teal)}.kpi:nth-child(5){border-top-color:var(--plum)}
-.kpi b{display:block;font-size:18px;color:var(--green-d);font-variant-numeric:tabular-nums}
-.kpi span{font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+
 .refrow{display:flex;gap:8px;align-items:center}
 .refrow input{flex:1;font-size:12.5px}
 .share{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.share a,.share button{flex:1;min-width:110px;text-align:center;text-decoration:none;border:1px solid var(--line);color:var(--ink2);background:var(--card);border-radius:var(--rs);padding:8px;font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.share a,.share button{flex:1;min-width:110px;text-align:center;text-decoration:none;border:1px solid var(--line);color:var(--ink2);background:var(--card);border-radius:var(--r-sm);padding:8px;font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .share a:hover,.share button:hover{background:var(--green-s);color:var(--green-d);border-color:var(--green)}
+
 .meter{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
 .meter i{display:block;height:100%;width:0;background:var(--clay);transition:width .25s,background .25s}
-canvas.chart{width:100%;height:190px;display:block}
-.legend{display:flex;gap:9px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-top:8px}
-.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px}
-.legend span{cursor:pointer;border-radius:4px;padding:1px 4px}
-.legend span:hover{background:var(--green-s);color:var(--green-d)}
-details{border:1px solid var(--line);border-radius:var(--rs);background:var(--surface);margin-bottom:8px;overflow:hidden}
-details summary{cursor:pointer;padding:11px 14px;font-weight:600;color:var(--green-d);list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:13px}
-details summary::after{content:'+';font-size:15px;color:var(--amber)}
-details[open] summary::after{content:'–'}
-details .bd{padding:0 14px 12px;color:var(--ink2);font-size:13px}
-.note{padding:10px 12px;border-radius:var(--rs);font-size:12.5px;font-weight:600;margin-bottom:12px;border:1px solid var(--line);border-left:3px solid var(--ink3);background:var(--surface);color:var(--ink2)}
-.note.warn{border-left-color:var(--amber);background:var(--amber-s);color:var(--amber)}
-.note.bad{border-left-color:var(--clay);background:var(--clay-s);color:var(--clay)}
-.note.ok{border-left-color:var(--green);background:var(--green-s);color:var(--green-d)}
-.note a{color:var(--steel)}
-.tgl{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--ink2);padding:6px 0}
-.switch{position:relative;width:38px;height:20px;flex:none;display:inline-block}
-.switch input{opacity:0;width:0;height:0;position:absolute}
-.switch i{position:absolute;inset:0;background:var(--line);border-radius:20px;transition:.2s;cursor:pointer}
-.switch i::before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
-.switch input:checked + i{background:var(--green)}
-.switch input:checked + i::before{transform:translateX(18px)}
-.consent{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--ink2);margin-top:12px;font-weight:600}
-.consent input{width:16px;height:16px;flex:none;margin-top:2px;accent-color:var(--green)}
-.paylog{width:100%;font-size:12px}
-.paylog td,.paylog th{padding:6px 6px}
+
 .syncgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.synccol{background:var(--surface);border:1px solid var(--line);border-radius:var(--rs);padding:10px 12px;font-size:12.5px}
+.synccol{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font-size:12.5px}
 .synccol b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin-bottom:6px}
 .synccol .kv{padding:4px 0;font-size:12.5px}
+
 code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--green-d)}
-#errBar{display:none;margin-bottom:14px;padding:10px 14px;border:1px solid var(--clay);border-left:3px solid var(--clay);background:var(--clay-s);color:var(--clay);border-radius:var(--rs);font-weight:600;align-items:center;gap:10px}
+
+#errBar{display:none;margin-bottom:14px;padding:10px 14px;border:1px solid var(--clay);border-left:3px solid var(--clay);background:var(--clay-s);color:var(--clay);border-radius:var(--r-sm);font-weight:600;align-items:center;gap:10px}
 #errBar.on{display:flex}
+
 .modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:18px;background:var(--scrim);backdrop-filter:blur(3px)}
 .modal.on{display:flex}
 .modal .box{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 16px 40px rgba(32,48,42,.18);max-height:88vh;overflow:auto}
@@ -190,14 +85,52 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
 .modal h3{margin:0 0 10px;color:var(--green-d);font-size:16px}
 .modal .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .modal .acts .btn{flex:1;min-width:130px}
-#toasts{position:fixed;right:18px;bottom:18px;z-index:140;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.toast{display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:var(--rs);border-left:3px solid var(--amber);box-shadow:0 8px 24px rgba(32,48,42,.2);font-size:13px;max-width:340px}
-.toast button{border:1px solid currentColor;background:none;color:inherit;border-radius:4px;padding:5px 10px;font-weight:600;font-size:12px}
-@media(max-width:960px){.cols{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.syncgrid{grid-template-columns:1fr}}
+
+.passrow{position:relative}
+.passrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--ink3);font-size:12px;font-weight:600;padding:6px}
+
+.err{color:var(--clay);font-weight:600;font-size:13px;margin-top:10px;min-height:18px}
+
+.consent{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--ink2);margin-top:12px;font-weight:600}
+.consent input{width:16px;height:16px;flex:none;margin-top:2px;accent-color:var(--green)}
+
+#loginView{display:none;min-height:70vh;align-items:center;justify-content:center;padding:20px 0}
+#loginView.on{display:flex}
+.login-card{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--sh-2)}
+.login-card h1{margin:0 0 4px;font-size:20px;color:var(--green-d);letter-spacing:-.01em}
+.login-card p{margin:0 0 14px;color:var(--ink2);font-size:13px}
+.ltabs{display:flex;gap:6px;margin-bottom:14px}
+.ltabs button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:8px;font-weight:600;color:var(--ink2)}
+.ltabs button.on{background:var(--green-s);color:var(--green-d);border-color:var(--green)}
+
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+#appView{display:none}
+#appView.on{display:block}
+
+@media(max-width:960px){.acct-cols{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.syncgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="shell">
+  <aside class="side">
+    <div class="brand">Карго Калькулятор</div>
+    <button class="nav" onclick="location.href='cargo.html'">Коробки</button>
+    <button class="nav" onclick="location.href='cargo.html?view=goods'">Товар</button>
+    <button class="nav" onclick="location.href='cargo.html?view=cart'">Корзина</button>
+    <button class="nav" onclick="location.href='cargo.html?view=cargo'">Карго-компании</button>
+    <button class="nav" onclick="location.href='cargo.html?view=analytics'">Аналитика</button>
+    <button class="nav" onclick="location.href='cargo.html?view=history'">История</button>
+    <button class="nav" onclick="location.href='cargo.html?view=fav'">Избранное</button>
+    <button class="nav" onclick="location.href='cargo.html?view=settings'">Настройки</button>
+    <div class="foot">
+      <button class="btn sec sm" id="themeBtn">Тёмная тема</button>
+      <a class="btn sec sm" href="account.html" style="text-decoration:none;text-align:center">Кабинет</a>
+      <a class="btn sec sm" href="index.html" style="text-decoration:none;text-align:center">Главная</a>
+    </div>
+  </aside>
+  <main class="main" id="main">
 
 <div id="loginView">
   <div class="login-card" id="loginCard">
@@ -215,8 +148,8 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
 </div>
 
 <div id="appView">
-  <div class="hero">
-    <div class="avatar" id="avatar">?</div>
+  <div class="acct-hero">
+    <div class="acct-avatar" id="avatar">?</div>
     <div>
       <h1 id="pEmail">—</h1>
       <div class="meta"><span id="pSince"></span><span id="pBadge"></span></div>
@@ -228,10 +161,10 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
 
   <div id="errBar"><span id="errMsg"></span><button class="btn sm dgr" id="errRetry">Повторить</button></div>
 
-  <div class="cols">
-    <aside class="profile">
-      <div class="card">
-        <h3>Подписка <span class="sp"><span id="subUpdAt" style="font-size:10.5px;color:var(--ink3);text-transform:none;letter-spacing:0"></span><button class="btn sec sm" id="subRefresh">Обновить статус</button></span></h3>
+  <div class="acct-cols">
+    <aside class="acct-profile">
+      <div class="card acct-card">
+        <div class="acct-card-h3">Подписка <span class="sp"><span id="subUpdAt" style="font-size:10.5px;color:var(--ink3);text-transform:none;letter-spacing:0"></span><button class="btn sec sm" id="subRefresh">Обновить статус</button></span></div>
         <div class="ringwrap">
           <div class="ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
@@ -261,13 +194,13 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
         <div id="trialNote"></div>
         <div id="subLifecycle"></div>
       </div>
-      <div class="card">
-        <h3>Операции</h3>
+      <div class="card acct-card">
+        <div class="acct-card-h3">Операции</div>
         <div class="tblwrap" style="max-height:220px"><table class="paylog" id="payLog"></table></div>
         <p style="font-size:11.5px;color:var(--ink3);margin:8px 0 0">Журнал ведётся на этом устройстве. Чеки приходят на email от Т-Банка; копию можно запросить кнопкой «Чек».</p>
       </div>
-      <div class="card">
-        <h3>Рефералы</h3>
+      <div class="card acct-card">
+        <div class="acct-card-h3">Рефералы</div>
         <div class="grid3" id="refKpis"></div>
         <div class="refrow" style="margin-top:12px"><input id="refLink" readonly><button class="btn sec sm" id="refCopy">Копировать</button></div>
         <div class="share">
@@ -276,16 +209,16 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
           <a id="refMail">Email</a>
         </div>
       </div>
-      <div class="card">
-        <h3>Настройки кабинета</h3>
+      <div class="card acct-card">
+        <div class="acct-card-h3">Настройки кабинета</div>
         <p style="font-size:12px;color:var(--ink3);margin:0 0 6px">Локальные настройки этого браузера: как кабинет выглядит и как проверяет оплату. На сервер и на другие устройства не влияют.</p>
         <div class="prefrow">
           <div class="tx"><b>Проверять оплату автоматически</b><p>Кабинет сам спрашивает сервер о статусе подписки раз в минуту и сразу после возврата со страницы оплаты. Выключите, если экономите трафик; кнопка «Обновить статус» работает всегда.</p></div>
-          <div class="ctl"><span class="switch"><input type="checkbox" id="pollTgl" checked><i></i></span></div>
+          <div class="ctl"><span class="switch"><input type="checkbox" id="pollTgl" checked><i class="slider"></i></span></div>
         </div>
         <div class="prefrow">
           <div class="tx"><b>Компактные таблицы</b><p>Меньше шрифт и отступы в таблицах данных, операций и промокодов — больше строк помещается на экране.</p></div>
-          <div class="ctl"><span class="switch"><input type="checkbox" id="compactTgl"><i></i></span></div>
+          <div class="ctl"><span class="switch"><input type="checkbox" id="compactTgl"><i class="slider"></i></span></div>
         </div>
         <div class="prefrow">
           <div class="tx"><b>Тёмная тема</b><p>Тёмное оформление кабинета. Совпадает с темой калькулятора и сохраняется в этом браузере.</p></div>
@@ -299,12 +232,12 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
     </aside>
 
     <div>
-      <nav class="subnav">
+      <nav class="acct-subnav">
         <a href="#sec-data">Данные</a><a href="#sec-promo">Промокод</a><a href="#sec-security">Безопасность</a><a href="#sec-help">Помощь</a>
       </nav>
 
-      <section id="sec-data" class="card">
-        <h3>Мои данные <span class="sp"><button class="btn sec sm" id="dRefresh">Обновить</button></span></h3>
+      <section id="sec-data" class="card acct-card">
+        <div class="acct-card-h3">Мои данные <span class="sp"><button class="btn sec sm" id="dRefresh">Обновить</button></span></div>
         <div id="dataNote"></div>
         <div class="grid3" id="localKpis" style="margin-bottom:12px"></div>
         <div class="toolbar">
@@ -320,9 +253,9 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
         <div class="bulkbar" id="dBulk"><b id="dBulkN"></b><button class="btn sm dgr" id="dBulkDel">Удалить выбранные</button><button class="btn sec sm" id="dCsvSel">CSV выбранных</button><button class="btn sm sec" id="dBulkClear">Снять</button></div>
         <div class="tblwrap"><table id="dTable"></table></div>
         <div class="grid2" style="margin-top:14px">
-          <div><h3 style="margin-top:0">Вес по коробкам</h3><canvas class="chart" id="dataDonut"></canvas><div class="legend" id="dataLeg"></div><p style="font-size:11.5px;color:var(--ink3);margin:6px 0 0">Клик по легенде отфильтрует таблицу по коробке.</p></div>
+          <div><div class="acct-card-h3" style="margin-top:0">Вес по коробкам</div><canvas class="chart" id="dataDonut"></canvas><div class="legend" id="dataLeg"></div><p style="font-size:11.5px;color:var(--ink3);margin:6px 0 0">Клик по легенде отфильтрует таблицу по коробке.</p></div>
           <div>
-            <h3 style="margin-top:0">Восстановление из файла</h3>
+            <div class="acct-card-h3" style="margin-top:0">Восстановление из файла</div>
             <p style="font-size:13px;color:var(--ink2)">Загрузите ранее сохранённый бэкап (.json) — он заменит данные на сервере и в браузере. Действие можно отменить.</p>
             <input type="file" id="restoreFile" accept="application/json">
             <div class="kv" style="margin-top:10px"><span>Сервер обновлён</span><b id="serverAt">—</b></div>
@@ -330,8 +263,8 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
         </div>
       </section>
 
-      <section id="sec-promo" class="card">
-        <h3>Промокод <span class="sp"><span class="badge idle" id="promoState">не проверен</span></span></h3>
+      <section id="sec-promo" class="card acct-card">
+        <div class="acct-card-h3">Промокод <span class="sp"><span class="badge idle" id="promoState">не проверен</span></span></div>
         <p style="font-size:13px;color:var(--ink2);margin:0 0 12px">Введите код и выберите тариф — кабинет покажет цену без кода, цену с кодом и скидку. Проверенный код подставляется в окно оплаты кнопкой «Оформить с промокодом». Сам код не списывает деньги: оплата происходит только на странице Т-Банка после вашего согласия.</p>
         <div class="prow">
           <div><label>Промокод</label><input id="promoCode" type="text" placeholder="например WELCOME10" style="text-transform:uppercase" autocomplete="off"></div>
@@ -342,13 +275,13 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
         </div>
         <div class="note" id="promoResult" style="display:none;margin-top:12px"></div>
         <div class="grid3" id="promoKpis" style="display:none;margin-top:12px"></div>
-        <h3 style="margin-top:16px">История кодов</h3>
+        <div class="acct-card-h3" style="margin-top:16px">История кодов</div>
         <div class="tblwrap" style="max-height:260px"><table class="paylog" id="promoLog"></table></div>
         <div class="note warn" style="margin-top:12px">Промокод действует на оплату подписки и проверяется сервером в момент оплаты. Бонус-дни реферальной программы начисляются отдельно и не требуют кода. Отклонённые коды в истории помечаются и не влияют на цену.</div>
       </section>
 
-      <section id="sec-security" class="card">
-        <h3>Безопасность</h3>
+      <section id="sec-security" class="card acct-card">
+        <div class="acct-card-h3">Безопасность</div>
         <div class="grid2">
           <div>
             <label>Текущий пароль</label>
@@ -363,7 +296,7 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
             <div class="err" id="cpMsg"></div>
           </div>
           <div>
-            <h3 style="margin-top:0">Сессии</h3>
+            <div class="acct-card-h3" style="margin-top:0">Сессии</div>
             <p style="font-size:13px;color:var(--ink2)">Смена пароля завершает все остальные сессии — на других устройствах потребуется войти заново.</p>
             <div class="kv"><span>Текущее устройство</span><b id="sessDevice">—</b></div>
             <div class="kv"><span>Вы вошли</span><b id="sessAt">—</b></div>
@@ -374,29 +307,31 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
         </div>
       </section>
 
-      <section id="sec-help" class="card">
-        <h3>Помощь и вопросы</h3>
+      <section id="sec-help" class="card acct-card">
+        <div class="acct-card-h3">Помощь и вопросы</div>
         <div style="margin-bottom:14px">
           <a class="btn sec" id="supMail" style="text-decoration:none">Написать на email</a>
         </div>
         <input type="search" id="faqSearch" placeholder="Поиск по вопросам…" style="margin-bottom:10px">
         <div id="faqList">
-        <details><summary>Как включить или отключить автосписание?</summary><div class="bd">В карточке подписки есть постоянная кнопка: «Включить автосписание» или «Отключить автосписание», рядом бейдж текущего состояния. Отключение — один клик, доступ сохраняется до конца оплаченного периода. Включение подтверждается оплатой с согласием на рекуррентные списания: Т-Банк регистрирует автоплатёж при первом списании, поэтому отдельной кнопки «включить без оплаты» не существует.</div></details>
-        <details><summary>Как работает пробный период?</summary><div class="bd">Первые 14 дней доступен полный функционал. Затем включается бесплатный тариф: одна коробка, без экспорта и печати. Подписка снимает все ограничения и добавляет синхронизацию между устройствами.</div></details>
-        <details><summary>Где ввести промокод?</summary><div class="bd">Вкладка «Промокод» в кабинете: введите код, выберите тариф и нажмите «Проверить» — увидите цену со скидкой. Кнопка «Оформить с промокодом» откроет окно оплаты с уже подставленным кодом. То же поле есть в окне оплаты подписки.</div></details>
-        <details><summary>Как обновляется статус подписки?</summary><div class="bd">Кабинет проверяет статус сразу при возврате со страницы оплаты (несколько раз в первые полторы минуты, пока банк подтверждает платёж), при возвращении фокуса на вкладку и раз в минуту при включённой настройке «Проверять оплату автоматически». Кнопка «Обновить статус» проверяет вручную. После подтверждения оплата отмечается в журнале операций, а кольцо и даты пересчитываются.</div></details>
-        <details><summary>Когда придут напоминания о списании?</summary><div class="bd">За 1–4 дня до каждого списания на email придёт напоминание с суммой, датой и ссылкой отмены; в день списания — отдельное уведомление. Сумма и периодичность указываются перед оплатой рядом с чек-боксом согласия.</div></details>
-        <details><summary>Где хранятся мои данные?</summary><div class="bd">Расчёты хранятся в вашем браузере и, при активной подписке, синхронизируются с сервером в России. Бэкап можно скачать в разделе «Данные» и восстановить из файла.</div></details>
-        <details><summary>Как работает реферальная программа?</summary><div class="bd">Поделитесь ссылкой из карточки «Рефералы». После первой оплаты приглашённого вам начисляются бонусные дни подписки автоматически.</div></details>
-        <details><summary>Что делать, если оплата не прошла?</summary><div class="bd">Проверьте баланс и лимиты карты, попробуйте ещё раз или напишите в поддержку. Списания без вашего согласия не происходят: автосписание можно отключить в любой момент.</div></details>
-        <details><summary>Где чек и закрывающие документы?</summary><div class="bd">Чек приходит на email от Т-Банка сразу после списания. Копию чека или счёт для юрлица можно запросить кнопкой «Чек» в карточке «Операции» или письмом в поддержку.</div></details>
-        <details><summary>Почему синхронизация спрашивает направление?</summary><div class="bd">Чтобы не потерять данные: перед отправкой или загрузкой кабинет показывает, сколько коробок и товаров в браузере и на сервере, и даёт выбрать направление. Любое действие можно отменить в тосте.</div></details>
-        <details><summary>Зачем блок «Настройки кабинета»?</summary><div class="bd">Это локальные настройки этого браузера: автоматическая проверка оплаты, компактные таблицы, тёмная тема и меньше анимации. Под каждым переключателем написано, что именно он меняет. На сервер и другие устройства они не влияют.</div></details>
+        <details class="group"><summary>Как включить или отключить автосписание?</summary><div class="bd">В карточке подписки есть постоянная кнопка: «Включить автосписание» или «Отключить автосписание», рядом бейдж текущего состояния. Отключение — один клик, доступ сохраняется до конца оплаченного периода. Включение подтверждается оплатой с согласием на рекуррентные списания: Т-Банк регистрирует автоплатёж при первом списании, поэтому отдельной кнопки «включить без оплаты» не существует.</div></details>
+        <details class="group"><summary>Как работает пробный период?</summary><div class="bd">Первые 14 дней доступен полный функционал. Затем включается бесплатный тариф: одна коробка, без экспорта и печати. Подписка снимает все ограничения и добавляет синхронизацию между устройствами.</div></details>
+        <details class="group"><summary>Где ввести промокод?</summary><div class="bd">Вкладка «Промокод» в кабинете: введите код, выберите тариф и нажмите «Проверить» — увидите цену со скидкой. Кнопка «Оформить с промокодом» откроет окно оплаты с уже подставленным кодом. То же поле есть в окне оплаты подписки.</div></details>
+        <details class="group"><summary>Как обновляется статус подписки?</summary><div class="bd">Кабинет проверяет статус сразу при возврате со страницы оплаты (несколько раз в первые полторы минуты, пока банк подтверждает платёж), при возвращении фокуса на вкладку и раз в минуту при включённой настройке «Проверять оплату автоматически». Кнопка «Обновить статус» проверяет вручную. После подтверждения оплата отмечается в журнале операций, а кольцо и даты пересчитываются.</div></details>
+        <details class="group"><summary>Когда придут напоминания о списании?</summary><div class="bd">За 1–4 дня до каждого списания на email придёт напоминание с суммой, датой и ссылкой отмены; в день списания — отдельное уведомление. Сумма и периодичность указываются перед оплатой рядом с чек-боксом согласия.</div></details>
+        <details class="group"><summary>Где хранятся мои данные?</summary><div class="bd">Расчёты хранятся в вашем браузере и, при активной подписке, синхронизируются с сервером в России. Бэкап можно скачать в разделе «Данные» и восстановить из файла.</div></details>
+        <details class="group"><summary>Как работает реферальная программа?</summary><div class="bd">Поделитесь ссылкой из карточки «Рефералы». После первой оплаты приглашённого вам начисляются бонусные дни подписки автоматически.</div></details>
+        <details class="group"><summary>Что делать, если оплата не прошла?</summary><div class="bd">Проверьте баланс и лимиты карты, попробуйте ещё раз или напишите в поддержку. Списания без вашего согласия не происходят: автосписание можно отключить в любой момент.</div></details>
+        <details class="group"><summary>Где чек и закрывающие документы?</summary><div class="bd">Чек приходит на email от Т-Банка сразу после списания. Копию чека или счёт для юрлица можно запросить кнопкой «Чек» в карточке «Операции» или письмом в поддержку.</div></details>
+        <details class="group"><summary>Почему синхронизация спрашивает направление?</summary><div class="bd">Чтобы не потерять данные: перед отправкой или загрузкой кабинет показывает, сколько коробок и товаров в браузере и на сервере, и даёт выбрать направление. Любое действие можно отменить в тосте.</div></details>
+        <details class="group"><summary>Зачем блок «Настройки кабинета»?</summary><div class="bd">Это локальные настройки этого браузера: автоматическая проверка оплаты, компактные таблицы, тёмная тема и меньше анимации. Под каждым переключателем написано, что именно он меняет. На сервер и другие устройства они не влияют.</div></details>
         </div>
       </section>
     </div>
   </div>
 </div>
+
+  </main>
 </div>
 
 <div class="modal" id="payModal"><div class="box">
@@ -406,7 +341,7 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
   <label>Промокод</label>
   <div class="refrow"><input id="payPromo" placeholder="например WELCOME10" style="text-transform:uppercase"><button class="btn sec sm" id="payApply">Применить</button></div>
   <div class="note ok" id="paySummary" style="margin-top:12px"></div>
-  <label class="consent"><input type="checkbox" id="payAgree"><span id="payAgreeTxt">Согласен на рекуррентные списания указанной суммы с указанной периодичностью. Отключить можно в кабинете в любой момент.</span></label>
+  <label class="consent"><input type="checkbox" id="payAgree"><span id="payAgreeTxt">Согласен на рекуррентные списания указанной суммы с указанной периодичности. Отключить можно в кабинете в любой момент.</span></label>
   <div class="err" id="payMsg"></div>
   <div class="acts"><button class="btn sec" id="payClose">Отмена</button><button class="btn" id="payGo" disabled>Перейти к оплате</button></div>
 </div></div>
@@ -418,7 +353,7 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
   <div class="kv"><span>Сумма списания</span><b id="rbSum">—</b></div>
   <div class="kv"><span>Периодичность</span><b id="rbPer">—</b></div>
   <div class="kv"><span>Первое списание</span><b>сегодня, при оплате</b></div>
-  <label class="consent"><input type="checkbox" id="rbAgree"><span id="rbAgreeTxt">Согласен на рекуррентные списания указанной суммы с указанной периодичностью. Отключить можно в кабинете в любой момент; доступ сохранится до конца оплаченного периода.</span></label>
+  <label class="consent"><input type="checkbox" id="rbAgree"><span id="rbAgreeTxt">Согласен на рекуррентные списания указанной суммы с указанной периодичности. Отключить можно в кабинете в любой момент; доступ сохранится до конца оплаченного периода.</span></label>
   <div class="err" id="rbMsg"></div>
   <div class="acts">
     <button class="btn sec" id="rbClose">Отмена</button>
@@ -457,7 +392,8 @@ code.inline{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--sur
 </div></div>
 
 <div id="toasts" role="status" aria-live="polite"></div>
-<script src="nav.js"></script>
+
+<script src="nav.js?v=10"></script>
 <script src="metrika.js"></script>
 <script>
 (function(){
@@ -466,7 +402,7 @@ var API='https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
 var SITE='cargo-calc.ru';
 var K={rates:'cargo_rates',history:'cargo_history',settings:'cargo_settings',cargo:'cargo_companies',boxes:'cargo_boxes',currentBox:'cargo_current_box',favorites:'cargo_favorites',cart:'cargo_cart_v1',cartV2:'cargo_cart_v2',view:'cargo_view'};
 var EXTRA=['cargo_views','cargo_cart_views'];
-var PAL=['#235C43','#A8762A','#3E6B8A','#2E7C6F','#7A4A6B','#A33A2E','#6B8F3E','#B08AA0'];
+var PAL=['#3F6B4C','#B98A2F','#3E6B8A','#2E7C6F','#7A4A6B','#B4503C','#7C8F5A','#B08AA0'];
 var ST={paid:'Оплачен',warehouse:'Склад',transit:'В пути',received:'Получен',problem:'Проблема'};
 var ME=null,CFG=null,BOXES=[],SEL={},EDIT=null,APPLIED='',PAYDISC=null,POLL=null,FASTPOLL=null,RESTORE=null,SERVER=null,SORTDIR={},SORTKEY='new';
 var PROMO_STORE='cargo_promo',PROMO_LOG='cargo_promo_log',REBILL_WANT='cargo_rebill_want';
@@ -500,8 +436,7 @@ var ICONS={
 };
 function ic(n,s){s=s||14;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>';}
 function applyPrefs(){
-  document.documentElement.setAttribute('data-theme',THEME);
-  document.documentElement.setAttribute('data-motion',MOTION?'off':'on');
+  document.body.classList.toggle('dark',THEME==='dark');
   $('themeBtn').innerHTML=ic('moon')+(THEME==='dark'?'Светлая тема':'Тёмная тема');
   $('motionBtn').textContent=MOTION?'Больше анимации':'Меньше анимации';
   document.querySelectorAll('.tblwrap table').forEach(function(t){t.style.fontSize=COMPACT?'12px':'13px';});
