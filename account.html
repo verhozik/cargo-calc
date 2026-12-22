@@ -43,12 +43,12 @@
   <div class="cols">
     <aside class="profile">
       <div class="card">
-        <div class="ch">Подписка <span class="sp"><span id="subUpdAt" style="font-size:10.5px;color:var(--text3);text-transform:none;letter-spacing:0"></span><button class="btn sec sm" id="subRefresh">Обновить статус</button></span></div>
+        <div class="ch">Подписка <span class="sp"><span id="subUpdAt" style="font-size:10.5px;color:var(--ink3);text-transform:none;letter-spacing:0"></span><button class="btn sec sm" id="subRefresh">Обновить статус</button></span></div>
         <div class="ringwrap">
           <div class="ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
-              <circle cx="55" cy="55" r="46" fill="none" stroke="var(--border)" stroke-width="9"/>
-              <circle id="ringFg" cx="55" cy="55" r="46" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/>
+              <circle cx="55" cy="55" r="46" fill="none" stroke="var(--line)" stroke-width="9"/>
+              <circle id="ringFg" cx="55" cy="55" r="46" fill="none" stroke="var(--green)" stroke-width="9" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/>
             </svg>
             <div class="val"><b id="ringDays">0</b><span id="ringLabel">дней</span></div>
           </div>
@@ -74,23 +74,19 @@
         <div id="subLifecycle"></div>
       </div>
       <div class="card">
-        <div class="ch">Операции</div>
+        <div class="ch">Операции <span class="sp"><button class="btn sec sm" id="payLogClear">Очистить журнал</button></span></div>
         <div class="tblwrap" style="max-height:220px"><table class="paylog" id="payLog"></table></div>
-        <p style="font-size:11.5px;color:var(--text3);margin:8px 0 0">Журнал ведётся на этом устройстве. Чеки приходят на email от Т-Банка; копию можно запросить кнопкой «Чек».</p>
+        <p style="font-size:11.5px;color:var(--ink3);margin:8px 0 0">Журнал собирается на этом устройстве и дополняется данными сервера. Чеки приходят на email от Т-Банка; копию можно запросить кнопкой «Чек».</p>
       </div>
       <div class="card">
         <div class="ch">Рефералы</div>
         <div class="grid3" id="refKpis"></div>
-        <div class="refrow" style="margin-top:12px"><input id="refLink" readonly><button class="btn sec sm" id="refCopy">Копировать</button></div>
-        <div class="share">
-          <a id="refTg" target="_blank" rel="noopener">Telegram</a>
-          <a id="refWa" target="_blank" rel="noopener">WhatsApp</a>
-          <a id="refMail">Email</a>
-        </div>
+        <div class="refrow" style="margin-top:12px"><input id="refLink" readonly><button class="btn sec sm" id="refCopy">Копировать</button><button class="btn sm" id="refShare">Поделиться</button></div>
+        <p style="font-size:11.5px;color:var(--ink3);margin:8px 0 0">«Поделиться» открывает список приложений телефона или компьютера: выберите мессенджер, почту или заметки — ссылка подставится сама.</p>
       </div>
       <div class="card">
         <div class="ch">Настройки кабинета</div>
-        <p style="font-size:12px;color:var(--text3);margin:0 0 6px">Локальные настройки этого браузера: как кабинет выглядит и как проверяет оплату. На сервер и на другие устройства не влияют.</p>
+        <p style="font-size:12px;color:var(--ink3);margin:0 0 6px">Локальные настройки этого браузера: как кабинет выглядит и как проверяет оплату. На сервер и на другие устройства не влияют.</p>
         <div class="prefrow">
           <div class="tx"><b>Проверять оплату автоматически</b><p>Кабинет сам спрашивает сервер о статусе подписки раз в минуту и сразу после возврата со страницы оплаты. Кнопка «Обновить статус» работает всегда.</p></div>
           <div class="ctl"><span class="switch"><input type="checkbox" id="pollTgl" checked><i></i></span></div>
@@ -132,10 +128,10 @@
         <div class="bulkbar" id="dBulk"><b id="dBulkN"></b><button class="btn sm dgr" id="dBulkDel">Удалить выбранные</button><button class="btn sec sm" id="dCsvSel">CSV выбранных</button><button class="btn sm sec" id="dBulkClear">Снять</button></div>
         <div class="tblwrap"><table id="dTable"></table></div>
         <div class="grid2" style="margin-top:14px">
-          <div style="min-width:0"><div class="ch" style="margin-top:0">Вес по коробкам</div><canvas class="chart" id="dataDonut"></canvas><div class="legend" id="dataLeg"></div><p style="font-size:11.5px;color:var(--text3);margin:6px 0 0">Клик по легенде отфильтрует таблицу по коробке.</p></div>
+          <div style="min-width:0"><div class="ch" style="margin-top:0">Вес по коробкам</div><canvas class="chart" id="dataDonut"></canvas><div class="legend" id="dataLeg"></div><p style="font-size:11.5px;color:var(--ink3);margin:6px 0 0">Клик по легенде отфильтрует таблицу по коробке.</p></div>
           <div style="min-width:0">
             <div class="ch" style="margin-top:0">Восстановление из файла</div>
-            <p style="font-size:13px;color:var(--text2)">Загрузите ранее сохранённый бэкап (.json) — он заменит данные на сервере и в браузере. Действие можно отменить.</p>
+            <p style="font-size:13px;color:var(--ink2)">Загрузите ранее сохранённый бэкап (.json) — он заменит данные на сервере и в браузере. Действие можно отменить.</p>
             <input type="file" id="restoreFile" accept="application/json">
             <div class="kv" style="margin-top:10px"><span>Сервер обновлён</span><b id="serverAt">—</b></div>
           </div>
@@ -144,7 +140,7 @@
 
       <section id="sec-promo" class="card">
         <div class="ch">Промокод <span class="sp"><span class="badge idle" id="promoState">не проверен</span></span></div>
-        <p style="font-size:13px;color:var(--text2);margin:0 0 12px">Введите код и выберите тариф — кабинет покажет цену без кода, цену с кодом и скидку. Проверенный код подставляется в окно оплаты кнопкой «Оформить с промокодом». Сам код не списывает деньги: оплата происходит только на странице Т-Банка после вашего согласия.</p>
+        <p style="font-size:13px;color:var(--ink2);margin:0 0 12px">Введите код и выберите тариф — кабинет покажет цену без кода, цену с кодом и скидку. Проверенный код подставляется в окно оплаты кнопкой «Оформить с промокодом». Сам код не списывает деньги: оплата происходит только на странице Т-Банка после вашего согласия.</p>
         <div class="prow">
           <div><label>Промокод</label><input id="promoCode" type="text" placeholder="например WELCOME10" style="text-transform:uppercase" autocomplete="off"></div>
           <div><label>Тариф для расчёта скидки</label><select id="promoTariff"></select></div>
@@ -168,7 +164,7 @@
             <label>Новый пароль</label>
             <div class="passrow"><input id="cpNew" type="password" autocomplete="new-password"><button type="button" data-show="cpNew">показать</button></div>
             <div class="meter"><i id="cpMeter"></i></div>
-            <div style="font-size:11px;color:var(--text2);margin-top:4px" id="cpMeterTxt">Надёжность пароля</div>
+            <div style="font-size:11px;color:var(--ink2);margin-top:4px" id="cpMeterTxt">Надёжность пароля</div>
             <label>Повторите новый пароль</label>
             <input id="newPass2" type="password" autocomplete="new-password">
             <button class="btn" id="cpBtn" style="margin-top:12px">Сменить пароль</button>
@@ -176,12 +172,12 @@
           </div>
           <div style="min-width:0">
             <div class="ch" style="margin-top:0">Сессии</div>
-            <p style="font-size:13px;color:var(--text2)">Смена пароля завершает все остальные сессии — на других устройствах потребуется войти заново.</p>
+            <p style="font-size:13px;color:var(--ink2)">Смена пароля завершает все остальные сессии — на других устройствах потребуется войти заново.</p>
             <div class="kv"><span>Текущее устройство</span><b id="sessDevice">—</b></div>
             <div class="kv"><span>Вы вошли</span><b id="sessAt">—</b></div>
             <div class="kv"><span>Токен сессии</span><b id="sessTok">—</b></div>
             <button class="btn dgr w100" id="logoutAll" style="margin-top:12px">Выйти на всех устройствах</button>
-            <p style="font-size:12px;color:var(--text3);margin-top:8px">Отзыв прежних токенов выполняется сменой пароля — это единственный способ завершить чужие сессии.</p>
+            <p style="font-size:12px;color:var(--ink3);margin-top:8px">Отзыв прежних токенов выполняется сменой пароля — это единственный способ завершить чужие сессии.</p>
           </div>
         </div>
       </section>
@@ -195,15 +191,15 @@
         <div id="faqList">
         <details><summary>Как включить или отключить автосписание?</summary><div class="bd">В карточке подписки есть постоянная кнопка: «Включить автосписание» или «Отключить автосписание», рядом бейдж текущего состояния. Отключение — один клик, доступ сохраняется до конца оплаченного периода. Включение подтверждается оплатой с согласием на рекуррентные списания: Т-Банк регистрирует автоплатёж при первом списании, поэтому отдельной кнопки «включить без оплаты» не существует.</div></details>
         <details><summary>Как работает пробный период?</summary><div class="bd">Первые 14 дней доступен полный функционал. Затем включается бесплатный тариф: одна коробка, без экспорта и печати. Подписка снимает все ограничения и добавляет синхронизацию между устройствами.</div></details>
+        <details><summary>Почему в журнале операций были лишние записи?</summary><div class="bd">Журнал на устройстве раньше помечал «оплачено» все отложенные попытки оплаты при любом продлении подписки. Теперь оплаченной отмечается только та попытка, которая совпадает с тарифом фактического списания, а оплаты со страницы Т-Банка добавляются из данных сервера. Лишние строки можно убрать кнопкой «Очистить журнал».</div></details>
         <details><summary>Где ввести промокод?</summary><div class="bd">Вкладка «Промокод» в кабинете: введите код, выберите тариф и нажмите «Проверить» — увидите цену со скидкой. Кнопка «Оформить с промокодом» откроет окно оплаты с уже подставленным кодом. То же поле есть в окне оплаты подписки.</div></details>
         <details><summary>Как обновляется статус подписки?</summary><div class="bd">Кабинет проверяет статус сразу при возврате со страницы оплаты, при возвращении фокуса на вкладку и раз в минуту при включённой настройке «Проверять оплату автоматически». Кнопка «Обновить статус» проверяет вручную.</div></details>
         <details><summary>Когда придут напоминания о списании?</summary><div class="bd">За 1–4 дня до каждого списания на email придёт напоминание с суммой, датой и ссылкой отмены; в день списания — отдельное уведомление.</div></details>
         <details><summary>Где хранятся мои данные?</summary><div class="bd">Расчёты хранятся в вашем браузере и, при активной подписке, синхронизируются с сервером в России. Бэкап можно скачать в разделе «Данные» и восстановить из файла.</div></details>
-        <details><summary>Как работает реферальная программа?</summary><div class="bd">Поделитесь ссылкой из карточки «Рефералы». После первой оплаты приглашённого вам начисляются бонусные дни подписки автоматически.</div></details>
+        <details><summary>Как работает реферальная программа?</summary><div class="bd">Скопируйте ссылку или нажмите «Поделиться» из карточки «Рефералы». После первой оплаты приглашённого вам начисляются бонусные дни подписки автоматически.</div></details>
         <details><summary>Что делать, если оплата не прошла?</summary><div class="bd">Проверьте баланс и лимиты карты, попробуйте ещё раз или напишите в поддержку. Списания без вашего согласия не происходят: автосписание можно отключить в любой момент.</div></details>
         <details><summary>Где чек и закрывающие документы?</summary><div class="bd">Чек приходит на email от Т-Банка сразу после списания. Копию чека или счёт для юрлица можно запросить кнопкой «Чек» в карточке «Операции» или письмом в поддержку.</div></details>
         <details><summary>Почему синхронизация спрашивает направление?</summary><div class="bd">Чтобы не потерять данные: перед отправкой или загрузкой кабинет показывает, сколько коробок и товаров в браузере и на сервере, и даёт выбрать направление. Любое действие можно отменить в тосте.</div></details>
-        <details><summary>Зачем блок «Настройки кабинета»?</summary><div class="bd">Это локальные настройки этого браузера: автоматическая проверка оплаты, компактные таблицы, тёмная тема и меньше анимации. Под каждым переключателем написано, что именно он меняет.</div></details>
         </div>
       </section>
     </div>
@@ -225,7 +221,7 @@
 
 <div class="modal" id="rebillModal"><div class="box">
   <h3>Включить автосписание</h3>
-  <p style="font-size:13px;color:var(--text2)">Автоплатёж регистрируется банком при первом списании, поэтому включение подтверждается оплатой тарифа. Сумма и периодичность — ниже; после оплаты кнопка в карточке подписки станет «Отключить автосписание».</p>
+  <p style="font-size:13px;color:var(--ink2)">Автоплатёж регистрируется банком при первом списании, поэтому включение подтверждается оплатой тарифа. Сумма и периодичность — ниже; после оплаты кнопка в карточке подписки станет «Отключить автосписание».</p>
   <div class="kv"><span>Тариф</span><b id="rbPlan">—</b></div>
   <div class="kv"><span>Сумма списания</span><b id="rbSum">—</b></div>
   <div class="kv"><span>Периодичность</span><b id="rbPer">—</b></div>
@@ -241,19 +237,19 @@
 
 <div class="modal" id="cancelModal"><div class="box">
   <h3>Отключить автосписание?</h3>
-  <p style="font-size:13px;color:var(--text2)">Доступ сохранится до <b id="cancelUntil">—</b>. Данные и бэкапы останутся на месте, списаний больше не будет. Включить снова можно кнопкой в карточке подписки.</p>
+  <p style="font-size:13px;color:var(--ink2)">Доступ сохранится до <b id="cancelUntil">—</b>. Данные и бэкапы останутся на месте, списаний больше не будет. Включить снова можно кнопкой в карточке подписки.</p>
   <div class="acts"><button class="btn sec" id="cancelNo">Оставить</button><button class="btn dgr" id="cancelYes">Отключить</button></div>
 </div></div>
 
 <div class="modal" id="restoreModal"><div class="box">
   <h3>Восстановить из файла?</h3>
-  <p style="font-size:13px;color:var(--text2)" id="restoreInfo"></p>
+  <p style="font-size:13px;color:var(--ink2)" id="restoreInfo"></p>
   <div class="acts"><button class="btn sec" id="restoreNo">Отмена</button><button class="btn" id="restoreYes">Восстановить</button></div>
 </div></div>
 
 <div class="modal" id="syncModal"><div class="box wide">
   <h3>Синхронизация данных</h3>
-  <p style="font-size:13px;color:var(--text2)" id="syncHint">Сравните содержимое и выберите направление. Действие можно отменить сразу после выполнения.</p>
+  <p style="font-size:13px;color:var(--ink2)" id="syncHint">Сравните содержимое и выберите направление. Действие можно отменить сразу после выполнения.</p>
   <div class="syncgrid">
     <div class="synccol"><b>В этом браузере</b><div id="syncLocal"></div></div>
     <div class="synccol"><b>На сервере</b><div id="syncServer"></div></div>
@@ -264,7 +260,7 @@
 
 <div class="modal" id="sessModal"><div class="box">
   <h3>Завершить все сессии</h3>
-  <p style="font-size:13px;color:var(--text2)">Сервер отзывает прежние токены при смене пароля. Смените пароль — и все другие устройства выйдут автоматически. Либо выйдите только здесь.</p>
+  <p style="font-size:13px;color:var(--ink2)">Сервер отзывает прежние токены при смене пароля. Смените пароль — и все другие устройства выйдут автоматически. Либо выйдите только здесь.</p>
   <div class="acts"><button class="btn sec" id="sessHere">Выйти здесь</button><button class="btn" id="sessChange">Сменить пароль</button></div>
 </div></div>
 
@@ -279,7 +275,7 @@ var API='https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
 var SITE='cargo-calc.ru';
 var K={rates:'cargo_rates',history:'cargo_history',settings:'cargo_settings',cargo:'cargo_companies',boxes:'cargo_boxes',currentBox:'cargo_current_box',favorites:'cargo_favorites',cart:'cargo_cart_v1',cartV2:'cargo_cart_v2',view:'cargo_view'};
 var EXTRA=['cargo_views','cargo_cart_views'];
-var PAL=['#4A7C59','#B98A2F','#3E6B8A','#2E7C6F','#7A4A6B','#B4503C','#7C8F5A','#B08AA0'];
+var PAL=['#3F6B4C','#C08A2E','#3E6B8A','#2E7C6F','#7A4A6B','#B4503C','#6B8F3E','#B08AA0'];
 var ST={paid:'Оплачен',warehouse:'Склад',transit:'В пути',received:'Получен',problem:'Проблема'};
 var ME=null,CFG=null,BOXES=[],SEL={},EDIT=null,APPLIED='',PAYDISC=null,POLL=null,FASTPOLL=null,RESTORE=null,SERVER=null,SORTDIR={},SORTKEY='new';
 var PROMO_STORE='cargo_promo',PROMO_LOG='cargo_promo_log',REBILL_WANT='cargo_rebill_want';
@@ -308,7 +304,8 @@ var ICONS={
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
  moon:'<path d="M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10z"/>',
  card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
- cardoff:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M4 4l16 16"/>'
+ cardoff:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M4 4l16 16"/>',
+ share:'<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.2 10.8l6.6-3.6M8.2 13.2l6.6 3.6"/>'
 };
 function ic(n,s){s=s||14;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>';}
 function applyPrefs(){
@@ -316,7 +313,7 @@ function applyPrefs(){
   document.documentElement.setAttribute('data-motion',MOTION?'off':'on');
   $('themeBtn').innerHTML=ic('moon')+(THEME==='dark'?'Светлая тема':'Тёмная тема');
   $('motionBtn').textContent=MOTION?'Больше анимации':'Меньше анимации';
-  document.querySelectorAll('.tblwrap table').forEach(function(t){t.style.fontSize=COMPACT?'11.5px':'12.5px';});
+  document.querySelectorAll('.tblwrap table').forEach(function(t){t.style.fontSize=COMPACT?'11.5px':'12px';});
 }
 applyPrefs();
 function toast(msg,undo){
@@ -416,7 +413,9 @@ function trialInfo(){
   return{left:Math.max(0,14-passed),trial:passed<14};
 }
 function tariffDays(id){return id==='m12'?365:id==='m6'?183:id==='life'?36500:30;}
-function tariffName(id){var t=CFG&&CFG.tariffs&&CFG.tariffs.find(function(x){return x.id===id;});return t?t.name:(id==='m12'?'Год':id==='m6'?'6 месяцев':id==='life'?'Навсегда':'Месяц');}
+function tariffList(){return (CFG&&CFG.tariffs)||[{id:'m1',name:'Месяц',price:299,period:'30 дней'},{id:'m6',name:'6 месяцев',price:1190,period:'183 дня'},{id:'m12',name:'Год',price:1990,period:'365 дней'},{id:'life',name:'Навсегда',price:3990,period:'бессрочно'}];}
+function tariffName(id){var t=tariffList().find(function(x){return x.id===id;});return t?t.name:(id==='m12'?'Год':id==='m6'?'6 месяцев':id==='life'?'Навсегда':'Месяц');}
+function tariffPrice(id){var t=tariffList().find(function(x){return x.id===id;});return t?N(t.price):0;}
 function rebillOn(){return !!((ME.sub||{}).rebillId);}
 function renderSub(){
   var sub=ME.sub||{},active=ME.access&&sub.until>Date.now();
@@ -494,6 +493,64 @@ $('themeBtn').onclick=function(){
   applyPrefs();drawDonut();
 };
 $('motionBtn').onclick=function(){MOTION=!MOTION;localStorage.setItem('cargo_acc_motion',MOTION?'off':'on');applyPrefs();};
+/* ---------- журнал операций ---------- */
+function payLog(){var l=read('cargo_pay_log',[]);return Array.isArray(l)?l:[];}
+function savePayLog(l){write('cargo_pay_log',l.slice(-40));}
+function markPaidOps(){
+  var until=(ME.sub&&ME.sub.until)||0;
+  var prev=parseInt(localStorage.getItem('cargo_sub_until'),10)||0;
+  var l=payLog(),changed=false;
+  if(until>prev){
+    var tar=(ME.sub&&ME.sub.tariff)||'';
+    var cand=null;
+    for(var i=l.length-1;i>=0;i--){
+      if(l[i].status==='pending'&&l[i].tariff===tar){cand=l[i];break;}
+    }
+    if(!cand){
+      for(var j=l.length-1;j>=0;j--){
+        if(l[j].status==='pending'&&Date.now()-l[j].at<3600*1000){cand=l[j];break;}
+      }
+    }
+    if(cand){cand.status='paid';cand.paidAt=Date.now();changed=true;}
+    else{
+      var lp=ME.lastPay||null;
+      var at=lp&&lp.at?N(lp.at):Date.now();
+      var dup=l.some(function(x){return x.src==='server'&&Math.abs(N(x.at)-at)<60000;});
+      if(!dup){
+        l.push({id:at,at:at,tariff:tar,name:tariffName(tar),amount:lp?N(lp.amount)/100:tariffPrice(tar),promo:(lp&&lp.promo)||'',status:'paid',paidAt:at,src:'server'});
+        changed=true;
+      }
+    }
+    localStorage.setItem('cargo_sub_until',String(until));
+  } else if(!prev&&until){localStorage.setItem('cargo_sub_until',String(until));}
+  l.forEach(function(x){
+    if(x.status==='pending'&&Date.now()-N(x.at)>48*3600*1000){x.status='cancel';changed=true;}
+  });
+  if(changed)savePayLog(l);
+}
+function renderPayLog(){
+  var l=payLog().slice().reverse().slice(0,10);
+  $('payLog').innerHTML='<tr><th>Дата</th><th>Тариф</th><th class="num">Сумма</th><th>Статус</th><th></th></tr>'
+   +(l.map(function(x){
+     var st=x.status==='paid'?'<span class="badge ok">оплачено</span>':(x.status==='cancel'?'<span class="badge idle">отменена</span>':'<span class="badge warn">ожидает</span>');
+     return '<tr><td>'+dstr(x.at)+'</td><td>'+esc(x.name||tariffName(x.tariff))+(x.rebill?' · авто':'')+'</td><td class="num">'+fmt(x.amount)+' ₽</td><td>'+st+'</td><td><button class="btn sec sm" data-receipt="'+x.id+'">'+ic('receipt',12)+'Чек</button></td></tr>';
+   }).join('')||'<tr><td colspan="5"><div style="padding:16px;text-align:center;color:var(--ink3)">Операций пока не было</div></td></tr>');
+  $('payLog').querySelectorAll('[data-receipt]').forEach(function(b){
+    b.onclick=function(){
+      var x=payLog().find(function(y){return String(y.id)===b.getAttribute('data-receipt');});
+      if(!x)return;
+      var body='Здравствуйте! Прошу копию чека по операции от '+dtstr(x.at)+' (тариф «'+(x.name||tariffName(x.tariff))+'», '+fmt(x.amount)+' ₽, статус '+(x.status==='paid'?'оплачено':'ожидает')+'). Email аккаунта: '+(ME.email||'');
+      location.href='mailto:'+supMail()+'?subject='+encodeURIComponent('Копия чека · '+dtstr(x.at))+'&body='+encodeURIComponent(body);
+    };
+  });
+}
+$('payLogClear').onclick=function(){
+  if(!payLog().length){toast('Журнал уже пуст');return;}
+  var snap=payLog();
+  savePayLog([]);renderPayLog();
+  toast('Журнал операций очищен',function(){savePayLog(snap);renderPayLog();});
+};
+/* ---------- автосписание ---------- */
 $('btnRebill').onclick=function(){
   if(rebillOn()){$('cancelUntil').textContent=dstr((ME.sub||{}).until);openModal('cancelModal');}
   else openRebillModal();
@@ -527,7 +584,7 @@ $('rbGo').onclick=function(){
   api('/pay/init',{method:'POST',body:JSON.stringify({tariff:t.id,promo:'',consent:true,agent:navigator.userAgent})})
   .then(function(d){
     if(d.paymentUrl){
-      var l=payLog();l.push({id:Date.now(),at:Date.now(),tariff:t.id,name:t.name,amount:N(t.price),promo:'',status:'pending',rebill:true});savePayLog(l);renderPayLog();
+      var l=payLog();l.push({id:Date.now(),at:Date.now(),tariff:t.id,name:t.name,amount:N(t.price),promo:'',status:'pending',rebill:true,src:'cab'});savePayLog(l);renderPayLog();
       localStorage.setItem('cargo_pay_pending','1');localStorage.setItem(REBILL_WANT,'1');
       location.href=d.paymentUrl;
     } else {$('rbMsg').textContent='Нет ссылки оплаты';$('rbGo').disabled=false;}
@@ -540,33 +597,7 @@ $('cancelYes').onclick=function(){
   .then(function(){ME.sub.rebillId='';ME.sub.active=false;localStorage.removeItem(REBILL_WANT);renderSub();closeModal('cancelModal');toast('Автосписание отключено');})
   .catch(function(e){toast('Ошибка: '+e.message);});
 };
-function payLog(){var l=read('cargo_pay_log',[]);return Array.isArray(l)?l:[];}
-function savePayLog(l){write('cargo_pay_log',l.slice(-40));}
-function markPaidOps(){
-  var until=(ME.sub&&ME.sub.until)||0;
-  var prev=parseInt(localStorage.getItem('cargo_sub_until'),10)||0;
-  if(until>prev){
-    var l=payLog(),changed=false;
-    l.forEach(function(x){if(x.status==='pending'){x.status='paid';x.paidAt=Date.now();changed=true;}});
-    if(changed)savePayLog(l);
-    localStorage.setItem('cargo_sub_until',String(until));
-  } else if(!prev&&until){localStorage.setItem('cargo_sub_until',String(until));}
-}
-function renderPayLog(){
-  var l=payLog().slice().reverse().slice(0,8);
-  $('payLog').innerHTML='<tr><th>Дата</th><th>Тариф</th><th class="num">Сумма</th><th>Статус</th><th></th></tr>'
-   +(l.map(function(x){
-     return '<tr><td>'+dstr(x.at)+'</td><td>'+esc(x.name)+(x.rebill?' · авто':'')+'</td><td class="num">'+fmt(x.amount)+' ₽</td><td><span class="badge '+(x.status==='paid'?'ok':'warn')+'">'+(x.status==='paid'?'оплачено':'ожидает')+'</span></td><td><button class="btn sec sm" data-receipt="'+x.id+'">'+ic('receipt',12)+'Чек</button></td></tr>';
-   }).join('')||'<tr><td colspan="5"><div style="padding:16px;text-align:center;color:var(--text3)">Операций пока не было</div></td></tr>');
-  $('payLog').querySelectorAll('[data-receipt]').forEach(function(b){
-    b.onclick=function(){
-      var x=payLog().find(function(y){return String(y.id)===b.getAttribute('data-receipt');});
-      if(!x)return;
-      var body='Здравствуйте! Прошу копию чека по операции от '+dtstr(x.at)+' (тариф «'+x.name+'», '+fmt(x.amount)+' ₽, статус '+(x.status==='paid'?'оплачено':'ожидает')+'). Email аккаунта: '+(ME.email||'');
-      location.href='mailto:'+supMail()+'?subject='+encodeURIComponent('Копия чека · '+dtstr(x.at))+'&body='+encodeURIComponent(body);
-    };
-  });
-}
+/* ---------- промокоды ---------- */
 function promoLog(){var l=read(PROMO_LOG,[]);return Array.isArray(l)?l:[];}
 function savePromoLog(l){write(PROMO_LOG,l.slice(-30));}
 function pushPromoLog(rec){var l=promoLog();l.push(rec);savePromoLog(l);renderPromoLog();}
@@ -583,7 +614,7 @@ function renderPromoLog(){
   $('promoLog').innerHTML='<tr><th>Дата</th><th>Код</th><th>Тариф</th><th class="num">Скидка ₽</th><th>Статус</th><th></th></tr>'
    +(l.map(function(x){
      return '<tr><td>'+dstr(x.at)+'</td><td><code class="inline">'+esc(x.code)+'</code></td><td>'+esc(tariffName(x.tariff))+'</td><td class="num">'+(x.ok?fmt(x.discount):'—')+'</td><td><span class="badge '+(x.ok?'ok':'bad')+'">'+(x.ok?'принят':'отклонён')+'</span></td><td><button class="btn sec sm" data-preuse="'+x.id+'">Ввести</button> <button class="btn dgr sm" data-pdel="'+x.id+'">Удалить</button></td></tr>';
-   }).join('')||'<tr><td colspan="6"><div style="padding:16px;text-align:center;color:var(--text3)">Кодов пока не было</div></td></tr>');
+   }).join('')||'<tr><td colspan="6"><div style="padding:16px;text-align:center;color:var(--ink3)">Кодов пока не было</div></td></tr>');
   $('promoLog').querySelectorAll('[data-preuse]').forEach(function(b){
     b.onclick=function(){
       var x=promoLog().find(function(y){return String(y.id)===b.getAttribute('data-preuse');});
@@ -650,7 +681,7 @@ $('promoPay').onclick=function(){
   if(!PAYDISC){toast('Сначала проверьте код');return;}
   openPayModal({tariff:PAYDISC.tariff,code:PAYDISC.code,disc:PAYDISC});
 };
-function tariffList(){return (CFG&&CFG.tariffs)||[{id:'m1',name:'Месяц',price:299,period:'30 дней'},{id:'m6',name:'6 месяцев',price:1190,period:'183 дня'},{id:'m12',name:'Год',price:1990,period:'365 дней'},{id:'life',name:'Навсегда',price:3990,period:'бессрочно'}];}
+/* ---------- оплата ---------- */
 function currentTariff(){var id=$('payTariff').value;return tariffList().find(function(x){return x.id===id;})||tariffList()[0];}
 function isRecurrent(id){return id!=='life';}
 function openPayModal(pref){
@@ -713,7 +744,7 @@ $('payGo').onclick=function(){
   api('/pay/init',{method:'POST',body:JSON.stringify({tariff:t.id,promo:APPLIED,consent:true,agent:navigator.userAgent})})
   .then(function(d){
     if(d.paymentUrl){
-      var l=payLog();l.push({id:Date.now(),at:Date.now(),tariff:t.id,name:t.name,amount:amount,promo:APPLIED||'',status:'pending'});savePayLog(l);renderPayLog();
+      var l=payLog();l.push({id:Date.now(),at:Date.now(),tariff:t.id,name:t.name,amount:amount,promo:APPLIED||'',status:'pending',src:'cab'});savePayLog(l);renderPayLog();
       localStorage.setItem('cargo_pay_pending','1');
       if(isRecurrent(t.id))localStorage.setItem(REBILL_WANT,'1');
       location.href=d.paymentUrl;
@@ -723,22 +754,30 @@ $('payGo').onclick=function(){
   .then(function(){$('payGo').disabled=!$('payAgree').checked;});
 };
 $('payClose').onclick=function(){closeModal('payModal');};
+/* ---------- рефералы ---------- */
 function renderRef(){
   var code=ME.refCode||'';
   var link=location.origin+'/?ref='+code;
   $('refLink').value=code?link:'Ссылка появится после загрузки профиля';
-  var txt='Карго Калькулятор — себестоимость товара из Китая за 10 секунд. Попробуй: '+link;
-  $('refTg').href='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Карго Калькулятор — себестоимость товара из Китая за 10 секунд');
-  $('refWa').href='https://wa.me/?text='+encodeURIComponent(txt);
-  $('refMail').href='mailto:?subject='+encodeURIComponent('Карго Калькулятор')+'&body='+encodeURIComponent(txt);
   $('refKpis').innerHTML='<div class="kpi"><b>'+N(ME.refCount)+'</b><span>приглашено</span></div><div class="kpi"><b>'+N(ME.refBonusDays)+'</b><span>бонус-дней</span></div><div class="kpi"><b>'+(ME.referredBy?'да':'нет')+'</b><span>пришли по ссылке</span></div>';
 }
 $('refCopy').onclick=function(){copy($('refLink').value);};
+$('refShare').onclick=function(){
+  var link=$('refLink').value;
+  if(!link||link.indexOf('ref=')<0){toast('Ссылка ещё не готова');return;}
+  var data={title:'Карго Калькулятор',text:'Карго Калькулятор — себестоимость товара из Китая за минуту. Попробуй: '+link,url:link};
+  if(navigator.share){
+    navigator.share(data).catch(function(){});
+  } else if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(function(){toast('Ссылка скопирована — вставьте её в мессенджер или письмо');},function(){fallbackCopy(link);toast('Ссылка скопирована — вставьте её в мессенджер или письмо');});
+  } else {fallbackCopy(link);toast('Ссылка скопирована — вставьте её в мессенджер или письмо');}
+};
 function copy(txt){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Скопировано');},function(){fallbackCopy(txt);});}
   else fallbackCopy(txt);
 }
 function fallbackCopy(txt){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Скопировано');}catch(e){toast('Не удалось скопировать');}ta.remove();}
+/* ---------- данные ---------- */
 function boxStats(b){
   var tracks=(b.tracks||[]).length,items=0,w=0;
   (b.tracks||[]).forEach(function(t){(t.items||[]).forEach(function(i){items+=Math.max(1,parseInt(i.qty)||1);w+=N(i.weightTotal);});});
@@ -796,8 +835,8 @@ function renderTable(){
      var b=x.b,i=x.i;
      var nameCell=EDIT===i?'<input class="rename-input" data-ren="'+i+'" value="'+esc(b.name)+'">':'<b>'+esc(b.name||'Без названия')+'</b>';
      var st=b.status||'paid';
-     return '<tr><td><input type="checkbox" data-sel="'+i+'"'+(SEL[i]?' checked':'')+' style="width:15px;height:15px;accent-color:var(--accent)"></td><td>'+nameCell+'</td><td><select class="statussel" data-st="'+i+'">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+ST[k]+'</option>';}).join('')+'</select></td><td class="num">'+x.s.tracks+'</td><td class="num">'+x.s.items+'</td><td class="num">'+fmt(x.s.w)+'</td><td><button class="btn sec sm" data-open="'+i+'">'+ic('open',12)+'Открыть</button> <button class="btn sec sm" data-edit="'+i+'">'+ic('edit',12)+'Имя</button> <button class="btn dgr sm" data-del="'+i+'" title="Удалить">'+ic('x',12)+'</button></td></tr>';
-   }).join('')||'<tr><td colspan="7"><div style="padding:22px;text-align:center;color:var(--text3)">Коробок нет — создайте в калькуляторе</div></td></tr>';
+     return '<tr><td><input type="checkbox" data-sel="'+i+'"'+(SEL[i]?' checked':'')+' style="width:15px;height:15px;accent-color:var(--green)"></td><td>'+nameCell+'</td><td><select class="statussel" data-st="'+i+'">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+ST[k]+'</option>';}).join('')+'</select></td><td class="num">'+x.s.tracks+'</td><td class="num">'+x.s.items+'</td><td class="num">'+fmt(x.s.w)+'</td><td><button class="btn sec sm" data-open="'+i+'">'+ic('open',12)+'Открыть</button> <button class="btn sec sm" data-edit="'+i+'">'+ic('edit',12)+'Имя</button> <button class="btn dgr sm" data-del="'+i+'" title="Удалить">'+ic('x',12)+'</button></td></tr>';
+   }).join('')||'<tr><td colspan="7"><div style="padding:22px;text-align:center;color:var(--ink3)">Коробок нет — создайте в калькуляторе</div></td></tr>';
   $('dTable').querySelectorAll('th[data-sort]').forEach(function(h){
     h.onclick=function(){
       var k=h.getAttribute('data-sort');
@@ -859,6 +898,7 @@ $('dCsvSel').onclick=function(){
   toast('CSV выбранных скачан');
 };
 $('dRefresh').onclick=function(){BOXES=read(K.boxes,[]);if(!Array.isArray(BOXES))BOXES=[];SEL={};renderData();toast('Локальные данные обновлены');};
+/* ---------- синхронизация ---------- */
 function syncColHtml(p,updated){
   var s=payloadStats(p||{});
   return '<div class="kv"><span>Коробок</span><b>'+s.boxes+'</b></div><div class="kv"><span>Товаров</span><b>'+s.items+'</b></div><div class="kv"><span>Вес кг</span><b>'+fmt(s.w)+'</b></div><div class="kv"><span>Корзина</span><b>'+s.cart+'</b></div><div class="kv"><span>Обновлено</span><b>'+dstr(updated)+'</b></div>';
@@ -917,6 +957,7 @@ $('restoreYes').onclick=function(){
     });
   }).catch(function(e){toast('Ошибка: '+e.message);closeModal('restoreModal');});
 };
+/* ---------- диаграмма ---------- */
 function drawDonut(){
   var c=$('dataDonut');if(!c)return;var dpr=Math.min(2,window.devicePixelRatio||1);var w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
   c.width=w*dpr;c.height=h*dpr;var g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
@@ -924,14 +965,14 @@ function drawDonut(){
   var top=data.slice(0,6),other=data.slice(6).reduce(function(s,x){return s+x.w;},0);
   if(other>0)top.push({name:'Остальные',w:other});
   var tot=top.reduce(function(s,x){return s+x.w;},0);
-  var ink=getComputedStyle(document.body).getPropertyValue('--text2').trim();
+  var ink=getComputedStyle(document.body).getPropertyValue('--ink2').trim()||'#6B675B';
   if(!tot){g.fillStyle=ink;g.font='13px sans-serif';g.textAlign='center';g.fillText('Нет данных о весе',w/2,h/2);$('dataLeg').innerHTML='';return;}
   var cx=w/2,cy=h/2,R=Math.min(w,h)/2-8,r0=R*.62,a=-Math.PI/2;
   top.forEach(function(x,i){
     var a2=a+(x.w/tot)*Math.PI*2;
     g.beginPath();g.arc(cx,cy,R,a,a2);g.arc(cx,cy,r0,a2,a,true);g.closePath();g.fillStyle=PAL[i%PAL.length];g.fill();a=a2;
   });
-  g.fillStyle=getComputedStyle(document.body).getPropertyValue('--accent-dark').trim();g.font='700 15px sans-serif';g.textAlign='center';g.fillText(fmt(tot)+' кг',cx,cy);
+  g.fillStyle=getComputedStyle(document.body).getPropertyValue('--green-d').trim()||'#2F5239';g.font='700 15px sans-serif';g.textAlign='center';g.fillText(fmt(tot)+' кг',cx,cy);
   g.fillStyle=ink;g.font='11px sans-serif';g.fillText('общий вес',cx,cy+15);
   $('dataLeg').innerHTML=top.map(function(x,i){return '<span data-leg="'+esc(x.name)+'"><i style="background:'+PAL[i%PAL.length]+'"></i>'+esc(x.name)+': '+fmt(x.w)+' кг</span>';}).join('');
   $('dataLeg').querySelectorAll('[data-leg]').forEach(function(sp){
@@ -944,11 +985,12 @@ function drawDonut(){
   });
 }
 var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(drawDonut,150);});
+/* ---------- безопасность ---------- */
 document.querySelectorAll('[data-show]').forEach(function(b){b.onclick=function(){var p=$(b.getAttribute('data-show'));p.type=p.type==='password'?'text':'password';b.textContent=p.type==='password'?'показать':'скрыть';};});
 $('cpNew').addEventListener('input',function(){
   var v=this.value,s=0;
   if(v.length>=6)s++;if(v.length>=10)s++;if(/[A-ZА-Я]/.test(v)&&/[a-zа-я]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-zА-Яа-я0-9]/.test(v))s++;
-  var pct=Math.min(100,s*20),col=s<=1?'var(--danger)':s<=3?'var(--warn-border)':'var(--accent)';
+  var pct=Math.min(100,s*20),col=s<=1?'var(--clay)':s<=3?'var(--amber)':'var(--green)';
   $('cpMeter').style.width=pct+'%';$('cpMeter').style.background=col;
   $('cpMeterTxt').textContent=['','очень слабый','слабый','средний','хороший','отличный'][s]||'надёжность пароля';
 });
@@ -959,11 +1001,12 @@ window.changePass=function(){
   if(nw!==cf){$('cpMsg').textContent='Пароли не совпадают';return;}
   $('cpBtn').disabled=true;
   api('/auth/change-password',{method:'POST',body:JSON.stringify({pass:old,newPass:nw})})
-  .then(function(d){localStorage.setItem('cargo_token',d.token);localStorage.setItem('cargo_login_at',String(Date.now()));$('cpOld').value='';$('cpNew').value='';$('newPass2').value='';$('cpMeter').style.width='0';$('cpMsg').style.color='var(--accent-dark)';$('cpMsg').textContent='Пароль изменён, остальные сессии завершены.';$('sessAt').textContent=dtstr(Date.now());$('sessTok').textContent='…'+String(d.token).slice(-6);toast('Пароль обновлён');})
+  .then(function(d){localStorage.setItem('cargo_token',d.token);localStorage.setItem('cargo_login_at',String(Date.now()));$('cpOld').value='';$('cpNew').value='';$('newPass2').value='';$('cpMeter').style.width='0';$('cpMsg').style.color='var(--green-d)';$('cpMsg').textContent='Пароль изменён, остальные сессии завершены.';$('sessAt').textContent=dtstr(Date.now());$('sessTok').textContent='…'+String(d.token).slice(-6);toast('Пароль обновлён');})
   .catch(function(e){$('cpMsg').style.color='';$('cpMsg').textContent=e.message;})
   .then(function(){$('cpBtn').disabled=false;});
 };
 $('cpBtn').onclick=window.changePass;
+/* ---------- поддержка и вопросы ---------- */
 function fillSupport(){
   var mail=supMail();
   $('supMail').href='mailto:'+mail;
