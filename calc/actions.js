@@ -131,12 +131,37 @@
       });
     };
   };
-  A.photoView = function (tid, ii, pi) {
+    A.photoView = function (tid, ii, pi) {
     var b = E.boxById(S.boxId), t = b.tracks.find(function (x) { return String(x.id) === String(tid); }), it = t.items[ii];
-    A.open('Фото', '<img src="' + it.photos[pi] + '" style="max-width:100%;max-height:70vh"><p><small>Фото хранится только на этом устройстве и не синхронизируется.</small></p><button class="btn btn-danger" id="delPhoto">Удалить</button>');
+    var photoSrc = it.photos[pi];
+    var html = '<img id="photoViewImg" src="" style="max-width:100%;max-height:70vh"><div id="photoLoading" style="padding:20px;text-align:center;color:#666">Загрузка...</div><p id="photoNote"><small></small></p><button class="btn btn-danger" id="delPhoto">Удалить</button>';
+    A.open('Фото', html);
+    
+    var img = U.$('photoViewImg');
+    var loading = U.$('photoLoading');
+    var note = U.$('photoNote');
+    
+    if (photoSrc.indexOf('phkey:') === 0) {
+      // Облачное фото — получаем URL
+      var key = photoSrc.replace('phkey:', '');
+      C.ph.getUrl(key).then(function(url) {
+        img.src = url;
+        loading.style.display = 'none';
+        note.querySelector('small').textContent = 'Фото синхронизировано в облаке';
+      }).catch(function(err) {
+        loading.textContent = 'Ошибка загрузки: ' + err.message;
+        note.querySelector('small').textContent = 'Фото недоступно';
+      });
+    } else {
+      // Локальное фото (base64)
+      img.src = photoSrc;
+      loading.style.display = 'none';
+      note.querySelector('small').textContent = 'Фото хранится только на этом устройстве';
+    }
+    
     U.$('delPhoto').onclick = function () { it.photos.splice(pi,1); C.store.persist(); A.close(); C.render(); };
   };
-  A.addPhoto = function (t, it) {
+   A.addPhoto = function (t, it) {
     it.photos = it.photos || [];
     if (it.photos.length >= C.PHOTO_MAX) { C.fx.toast('Максимум ' + C.PHOTO_MAX + ' фото на товар'); return; }
     var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
@@ -151,9 +176,26 @@
           var cv = document.createElement('canvas');
           cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h));
           cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-          it.photos.push(cv.toDataURL('image/jpeg', C.PHOTO_Q));
-          C.store.persist(); C.render();
-          C.fx.toast('Фото добавлено (' + it.photos.length + ' из ' + C.PHOTO_MAX + ')');
+          var base64 = cv.toDataURL('image/jpeg', C.PHOTO_Q);
+          
+          // Если есть модуль облачной загрузки — используем его
+          if (C.ph && C.ph.upload && C.auth.access()) {
+            C.fx.toast('Загружаю фото в облако...');
+            C.ph.upload(base64).then(function(key) {
+              it.photos.push('phkey:' + key);
+              C.store.persist(); C.render();
+              C.fx.toast('Фото загружено в облако (' + it.photos.length + ' из ' + C.PHOTO_MAX + ')');
+            }).catch(function(err) {
+              C.fx.toast('Ошибка загрузки в облако: ' + err.message + '. Сохраняю локально.');
+              it.photos.push(base64);
+              C.store.persist(); C.render();
+            });
+          } else {
+            // Локальное сохранение (без подписки или без модуля)
+            it.photos.push(base64);
+            C.store.persist(); C.render();
+            C.fx.toast('Фото добавлено локально (' + it.photos.length + ' из ' + C.PHOTO_MAX + ')');
+          }
         };
         img.onerror = function () { C.fx.toast('Не удалось прочитать изображение'); };
         img.src = r.result;
