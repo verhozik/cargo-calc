@@ -1,23 +1,19 @@
-/* sw.js — офлайн-оболочка Карго Калькулятора.
-   Кэш приложения, кэш последних данных сервера, внедрение app-shell.js
-   в HTML на лету, обновление по сообщению SKIP_WAITING. */
-var VERSION = 'cargo-v9';
-var DATA = 'cargo-data-v1';
-var SHELL = [
-  './', 'index.html', 'cargo.html', 'account.html', 'pay.html', 'admin.html',
-  'styles.css', 'calc/calc.css', 'nav.js', 'metrika.js', 'mailto-fix.js', 'subnote.js',
-  'sale-config.js', 'app-shell.js', 'favicon.svg', 'manifest.json',
-  'calc/core.js', 'calc/engine.js', 'calc/actions.js', 'calc/views.js', 'calc/app.js',
-  'calc/cart-v2.js', 'calc/cart-ui.js', 'calc/buyer.js', 'calc/box-receive.js',
-  'calc/quick.js', 'calc/backup.js'
+/* sw.js — офлайн-оболочка приложения. Версия кэша: cargo-v9. */
+const V = 'cargo-v9';
+const API_CACHE = V + '-api';
+const SHELL = [
+  '/', '/index.html', '/cargo.html', '/account.html', '/pay.html', '/offline.html',
+  '/manifest.json', '/nav.js', '/metrika.js', '/mailto-fix.js', '/styles.css',
+  '/favicon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/icon-180.png',
+  '/calc/calc.css', '/calc/core.js', '/calc/engine.js', '/calc/views.js', '/calc/actions.js',
+  '/calc/app.js', '/calc/cart-v2.js', '/calc/cart-ui.js', '/calc/buyer.js',
+  '/calc/box-receive.js', '/calc/quick.js', '/calc/backup.js', '/mobile.js'
 ];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
-    caches.open(VERSION).then(function (c) {
-      return Promise.allSettled(SHELL.map(function (u) {
-        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
-      }));
+    caches.open(V).then(function (c) {
+      return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -25,22 +21,20 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (k) {
-        if (k !== VERSION && k !== DATA) return caches.delete(k);
-      }));
+      return Promise.all(keys.filter(function (k) { return k !== V && k !== API_CACHE; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
 
-self.addEventListener('message', function (e) {
-  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
-});
-
-function injectShell(html) {
-  if (html.indexOf('app-shell.js') >= 0) return html;
-  var tag = '<script src="app-shell.js?v=1"><\/script>';
-  if (html.indexOf('</body>') >= 0) return html.replace('</body>', tag + '</body>');
-  return html + tag;
+function put(cacheName, req, res) {
+  if (!res || !res.ok || res.type !== 'basic') return res;
+  var clone = res.clone();
+  caches.open(cacheName).then(function (c) { c.put(req, clone); });
+  return res;
+}
+function networkFirst(req, cacheName) {
+  return fetch(req).then(function (r) { return put(cacheName, req, r); })
+    .catch(function () { return caches.match(req); });
 }
 
 self.addEventListener('fetch', function (e) {
@@ -48,60 +42,29 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
 
-  /* навигация: сеть, затем кэш; в HTML внедряем оболочку */
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(function (res) {
-        var copy = res.clone();
-        copy.text().then(function (txt) {
-          var out = injectShell(txt);
-          caches.open(VERSION).then(function (c) {
-            c.put(req, new Response(out, { status: res.status, statusText: res.statusText, headers: res.headers }));
-          });
-        });
-        return res;
-      }).catch(function () {
-        return caches.match(req).then(function (hit) {
-          return hit || caches.match('cargo.html').then(function (h2) { return h2 || caches.match('index.html'); });
-        });
-      })
-    );
-    return;
-  }
-
-  /* данные сервера: сеть с кэш-запасом для офлайна */
-  if (url.hostname.indexOf('apigw.yandexcloud.net') >= 0) {
-    if (url.pathname.indexOf('/data') === 0 || url.pathname.indexOf('/public/config') === 0 || url.pathname.indexOf('/auth/me') === 0) {
-      e.respondWith(
-        fetch(req).then(function (res) {
-          if (res.ok) {
-            var copy = res.clone();
-            caches.open(DATA).then(function (c) { c.put(req, copy); });
-          }
-          return res;
-        }).catch(function () {
-          return caches.match(req).then(function (hit) {
-            return hit || new Response(JSON.stringify({ error: 'offline', offline: true }), { status: 503, headers: { 'Content-Type': 'application/json' } });
-          });
-        })
-      );
+  if (url.origin !== self.location.origin) {
+    if (url.pathname.indexOf('/public/') === 0) {
+      e.respondWith(networkFirst(req, API_CACHE));
     }
     return;
   }
 
-  /* статика своего сайта: кэш с фоновым обновлением */
-  if (url.origin === location.origin) {
+  if (req.mode === 'navigate') {
     e.respondWith(
-      caches.match(req).then(function (hit) {
-        var fetcher = fetch(req).then(function (res) {
-          if (res.ok) {
-            var copy = res.clone();
-            caches.open(VERSION).then(function (c) { c.put(req, copy); });
-          }
-          return res;
-        }).catch(function () { return hit; });
-        return hit || fetcher;
-      })
+      fetch(req).then(function (r) { return put(V, req, r); })
+        .catch(function () {
+          return caches.match(req).then(function (m) { return m || caches.match('/offline.html'); });
+        })
     );
+    return;
   }
+
+  e.respondWith(
+    caches.open(V).then(function (c) {
+      return c.match(req).then(function (m) {
+        var fresh = fetch(req).then(function (r) { return put(V, req, r); }).catch(function () { return m; });
+        return m || fresh;
+      });
+    })
+  );
 });
