@@ -143,4 +143,10 @@
     migrate: migratePass,
     PREFIX: PREFIX
   };
+     /* мгновенная починка картинок: ловим появление img с phkey: в DOM */
+  var moTimer = null;
+  new MutationObserver(function () {
+    if (moTimer) return;
+    moTimer = setTimeout(function () { moTimer = null; displayPass(); }, 30);
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
 })(window.CC);
