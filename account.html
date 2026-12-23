@@ -34,16 +34,18 @@
       <div class="meta"><span id="pSince"></span><span id="pBadge"></span></div>
     </div>
     <div class="sp">
+      <a class="btn sec sm" href="cargo.html" style="text-decoration:none">Калькулятор</a>
+      <button class="btn sec sm" id="helpBtn">Поддержка</button>
       <button class="btn dgr sm" id="logoutBtn">Выйти</button>
     </div>
   </div>
 
   <div class="prefsbar" role="group" aria-label="Настройки кабинета">
     <span class="pb-title">Кабинет:</span>
-    <label class="pb-item"><span class="switch"><input type="checkbox" id="pollTgl"><i></i></span><span class="pb-tx"><b>Автопроверка оплаты</b><small>раз в минуту и после возврата с оплаты</small></span></label>
-    <label class="pb-item"><span class="switch"><input type="checkbox" id="compactTgl"><i></i></span><span class="pb-tx"><b>Компактно</b><small>плотные таблицы и карточки</small></span></label>
+    <label class="pb-item"><span class="switch"><input type="checkbox" id="pollTgl"><i></i></span><span class="pb-tx"><b>Обновлять статус сам</b><small>проверять оплату раз в минуту</small></span></label>
+    <label class="pb-item"><span class="switch"><input type="checkbox" id="compactTgl"><i></i></span><span class="pb-tx"><b>Плотный вид</b><small>больше строк на экране</small></span></label>
     <label class="pb-item"><span class="switch"><input type="checkbox" id="themeTgl"><i></i></span><span class="pb-tx"><b>Тёмная тема</b><small>как в калькуляторе</small></span></label>
-    <label class="pb-item"><span class="switch"><input type="checkbox" id="motionTgl"><i></i></span><span class="pb-tx"><b>Меньше анимации</b><small>без плавных переходов</small></span></label>
+    <label class="pb-item"><span class="switch"><input type="checkbox" id="motionTgl"><i></i></span><span class="pb-tx"><b>Без анимации</b><small>меньше движения на экране</small></span></label>
   </div>
 
   <div id="errBar"><span id="errMsg"></span><button class="btn sm dgr" id="errRetry">Повторить</button></div>
@@ -67,6 +69,7 @@
           </div>
         </div>
         <div class="ringcap" id="ringCaption"></div>
+        <div id="subExpWarn"></div>
         <div class="rebillrow">
           <div class="tx">
             <b>Автосписание</b>
@@ -75,16 +78,18 @@
           <span class="badge idle" id="rebillBadge">—</span>
         </div>
         <div style="display:grid;gap:8px;margin-top:10px">
-          <button class="btn" id="btnRebill">Включить автосписание</button>
-          <button class="btn sec" id="btnPay">Оформить / продлить подписку</button>
+          <button class="btn" id="btnPay">Оформить подписку</button>
+          <button class="btn sec" id="btnRebill">Включить автосписание</button>
         </div>
         <div id="trialNote"></div>
+        <div class="ch" style="margin-top:16px">Тарифы и цены</div>
+        <div class="grid3" id="subTars"></div>
         <div id="subLifecycle"></div>
       </div>
       <div class="card">
         <div class="ch"><span class="chi" data-ic="receipt"></span>Операции <span class="sp"><button class="btn sec sm" id="payLogClear">Очистить журнал</button></span></div>
         <div class="tblwrap" style="max-height:220px"><table class="paylog" id="payLog"></table></div>
-        <p style="font-size:11.5px;color:var(--ink3);margin:8px 0 0">Журнал собирается на этом устройстве и дополняется данными сервера. Чеки приходят на email от Т-Банка; копию можно запросить кнопкой «Чек».</p>
+        <p style="font-size:11.5px;color:var(--ink3);margin:8px 0 0">Здесь ваши оплаты подписки. Чек приходит на email от Т-Банка сразу после списания; копию можно запросить кнопкой «Чек».</p>
       </div>
       <div class="card">
         <div class="ch"><span class="chi" data-ic="share"></span>Реферальная программа</div>
@@ -96,39 +101,47 @@
 
     <div style="min-width:0">
       <nav class="subnav">
-        <a href="#sec-data">Данные</a><a href="#sec-promo">Промокод</a><a href="#sec-security">Безопасность</a><a href="#sec-help">Помощь</a>
+        <a href="#sec-data">Мои данные</a><a href="#sec-promo">Промокод</a><a href="#sec-security">Безопасность</a><a href="#sec-help">Помощь</a>
       </nav>
+      <p style="font-size:12.5px;color:var(--ink2);margin:0 0 14px">Здесь всё, что касается вашего аккаунта: коробки и товары из калькулятора, скидочные коды, пароль и ответы на частые вопросы. Ничего не нужно настраивать заранее — просто выберите раздел.</p>
 
       <section id="sec-data" class="card">
         <div class="ch"><span class="chi" data-ic="box"></span>Мои данные <span class="sp"><button class="btn sec sm" id="dRefresh">Обновить</button></span></div>
         <div id="dataNote"></div>
         <div class="grid3" id="localKpis" style="margin-bottom:12px"></div>
-        <div class="toolbar">
-          <input type="search" id="dSearch" placeholder="Поиск по коробкам…  ( / )">
-          <select id="dFilter"><option value="all">Все статусы</option><option value="paid">Оплачен</option><option value="warehouse">Склад</option><option value="transit">В пути</option><option value="received">Получен</option><option value="problem">Проблема</option></select>
-          <select id="dSort"><option value="new">Сначала новые</option><option value="name">По названию</option><option value="items">По товарам</option><option value="weight">По весу</option></select>
-          <button class="btn sec sm" id="dSelectAll">Выбрать все</button>
-          <button class="btn sec sm" id="dExport">Бэкап</button>
-          <button class="btn sec sm" id="dCsv">CSV</button>
-          <button class="btn sm" id="dSyncUp">На сервер</button>
-          <button class="btn sm" id="dSyncDown">С сервера</button>
+        <div class="toolbar" style="border-left-color:var(--steel)">
+          <select id="dView" aria-label="Сохранённый вид таблицы"></select>
+          <input type="text" id="dViewName" placeholder="Название вида" style="width:150px;flex:none">
+          <button class="btn sec sm" id="dViewSave">Сохранить вид</button>
+          <button class="btn dgr sm" id="dViewDel">Удалить вид</button>
         </div>
-        <div class="bulkbar" id="dBulk"><b id="dBulkN"></b><button class="btn sm dgr" id="dBulkDel">Удалить выбранные</button><button class="btn sec sm" id="dCsvSel">CSV выбранных</button><button class="btn sm sec" id="dBulkClear">Снять</button></div>
+        <div class="toolbar">
+          <input type="search" id="dSearch" placeholder="Поиск по коробкам…">
+          <select id="dFilter"><option value="all">Все статусы</option><option value="paid">Оплачен</option><option value="warehouse">Склад</option><option value="transit">В пути</option><option value="received">Получен</option><option value="problem">Проблема</option></select>
+          <select id="dSort"><option value="new">Сначала новые</option><option value="manual">Свой порядок</option><option value="name">По названию</option><option value="items">По товарам</option><option value="weight">По весу</option></select>
+          <button class="btn sec sm" id="dSelectAll">Выбрать все</button>
+          <button class="btn sec sm" id="dExport" title="Скачать все данные одним файлом на случай потери">Копия данных</button>
+          <button class="btn sec sm" id="dCsv" title="Таблица для Excel и бухгалтерии">Таблица Excel</button>
+          <button class="btn sm" id="dSyncUp" title="Сохранить данные в облако, чтобы открыть на другом устройстве">В облако</button>
+          <button class="btn sm" id="dSyncDown" title="Загрузить данные из облака на это устройство">Из облака</button>
+        </div>
+        <p class="hint" style="margin:-4px 0 10px">«Копия данных» — файл со всеми коробками на случай потери. «В облако / Из облака» — перенос между устройствами при активной подписке. Строки таблицы можно перетаскивать, чтобы задать свой порядок; клик по названию открывает карточку коробки.</p>
+        <div class="bulkbar" id="dBulk"><b id="dBulkN"></b><button class="btn sm dgr" id="dBulkDel">Удалить выбранные</button><button class="btn sec sm" id="dCsvSel">Таблица выбранных</button><button class="btn sm sec" id="dBulkClear">Снять</button></div>
         <div class="tblwrap"><table id="dTable"></table></div>
         <div class="grid2" style="margin-top:14px">
           <div style="min-width:0"><div class="ch" style="margin-top:0">Вес по коробкам</div><canvas class="chart" id="dataDonut"></canvas><div class="legend" id="dataLeg"></div><p style="font-size:11.5px;color:var(--ink3);margin:6px 0 0">Клик по легенде отфильтрует таблицу по коробке.</p></div>
           <div style="min-width:0">
             <div class="ch" style="margin-top:0">Восстановление из файла</div>
-            <p style="font-size:13px;color:var(--ink2)">Загрузите ранее сохранённый бэкап (.json) — он заменит данные на сервере и в браузере. Действие можно отменить.</p>
+            <p style="font-size:13px;color:var(--ink2)">Если вы ранее скачивали «Копию данных», загрузите этот файл здесь — данные вернутся. Действие можно отменить сразу после выполнения.</p>
             <input type="file" id="restoreFile" accept="application/json">
-            <div class="kv" style="margin-top:10px"><span>Сервер обновлён</span><b id="serverAt">—</b></div>
+            <div class="kv" style="margin-top:10px"><span>Облако обновлено</span><b id="serverAt">—</b></div>
           </div>
         </div>
       </section>
 
       <section id="sec-promo" class="card">
         <div class="ch"><span class="chi" data-ic="tag"></span>Промокод <span class="sp"><span class="badge idle" id="promoState">не проверен</span></span></div>
-        <p style="font-size:13px;color:var(--ink2);margin:0 0 12px">Введите код и выберите тариф — кабинет покажет цену без кода, цену с кодом и скидку. Проверенный код подставляется в окно оплаты кнопкой «Оформить с промокодом». Сам код не списывает деньги: оплата происходит только на странице Т-Банка после вашего согласия.</p>
+        <p style="font-size:13px;color:var(--ink2);margin:0 0 12px">Есть скидочный код? Введите его и выберите тариф — кабинет покажет цену без кода, цену с кодом и вашу скидку. Проверенный код подставится в окно оплаты. Сам код деньги не списывает: оплата происходит только на странице Т-Банка после вашего согласия.</p>
         <div class="prow">
           <div><label>Промокод</label><input id="promoCode" type="text" placeholder="например WELCOME10" style="text-transform:uppercase" autocomplete="off"></div>
           <div><label>Тариф для расчёта скидки</label><select id="promoTariff"></select></div>
@@ -159,13 +172,12 @@
             <div class="err" id="cpMsg"></div>
           </div>
           <div style="min-width:0">
-            <div class="ch" style="margin-top:0">Сессии</div>
-            <p style="font-size:13px;color:var(--ink2)">Смена пароля завершает все остальные сессии — на других устройствах потребуется войти заново.</p>
+            <div class="ch" style="margin-top:0">Устройства и вход</div>
+            <p style="font-size:13px;color:var(--ink2)">Смена пароля завершает все остальные сессии — на других устройствах потребуется войти заново. Это единственный способ закрыть доступ с чужого устройства.</p>
             <div class="kv"><span>Текущее устройство</span><b id="sessDevice">—</b></div>
             <div class="kv"><span>Вы вошли</span><b id="sessAt">—</b></div>
-            <div class="kv"><span>Токен сессии</span><b id="sessTok">—</b></div>
+            <div class="kv"><span>Сессия</span><b><span class="badge ok">защищена</span></b></div>
             <button class="btn dgr w100" id="logoutAll" style="margin-top:12px">Выйти на всех устройствах</button>
-            <p style="font-size:12px;color:var(--ink3);margin-top:8px">Отзыв прежних токенов выполняется сменой пароля — это единственный способ завершить чужие сессии.</p>
           </div>
         </div>
       </section>
@@ -177,18 +189,20 @@
         </div>
         <input type="search" id="faqSearch" placeholder="Поиск по вопросам…" style="margin-bottom:10px">
         <div id="faqList">
-        <details><summary>Как включить или отключить автосписание?</summary><div class="bd">В карточке подписки есть постоянная кнопка: «Включить автосписание» или «Отключить автосписание», рядом бейдж текущего состояния. Отключение — один клик, доступ сохраняется до конца оплаченного периода. Включение подтверждается оплатой с согласием на рекуррентные списания: Т-Банк регистрирует автоплатёж при первом списании, поэтому отдельной кнопки «включить без оплаты» не существует.</div></details>
+        <details><summary>С чего начать работу?</summary><div class="bd">Откройте калькулятор кнопкой в шапке кабинета, создайте коробку и добавьте товары с ценами и весом — калькулятор сам посчитает себестоимость с доставкой и комиссией. Данные появятся здесь в разделе «Мои данные».</div></details>
+        <details><summary>Как продлить подписку и сколько это стоит?</summary><div class="bd">В карточке «Подписка» показаны текущий тариф, дата окончания и цены всех тарифов. Нажмите «Продлить подписку» или «Выбрать» у нужного тарифа, проверьте сумму и согласие на списания, затем оплатите на странице Т-Банка. Доступ продлится сразу после подтверждения оплаты.</div></details>
+        <details><summary>Как включить или отключить автосписание?</summary><div class="bd">В карточке подписки есть постоянная кнопка: «Включить автосписание» или «Отключить автосписание», рядом бейдж текущего состояния. Отключение — один клик, доступ сохраняется до конца оплаченного периода. Включение подтверждается оплатой с согласием на автоматические списания: банк регистрирует автоплатёж при первом списании.</div></details>
         <details><summary>Как работает пробный период?</summary><div class="bd">Первые 14 дней доступен полный функционал. Затем включается бесплатный тариф: одна коробка, без экспорта и печати. Подписка снимает все ограничения и добавляет синхронизацию между устройствами.</div></details>
-        <details><summary>Как работает реферальная программа?</summary><div class="bd">Скопируйте личную ссылку или нажмите «Поделиться» и отправьте её другу любым удобным способом. Когда приглашённый впервые оплатит подписку, вам автоматически начислятся бонусные дни — они продлевают доступ бесплатно. Показатели «Приглашено», «Бонус-дней» и «Пришли по ссылке» обновляются после каждой оплаты приглашённого.</div></details>
-        <details><summary>Зачем панель настроек под шапкой?</summary><div class="bd">Это четыре локальных переключателя этого браузера: автопроверка оплаты, компактный вид, тёмная тема и меньше анимации. Они влияют только на то, как кабинет выглядит и проверяет оплату на этом устройстве, и не меняют данные на сервере.</div></details>
-        <details><summary>Почему в журнале операций были лишние записи?</summary><div class="bd">Журнал на устройстве раньше помечал «оплачено» все отложенные попытки оплаты при любом продлении подписки. Теперь оплаченной отмечается только та попытка, которая совпадает с тарифом фактического списания, а оплаты со страницы Т-Банка добавляются из данных сервера. Лишние строки можно убрать кнопкой «Очистить журнал».</div></details>
-        <details><summary>Где ввести промокод?</summary><div class="bd">Вкладка «Промокод» в кабинете: введите код, выберите тариф и нажмите «Проверить» — увидите цену со скидкой. Кнопка «Оформить с промокодом» откроет окно оплаты с уже подставленным кодом. То же поле есть в окне оплаты подписки.</div></details>
-        <details><summary>Как обновляется статус подписки?</summary><div class="bd">Кабинет проверяет статус сразу при возврате со страницы оплаты, при возвращении фокуса на вкладку и раз в минуту при включённой автопроверке. Кнопка «Обновить статус» проверяет вручную.</div></details>
+        <details><summary>Как перенести данные на другое устройство?</summary><div class="bd">При активной подписке нажмите «В облако» на старом устройстве и «Из облака» на новом. Без подписки скачайте «Копию данных» и загрузите её на новом устройстве через «Восстановление из файла».</div></details>
+        <details><summary>Как скачать копию данных и зачем она?</summary><div class="bd">Кнопка «Копия данных» сохраняет все коробки, товары и настройки одним файлом. Храните его как запасной вариант: если браузер очистится или устройство сломается, данные можно вернуть через «Восстановление из файла».</div></details>
+        <details><summary>Что значат статусы коробки?</summary><div class="bd">Оплачен — вы оплатили товар поставщику; Склад — товар на складе в Китае; В пути — едет к вам; Получен — вы получили и проверили; Проблема — есть расхождения при приёмке. Статус можно менять прямо в таблице, действие отменяется.</div></details>
+        <details><summary>Как работает реферальная программа?</summary><div class="bd">Скопируйте личную ссылку или нажмите «Поделиться» и отправьте её другу любым удобным способом. Когда приглашённый впервые оплатит подписку, вам автоматически начислятся бонусные дни — они продлевают доступ бесплатно.</div></details>
+        <details><summary>Где ввести промокод?</summary><div class="bd">Раздел «Промокод»: введите код, выберите тариф и нажмите «Проверить» — увидите цену со скидкой. Кнопка «Оформить с промокодом» откроет окно оплаты с уже подставленным кодом.</div></details>
         <details><summary>Когда придут напоминания о списании?</summary><div class="bd">За 1–4 дня до каждого списания на email придёт напоминание с суммой, датой и ссылкой отмены; в день списания — отдельное уведомление.</div></details>
-        <details><summary>Где хранятся мои данные?</summary><div class="bd">Расчёты хранятся в вашем браузере и, при активной подписке, синхронизируются с сервером в России. Бэкап можно скачать в разделе «Данные» и восстановить из файла.</div></details>
-        <details><summary>Что делать, если оплата не прошла?</summary><div class="bd">Проверьте баланс и лимиты карты, попробуйте ещё раз или напишите в поддержку. Списания без вашего согласия не происходят: автосписание можно отключить в любой момент.</div></details>
         <details><summary>Где чек и закрывающие документы?</summary><div class="bd">Чек приходит на email от Т-Банка сразу после списания. Копию чека или счёт для юрлица можно запросить кнопкой «Чек» в карточке «Операции» или письмом в поддержку.</div></details>
-        <details><summary>Почему синхронизация спрашивает направление?</summary><div class="bd">Чтобы не потерять данные: перед отправкой или загрузкой кабинет показывает, сколько коробок и товаров в браузере и на сервере, и даёт выбрать направление. Любое действие можно отменить в тосте.</div></details>
+        <details><summary>Что делать, если оплата не прошла?</summary><div class="bd">Проверьте баланс и лимиты карты, попробуйте ещё раз или напишите в поддержку. Списания без вашего согласия не происходят: автосписание можно отключить в любой момент.</div></details>
+        <details><summary>Почему синхронизация спрашивает направление?</summary><div class="bd">Чтобы не потерять данные: перед отправкой или загрузкой кабинет показывает, сколько коробок и товаров в браузере и в облаке, и даёт выбрать направление. Любое действие можно отменить.</div></details>
+        <details><summary>Зачем панель настроек под шапкой?</summary><div class="bd">Это четыре локальных переключателя этого браузера: автообновление статуса, плотный вид, тёмная тема и меньше анимации. Они влияют только на то, как кабинет выглядит на этом устройстве, и не меняют данные.</div></details>
         </div>
       </section>
     </div>
@@ -196,14 +210,24 @@
 </div>
 </div>
 
+<div class="modal" id="boxModal"><div class="box wide">
+  <h3 id="boxTitle">Коробка</h3>
+  <div id="boxBody"></div>
+  <div class="acts">
+    <button class="btn sec" id="boxClose">Закрыть</button>
+    <button class="btn dgr" id="boxDel">Удалить</button>
+    <button class="btn" id="boxOpen">Открыть в калькуляторе</button>
+  </div>
+</div></div>
+
 <div class="modal" id="payModal"><div class="box">
   <h3>Оформление подписки</h3>
-  <div class="note ok" id="payRebillNote" style="display:none">Автосписание включится после подтверждения этой оплаты: Т-Банк зарегистрирует рекуррентный платёж при первом списании.</div>
+  <div class="note ok" id="payRebillNote" style="display:none">Автосписание включится после подтверждения этой оплаты: банк зарегистрирует автоплатёж при первом списании.</div>
   <label>Тариф</label><select id="payTariff"></select>
   <label>Промокод</label>
   <div class="refrow"><input id="payPromo" placeholder="например WELCOME10" style="text-transform:uppercase"><button class="btn sec sm" id="payApply">Применить</button></div>
   <div class="note ok" id="paySummary" style="margin-top:12px"></div>
-  <label class="consent"><input type="checkbox" id="payAgree"><span id="payAgreeTxt">Согласен на рекуррентные списания указанной суммы с указанной периодичностью. Отключить можно в кабинете в любой момент.</span></label>
+  <label class="consent"><input type="checkbox" id="payAgree"><span id="payAgreeTxt">Согласен на автоматические списания указанной суммы с указанной периодичностью. Отключить можно в кабинете в любой момент.</span></label>
   <div class="err" id="payMsg"></div>
   <div class="acts"><button class="btn sec" id="payClose">Отмена</button><button class="btn" id="payGo" disabled>Перейти к оплате</button></div>
 </div></div>
@@ -215,7 +239,7 @@
   <div class="kv"><span>Сумма списания</span><b id="rbSum">—</b></div>
   <div class="kv"><span>Периодичность</span><b id="rbPer">—</b></div>
   <div class="kv"><span>Первое списание</span><b>сегодня, при оплате</b></div>
-  <label class="consent"><input type="checkbox" id="rbAgree"><span id="rbAgreeTxt">Согласен на рекуррентные списания указанной суммы с указанной периодичностью. Отключить можно в кабинете в любой момент; доступ сохранится до конца оплаченного периода.</span></label>
+  <label class="consent"><input type="checkbox" id="rbAgree"><span id="rbAgreeTxt">Согласен на автоматические списания указанной суммы с указанной периодичностью. Отключить можно в кабинете в любой момент; доступ сохранится до конца оплаченного периода.</span></label>
   <div class="err" id="rbMsg"></div>
   <div class="acts">
     <button class="btn sec" id="rbClose">Отмена</button>
@@ -226,7 +250,7 @@
 
 <div class="modal" id="cancelModal"><div class="box">
   <h3>Отключить автосписание?</h3>
-  <p style="font-size:13px;color:var(--ink2)">Доступ сохранится до <b id="cancelUntil">—</b>. Данные и бэкапы останутся на месте, списаний больше не будет. Включить снова можно кнопкой в карточке подписки.</p>
+  <p style="font-size:13px;color:var(--ink2)">Доступ сохранится до <b id="cancelUntil">—</b>. Данные и копии останутся на месте, списаний больше не будет. Включить снова можно кнопкой в карточке подписки.</p>
   <div class="acts"><button class="btn sec" id="cancelNo">Оставить</button><button class="btn dgr" id="cancelYes">Отключить</button></div>
 </div></div>
 
@@ -237,14 +261,14 @@
 </div></div>
 
 <div class="modal" id="syncModal"><div class="box wide">
-  <h3>Синхронизация данных</h3>
+  <h3>Перенос данных</h3>
   <p style="font-size:13px;color:var(--ink2)" id="syncHint">Сравните содержимое и выберите направление. Действие можно отменить сразу после выполнения.</p>
   <div class="syncgrid">
-    <div class="synccol"><b>В этом браузере</b><div id="syncLocal"></div></div>
-    <div class="synccol"><b>На сервере</b><div id="syncServer"></div></div>
+    <div class="synccol"><b>На этом устройстве</b><div id="syncLocal"></div></div>
+    <div class="synccol"><b>В облаке</b><div id="syncServer"></div></div>
   </div>
   <div class="err" id="syncMsg"></div>
-  <div class="acts"><button class="btn sec" id="syncClose">Отмена</button><button class="btn sec" id="syncDown">Загрузить с сервера</button><button class="btn" id="syncUp">Отправить на сервер</button></div>
+  <div class="acts"><button class="btn sec" id="syncClose">Отмена</button><button class="btn sec" id="syncDown">Загрузить из облака</button><button class="btn" id="syncUp">Сохранить в облако</button></div>
 </div></div>
 
 <div class="modal" id="sessModal"><div class="box">
@@ -266,8 +290,8 @@ var K={rates:'cargo_rates',history:'cargo_history',settings:'cargo_settings',car
 var EXTRA=['cargo_views','cargo_cart_views'];
 var PAL=['#3F6B4C','#C08A2E','#3E6B8A','#2E7C6F','#7A4A6B','#B4503C','#6B8F3E','#B08AA0'];
 var ST={paid:'Оплачен',warehouse:'Склад',transit:'В пути',received:'Получен',problem:'Проблема'};
-var ME=null,CFG=null,BOXES=[],SEL={},EDIT=null,APPLIED='',PAYDISC=null,POLL=null,FASTPOLL=null,RESTORE=null,SERVER=null,SORTDIR={},SORTKEY='new';
-var PROMO_STORE='cargo_promo',PROMO_LOG='cargo_promo_log',REBILL_WANT='cargo_rebill_want';
+var ME=null,CFG=null,BOXES=[],SEL={},EDIT=null,APPLIED='',PAYDISC=null,POLL=null,FASTPOLL=null,RESTORE=null,SERVER=null,SORTDIR={},SORTKEY='new',BOXI=null,DRAGI=null;
+var PROMO_STORE='cargo_promo',PROMO_LOG='cargo_promo_log',REBILL_WANT='cargo_rebill_want',VIEWS_KEY='cargo_acc_views';
 var SETTINGS=read('cargo_settings',{})||{};
 var THEME=localStorage.getItem('cargo_acc_theme')||(SETTINGS.dark?'dark':'light');
 var MOTION=localStorage.getItem('cargo_acc_motion')==='off';
@@ -372,6 +396,7 @@ function doAuth(){
 }
 function doLogout(){localStorage.removeItem('cargo_token');localStorage.removeItem('cargo_email');localStorage.removeItem('cargo_access');showLogin();}
 $('logoutBtn').onclick=doLogout;
+$('helpBtn').onclick=function(){document.getElementById('sec-help').scrollIntoView({behavior:'smooth'});};
 $('logoutAll').onclick=function(){openModal('sessModal');};
 $('sessHere').onclick=function(){closeModal('sessModal');doLogout();};
 $('sessChange').onclick=function(){closeModal('sessModal');document.getElementById('sec-security').scrollIntoView({behavior:'smooth'});setTimeout(function(){$('cpOld').focus();},350);};
@@ -395,12 +420,11 @@ function renderAll(){
   $('pEmail').textContent=ME.email;
   $('avatar').textContent=(ME.email||'?').slice(0,2).toUpperCase();
   $('pSince').textContent='В сервисе с '+dstr(ME.createdAt||Date.now());
-  renderSub();renderRef();renderData();renderPayLog();fillSupport();fillPromoTariffs();renderPromoLog();
+  renderSub();renderRef();renderData();renderPayLog();fillSupport();fillPromoTariffs();renderPromoLog();fillViews();
   var stored=read(PROMO_STORE,null);
   if(stored&&stored.code&&!$('promoCode').value){$('promoCode').value=stored.code;if(stored.tariff)$('promoTariff').value=stored.tariff;}
   $('sessDevice').textContent=localStorage.getItem('cargo_device')||deviceName();
   $('sessAt').textContent=dtstr(parseInt(localStorage.getItem('cargo_login_at'),10));
-  $('sessTok').textContent=tok()?('…'+String(tok()).slice(-6)):'—';
   applyPrefs();
 }
 function trialInfo(){
@@ -423,29 +447,41 @@ function renderSub(){
   $('ringFg').style.strokeDashoffset=String(289*(1-frac));
   $('ringDays').textContent=days;
   $('ringLabel').textContent='дней';
-  $('ringCaption').textContent=active?('Подписка активна до '+dstr(sub.until)+(sub.tariff==='life'?' (бессрочно)':'')):(ti.trial?('Пробный период: полный доступ ещё '+ti.left+' дн.'):'Бесплатный тариф: ограничения сняты подпиской.');
+  $('ringCaption').textContent=active?('Подписка активна, осталось '+days+' дн. Действует до '+dstr(sub.until)+(sub.tariff==='life'?' (бессрочно)':'')):(ti.trial?('Пробный период: полный доступ ещё '+ti.left+' дн.'):'Бесплатный тариф: одна коробка, без экспорта. Подписка снимает ограничения.');
   $('subPlan').textContent=active?tariffName(sub.tariff):(ti.trial?'Пробный период':'Бесплатный');
   $('subUntil').textContent=active?(sub.tariff==='life'?'бессрочно':dstr(sub.until)):'—';
   $('subNextRow').style.display=(rebillOn()&&active&&sub.tariff!=='life')?'flex':'none';
-  $('subNext').textContent=dstr(sub.until);
+  $('subNext').textContent=active&&sub.tariff!=='life'?(dstr(sub.until)+' · '+fmt(tariffPrice(sub.tariff))+' ₽'):dstr(sub.until);
   $('pBadge').innerHTML=active?'<span class="badge ok">'+ic('check',11)+'подписка активна</span>':(ti.trial?'<span class="badge warn">'+ic('clock',11)+'пробный период</span>':'<span class="badge info">бесплатный тариф</span>');
+  $('subExpWarn').innerHTML=(active&&sub.tariff!=='life'&&days<=7)?'<div class="note warn" style="margin-top:10px">Подписка заканчивается через '+days+' дн. Продлите сейчас, чтобы не прерывать синхронизацию и экспорт.</div>':'';
   var on=rebillOn();
   var rb=$('rebillBadge');
   rb.className='badge '+(on?'ok':'idle');
   rb.innerHTML=on?(ic('card',11)+'включено'):(ic('cardoff',11)+'выключено');
   $('rebillHint').textContent=on
-    ?(sub.tariff==='life'?'Тариф «Навсегда»: списаний не будет.' :'Следующее списание '+dstr(sub.until)+'. Напоминание на email за 1–4 дня.')
+    ?(sub.tariff==='life'?'Тариф «Навсегда»: списаний не будет.' :'Следующее списание '+dstr(sub.until)+' на '+fmt(tariffPrice(sub.tariff))+' ₽. Напоминание на email за 1–4 дня.')
     :'Списаний не будет. Доступ '+(active?'сохранится до '+dstr(sub.until)+'.':'появится после оплаты подписки.');
-  var btn=$('btnRebill');
-  btn.className='btn '+(on?'dgr':'');
-  btn.innerHTML=on?(ic('cardoff',14)+'Отключить автосписание'):(ic('card',14)+'Включить автосписание');
-  $('trialNote').innerHTML=active?'':(ti.trial?'<div class="note warn" style="margin-top:12px">Пробный период: осталось '+ti.left+' дн. полного доступа. Оформите подписку, чтобы снять ограничения.</div>':'<div class="note bad" style="margin-top:12px">Бесплатный тариф: 1 коробка, без экспорта и печати. Подписка снимает ограничения.</div>');
+  var bp=$('btnPay');
+  bp.textContent=active?'Продлить подписку':'Оформить подписку';
+  var br=$('btnRebill');
+  br.className='btn '+(on?'dgr':'sec');
+  br.innerHTML=on?(ic('cardoff',14)+'Отключить автосписание'):(ic('card',14)+'Включить автосписание');
+  $('trialNote').innerHTML=active?'':(ti.trial?'<div class="note warn" style="margin-top:12px">Пробный период: осталось '+ti.left+' дн. полного доступа. Оформите подписку, чтобы снять ограничения.</div>':'<div class="note bad" style="margin-top:12px">Бесплатный тариф: одна коробка, без экспорта и печати. Подписка снимает ограничения. <a href="cargo.html">Открыть калькулятор</a></div>');
+  $('subTars').innerHTML=tariffList().map(function(t){
+    var cur=active&&sub.tariff===t.id;
+    return '<div class="kpi"><b>'+N(t.price).toLocaleString('ru-RU')+' ₽</b><span>'+esc(t.name)+' · '+esc(t.period)+'</span>'
+      +(cur?'<span class="badge ok" style="margin-top:6px">ваш тариф</span>':(t.hit?'<span class="badge best" style="margin-top:6px">выгодно</span>':''))
+      +'<button class="btn '+(cur?'':'sec')+' sm" data-tar="'+esc(t.id)+'" style="margin-top:8px;width:100%">'+(cur?'Продлить':'Выбрать')+'</button></div>';
+  }).join('');
+  $('subTars').querySelectorAll('[data-tar]').forEach(function(b){
+    b.onclick=function(){openPayModal({tariff:b.getAttribute('data-tar')});};
+  });
   var mail=supMail();
   $('subLifecycle').innerHTML='<div class="note" style="margin-top:12px">'
     +(on&&active&&sub.tariff!=='life'
-      ?('Следующее списание: <b>'+dstr(sub.until)+'</b>. За 1–4 дня придёт email-напоминание с суммой и ссылкой отмены, в день списания — уведомление.<br>')
+      ?('Следующее списание: <b>'+dstr(sub.until)+'</b> на '+fmt(tariffPrice(sub.tariff))+' ₽. За 1–4 дня придёт email-напоминание с суммой и ссылкой отмены, в день списания — уведомление.<br>')
       :'')
-    +'Отменить в любой момент: кнопка выше, письмом на <a href="mailto:'+mail+'">'+mail+'</a> или в приложении банка (рекуррентные платежи). После отмены доступ сохранится до конца оплаченного периода.</div>';
+    +'Отменить автосписание можно в любой момент: кнопка выше, письмом на <a href="mailto:'+mail+'">'+mail+'</a> или в приложении банка. После отмены доступ сохранится до конца оплаченного периода.</div>';
 }
 function refreshStatus(silent){
   return api('/pay/status').then(function(d){
@@ -480,8 +516,8 @@ function maybeFastPoll(){
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&tok()&&ME)refreshStatus(true);});
 window.addEventListener('focus',function(){if(tok()&&ME)refreshStatus(true);});
-$('pollTgl').onchange=function(){POLLON=this.checked;localStorage.setItem('cargo_acc_poll',POLLON?'1':'0');startPoll();toast(POLLON?'Автопроверка оплаты включена':'Автопроверка оплаты выключена');};
-$('compactTgl').onchange=function(){COMPACT=this.checked;localStorage.setItem('cargo_acc_compact',COMPACT?'1':'0');applyPrefs();toast(COMPACT?'Компактный вид включён':'Компактный вид выключен');};
+$('pollTgl').onchange=function(){POLLON=this.checked;localStorage.setItem('cargo_acc_poll',POLLON?'1':'0');startPoll();toast(POLLON?'Автообновление статуса включено':'Автообновление статуса выключено');};
+$('compactTgl').onchange=function(){COMPACT=this.checked;localStorage.setItem('cargo_acc_compact',COMPACT?'1':'0');applyPrefs();toast(COMPACT?'Плотный вид включён':'Плотный вид выключен');};
 $('themeTgl').onchange=function(){
   THEME=this.checked?'dark':'light';
   localStorage.setItem('cargo_acc_theme',THEME);
@@ -529,8 +565,8 @@ function renderPayLog(){
   $('payLog').innerHTML='<tr><th>Дата</th><th>Тариф</th><th class="num">Сумма</th><th>Статус</th><th></th></tr>'
    +(l.map(function(x){
      var st=x.status==='paid'?'<span class="badge ok">оплачено</span>':(x.status==='cancel'?'<span class="badge idle">отменена</span>':'<span class="badge warn">ожидает</span>');
-     return '<tr><td>'+dstr(x.at)+'</td><td>'+esc(x.name||tariffName(x.tariff))+(x.rebill?' · авто':'')+'</td><td class="num">'+fmt(x.amount)+' ₽</td><td>'+st+'</td><td><button class="btn sec sm" data-receipt="'+x.id+'">'+ic('receipt',12)+'Чек</button></td></tr>';
-   }).join('')||'<tr><td colspan="5"><div style="padding:16px;text-align:center;color:var(--ink3)">Операций пока не было</div></td></tr>');
+     return '<tr><td>'+dstr(x.at)+'</td><td>'+esc(x.name||tariffName(x.tariff))+(x.rebill?' · авто':'')+'</td><td class="num">'+fmt(x.amount)+' ₽</td><td>'+st+'</td><td><button class="btn sec sm" data-receipt="'+x.id+'" title="Запросить копию чека письмом">'+ic('receipt',12)+'Чек</button></td></tr>';
+   }).join('')||'<tr><td colspan="5"><div style="padding:16px;text-align:center;color:var(--ink3)">Оплат пока не было. Оформите подписку в карточке слева.</div></td></tr>');
   $('payLog').querySelectorAll('[data-receipt]').forEach(function(b){
     b.onclick=function(){
       var x=payLog().find(function(y){return String(y.id)===b.getAttribute('data-receipt');});
@@ -562,7 +598,7 @@ function openRebillModal(){
   $('rbPlan').textContent=t.name;
   $('rbSum').textContent=fmt(t.price)+' ₽';
   $('rbPer').textContent=t.period;
-  $('rbAgreeTxt').textContent='Согласен на рекуррентные списания '+fmt(t.price)+' ₽ с периодичностью «'+t.period+'». Первое списание — сегодня при оплате. Отключить можно в кабинете в любой момент; доступ сохранится до конца оплаченного периода.';
+  $('rbAgreeTxt').textContent='Согласен на автоматические списания '+fmt(t.price)+' ₽ с периодичностью «'+t.period+'». Первое списание — сегодня при оплате. Отключить можно в кабинете в любой момент; доступ сохранится до конца оплаченного периода.';
   $('rbAgree').checked=false;$('rbGo').disabled=true;$('rbMsg').textContent='';
   openModal('rebillModal');
 }
@@ -707,7 +743,7 @@ function paySummary(){
   }
   var amount=N($('paySummary').dataset.base);
   $('payAgreeTxt').textContent=isRecurrent(t.id)
-    ?('Согласен на рекуррентные списания '+fmt(amount)+' ₽ с периодичностью «'+t.period+'». Напоминание придёт на email за 1–4 дня, уведомление — в день списания. Отключить автосписание можно в кабинете в любой момент; доступ сохранится до конца оплаченного периода.')
+    ?('Согласен на автоматические списания '+fmt(amount)+' ₽ с периодичностью «'+t.period+'». Напоминание придёт на email за 1–4 дня, уведомление — в день списания. Отключить автосписание можно в кабинете в любой момент; доступ сохранится до конца оплаченного периода.')
     :('Согласен на разовый платёж '+fmt(amount)+' ₽ без дальнейших списаний.');
   $('payGo').disabled=!$('payAgree').checked;
 }
@@ -791,11 +827,11 @@ function payloadStats(p){
 }
 function kpisHtml(){
   var ti=0,tw=0;BOXES.forEach(function(b){var s=boxStats(b);ti+=s.items;tw+=s.w;});
-  return '<div class="kpi"><b>'+BOXES.length+'</b><span>коробок</span></div><div class="kpi"><b>'+ti+'</b><span>товаров</span></div><div class="kpi"><b>'+fmt(tw)+'</b><span>кг всего</span></div><div class="kpi"><b>'+cartCount()+'</b><span>позиций в корзине</span></div><div class="kpi"><b>'+dstr(read('cargo_sync_at',0))+'</b><span>последняя синхронизация</span></div>';
+  return '<div class="kpi"><b>'+BOXES.length+'</b><span>коробок</span></div><div class="kpi"><b>'+ti+'</b><span>товаров</span></div><div class="kpi"><b>'+fmt(tw)+'</b><span>кг всего</span></div><div class="kpi"><b>'+cartCount()+'</b><span>в корзине</span></div><div class="kpi"><b>'+dstr(read('cargo_sync_at',0))+'</b><span>обновлено в облаке</span></div>';
 }
 function renderData(){
   var access=ME.access;
-  $('dataNote').innerHTML=access?'<div class="note ok">'+ic('check',12)+' Синхронизация активна. Перед отправкой или загрузкой кабинет покажет сравнение содержимого.</div>':'<div class="note warn">'+ic('alert',12)+' Синхронизация и бэкап с сервера доступны при активной подписке. Локальные данные остаются в браузере.</div>';
+  $('dataNote').innerHTML=access?'<div class="note ok">'+ic('check',12)+' Синхронизация с облаком активна. Перед переносом кабинет покажет сравнение содержимого.</div>':'<div class="note warn">'+ic('alert',12)+' Перенос между устройствами через облако доступен при активной подписке. Копию данных можно скачать и без подписки.</div>';
   $('dSyncUp').disabled=!access;$('dSyncDown').disabled=!access;
   $('localKpis').innerHTML=kpisHtml();
   renderTable();drawDonut();
@@ -803,6 +839,7 @@ function renderData(){
   else {SERVER=null;$('serverAt').textContent='нужна подписка';}
 }
 function sortVal(x,key){
+  if(key==='manual')return x.i;
   if(key==='name')return String(x.b.name||'').toLowerCase();
   if(key==='status')return ST[x.b.status||'paid']||'';
   if(key==='tracks')return x.s.tracks;
@@ -828,19 +865,19 @@ function renderTable(){
     var cls=(SORTKEY===key||(key==='id'&&SORTKEY==='new'))?(SORTDIR[key]||'desc'):'';
     return '<th data-sort="'+key+'" class="'+(num?'num ':'')+cls+'">'+label+'</th>';
   }
-  $('dTable').innerHTML='<tr><th></th>'+th('name','Коробка')+th('status','Статус')+th('tracks','Треков',1)+th('items','Товаров',1)+th('weight','Вес кг',1)+'<th>Действия</th></tr>'
+  $('dTable').innerHTML='<tr><th></th>'+th('name','Коробка')+th('status','Статус')+th('tracks','Отправлений',1)+th('items','Товаров',1)+th('weight','Вес, кг',1)+'<th>Действия</th></tr>'
    +list.map(function(x){
      var b=x.b,i=x.i;
-     var nameCell=EDIT===i?'<input class="rename-input" data-ren="'+i+'" value="'+esc(b.name)+'">':'<b>'+esc(b.name||'Без названия')+'</b>';
+     var nameCell=EDIT===i?'<input class="rename-input" data-ren="'+i+'" value="'+esc(b.name)+'">':'<b data-boxopen="'+i+'" style="cursor:pointer" title="Открыть карточку коробки">'+esc(b.name||'Без названия')+'</b>';
      var st=b.status||'paid';
-     return '<tr><td><input type="checkbox" data-sel="'+i+'"'+(SEL[i]?' checked':'')+' style="width:15px;height:15px;accent-color:var(--green)"></td><td>'+nameCell+'</td><td><select class="statussel" data-st="'+i+'">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+ST[k]+'</option>';}).join('')+'</select></td><td class="num">'+x.s.tracks+'</td><td class="num">'+x.s.items+'</td><td class="num">'+fmt(x.s.w)+'</td><td><button class="btn sec sm" data-open="'+i+'">'+ic('open',12)+'Открыть</button> <button class="btn sec sm" data-edit="'+i+'">'+ic('edit',12)+'Имя</button> <button class="btn dgr sm" data-del="'+i+'" title="Удалить">'+ic('x',12)+'</button></td></tr>';
-   }).join('')||'<tr><td colspan="7"><div style="padding:22px;text-align:center;color:var(--ink3)">Коробок нет — создайте в калькуляторе</div></td></tr>';
+     return '<tr draggable="true" data-row="'+i+'"><td><input type="checkbox" data-sel="'+i+'"'+(SEL[i]?' checked':'')+' style="width:15px;height:15px;accent-color:var(--green)" aria-label="Выбрать коробку"></td><td>'+nameCell+'</td><td><select class="statussel" data-st="'+i+'" aria-label="Статус коробки">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+ST[k]+'</option>';}).join('')+'</select></td><td class="num">'+x.s.tracks+'</td><td class="num">'+x.s.items+'</td><td class="num">'+fmt(x.s.w)+'</td><td><button class="btn sec sm" data-open="'+i+'">'+ic('open',12)+'Открыть</button> <button class="btn sec sm" data-edit="'+i+'" title="Переименовать">'+ic('edit',12)+'Имя</button> <button class="btn dgr sm" data-del="'+i+'" title="Удалить коробку">'+ic('x',12)+'</button></td></tr>';
+   }).join('')||'<tr><td colspan="7"><div style="padding:22px;text-align:center;color:var(--ink3)">Коробок пока нет. Создайте первую в калькуляторе — она появится здесь.<div style="margin-top:10px"><a class="btn sm" href="cargo.html" style="text-decoration:none">Открыть калькулятор</a></div></div></td></tr>';
   $('dTable').querySelectorAll('th[data-sort]').forEach(function(h){
     h.onclick=function(){
       var k=h.getAttribute('data-sort');
       if(SORTKEY===k||(k==='id'&&SORTKEY==='new')){SORTDIR[k]=(SORTDIR[k]||'desc')==='desc'?'asc':'desc';}
       else{SORTKEY=k;SORTDIR[k]=k==='name'||k==='status'?'asc':'desc';}
-      $('dSort').value=(k==='name'?'name':k==='items'?'items':k==='weight'?'weight':'new');
+      $('dSort').value=(k==='name'?'name':k==='items'?'items':k==='weight'?'weight':k==='manual'?'manual':'new');
       renderTable();
     };
   });
@@ -854,16 +891,32 @@ function renderTable(){
   });
   $('dTable').querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){delBoxes([+b.getAttribute('data-del')]);};});
   $('dTable').querySelectorAll('[data-open]').forEach(function(b){
-    b.onclick=function(){
-      var i=+b.getAttribute('data-open');
-      write(K.currentBox,BOXES[i].id);write(K.view,'editor');
-      location.href='cargo.html';
-    };
+    b.onclick=function(){openBox(+b.getAttribute('data-open'));};
+  });
+  $('dTable').querySelectorAll('[data-boxopen]').forEach(function(b){
+    b.onclick=function(){openBox(+b.getAttribute('data-boxopen'));};
   });
   $('dTable').querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){EDIT=+b.getAttribute('data-edit');renderTable();var inp=$('dTable').querySelector('[data-ren]');if(inp){inp.focus();inp.select();
     inp.onkeydown=function(e){if(e.key==='Enter')inp.blur();if(e.key==='Escape'){EDIT=null;renderTable();}};
     inp.onblur=function(){var i=+inp.getAttribute('data-ren');BOXES[i].name=inp.value.trim()||BOXES[i].name;write(K.boxes,BOXES);EDIT=null;renderTable();drawDonut();toast('Название обновлено');};
   }};});
+  $('dTable').querySelectorAll('tr[data-row]').forEach(function(tr){
+    tr.addEventListener('dragstart',function(e){DRAGI=+tr.getAttribute('data-row');tr.style.opacity='.4';try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(DRAGI));}catch(err){}});
+    tr.addEventListener('dragend',function(){tr.style.opacity='';DRAGI=null;});
+    tr.addEventListener('dragover',function(e){if(DRAGI===null)return;e.preventDefault();tr.style.background='var(--green-s)';});
+    tr.addEventListener('dragleave',function(){tr.style.background='';});
+    tr.addEventListener('drop',function(e){
+      e.preventDefault();tr.style.background='';
+      var to=+tr.getAttribute('data-row');
+      if(DRAGI===null||DRAGI===to)return;
+      var snap=BOXES.slice();
+      var m=BOXES.splice(DRAGI,1)[0];BOXES.splice(to,0,m);
+      write(K.boxes,BOXES);SORTKEY='manual';SORTDIR.manual='asc';$('dSort').value='manual';
+      renderTable();drawDonut();
+      toast('Порядок изменён',function(){BOXES=snap;write(K.boxes,BOXES);renderTable();drawDonut();});
+      DRAGI=null;
+    });
+  });
   bulk();
 }
 function bulk(){var n=Object.keys(SEL).length;$('dBulk').classList.toggle('on',n>0);$('dBulkN').textContent='Выбрано: '+n;}
@@ -873,33 +926,94 @@ function delBoxes(idx){
   SEL={};write(K.boxes,BOXES);renderTable();drawDonut();$('localKpis').innerHTML=kpisHtml();
   toast('Удалено коробок: '+idx.length,function(){BOXES=snap;write(K.boxes,BOXES);renderTable();drawDonut();$('localKpis').innerHTML=kpisHtml();});
 }
+function openBox(i){
+  var b=BOXES[i];if(!b)return;
+  BOXI=i;
+  var s=boxStats(b);
+  var comps=read(K.cargo,[]);
+  var comp=(comps||[]).find(function(c){return c&&c.id===b.cargoId;});
+  $('boxTitle').textContent=b.name||'Коробка';
+  var h='<div class="kv"><span>Статус</span><b><span class="badge '+((b.status||'paid')==='problem'?'bad':(b.status||'paid')==='received'?'ok':'info')+'">'+esc(ST[b.status||'paid'])+'</span></b></div>'
+   +'<div class="kv"><span>Создана</span><b>'+dstr(b.date)+'</b></div>'
+   +'<div class="kv"><span>Ожидаемое прибытие</span><b>'+dstr(b.arrival)+'</b></div>'
+   +'<div class="kv"><span>Карго-компания</span><b>'+esc(comp?comp.name:'—')+'</b></div>'
+   +'<div class="kv"><span>Отправлений / товаров</span><b>'+s.tracks+' / '+s.items+'</b></div>'
+   +'<div class="kv"><span>Вес, кг</span><b>'+fmt(s.w)+'</b></div>';
+  (b.tracks||[]).forEach(function(t,ti){
+    var ti_count=(t.items||[]).length;
+    var tw=(t.items||[]).reduce(function(a,it){return a+N(it.weightTotal);},0);
+    h+='<div class="kv"><span>Отправление '+(ti+1)+(t.trackCode?' · '+esc(t.trackCode):'')+'</span><b>'+ti_count+' тов. · '+fmt(tw||N(t.weight))+' кг</b></div>';
+  });
+  h+='<label style="margin-top:12px">Название коробки</label><div class="refrow"><input id="boxName" value="'+esc(b.name||'')+'"><button class="btn sec sm" id="boxNameSave">Сохранить имя</button></div>';
+  $('boxBody').innerHTML=h;
+  $('boxNameSave').onclick=function(){
+    var v=$('boxName').value.trim();if(!v){toast('Введите название');return;}
+    BOXES[BOXI].name=v;write(K.boxes,BOXES);renderTable();drawDonut();$('boxTitle').textContent=v;toast('Название обновлено');
+  };
+  openModal('boxModal');
+}
+$('boxClose').onclick=function(){closeModal('boxModal');};
+$('boxOpen').onclick=function(){
+  if(BOXI===null)return;
+  write(K.currentBox,BOXES[BOXI].id);write(K.view,'editor');
+  location.href='cargo.html';
+};
+$('boxDel').onclick=function(){
+  if(BOXI===null)return;
+  var i=BOXI;closeModal('boxModal');delBoxes([i]);BOXI=null;
+};
 $('dSearch').oninput=renderTable;$('dFilter').onchange=renderTable;
-$('dSort').onchange=function(){SORTKEY=this.value;SORTDIR[SORTKEY]='desc';renderTable();};
+$('dSort').onchange=function(){SORTKEY=this.value;SORTDIR[SORTKEY]=SORTDIR[SORTKEY]||'desc';renderTable();};
 $('dSelectAll').onclick=function(){var all=Object.keys(SEL).length>0;SEL={};if(!all){BOXES.forEach(function(b,i){SEL[i]=true;});}renderTable();};
 $('dBulkClear').onclick=function(){SEL={};renderTable();};
 $('dBulkDel').onclick=function(){delBoxes(Object.keys(SEL).map(Number));};
-$('dExport').onclick=function(){download('cargo-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(localPayload(),null,2));toast('Бэкап скачан');};
+$('dExport').onclick=function(){download('cargo-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(localPayload(),null,2));toast('Копия данных скачана');};
 function brandCsvHead(){return '"Карго Калькулятор · '+SITE+'"\n"'+(ME.access?'Подписка активна':'Оформите подписку для полного доступа')+'"\n';}
 function brandCsvFoot(){return '\n\n—\nКарго Калькулятор · '+SITE+(ME.access?'':'\nОформите подписку для полного доступа: экспорт, синхронизация и безлимит коробок.');}
 function csvRows(list){return list.map(function(b){var s=boxStats(b);return [b.name,ST[b.status||'paid']||'Оплачен',s.tracks,s.items,fmt(s.w),dstr(b.date)];});}
 function download(name,text,mime){var b=new Blob([text],{type:mime||'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}
 $('dCsv').onclick=function(){
   var rows=csvRows(BOXES);
-  download('cargo-boxes.csv','﻿'+brandCsvHead()+'Коробка;Статус;Треков;Товаров;Вес кг;Дата\n'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n')+brandCsvFoot(),'text/csv;charset=utf-8');
-  toast('CSV скачан');
+  download('cargo-boxes.csv','﻿'+brandCsvHead()+'Коробка;Статус;Отправлений;Товаров;Вес кг;Дата\n'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n')+brandCsvFoot(),'text/csv;charset=utf-8');
+  toast('Таблица скачана');
 };
 $('dCsvSel').onclick=function(){
   var list=Object.keys(SEL).map(Number).map(function(i){return BOXES[i];}).filter(Boolean);
   if(!list.length){toast('Выберите коробки');return;}
   var rows=csvRows(list);
-  download('cargo-boxes-selected.csv','﻿'+brandCsvHead()+'Коробка;Статус;Треков;Товаров;Вес кг;Дата\n'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n')+brandCsvFoot(),'text/csv;charset=utf-8');
-  toast('CSV выбранных скачан');
+  download('cargo-boxes-selected.csv','﻿'+brandCsvHead()+'Коробка;Статус;Отправлений;Товаров;Вес кг;Дата\n'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n')+brandCsvFoot(),'text/csv;charset=utf-8');
+  toast('Таблица выбранных скачана');
 };
-$('dRefresh').onclick=function(){BOXES=read(K.boxes,[]);if(!Array.isArray(BOXES))BOXES=[];SEL={};renderData();toast('Локальные данные обновлены');};
+$('dRefresh').onclick=function(){BOXES=read(K.boxes,[]);if(!Array.isArray(BOXES))BOXES=[];SEL={};renderData();toast('Данные обновлены');};
+/* ---------- сохранённые виды ---------- */
+function views(){var v=read(VIEWS_KEY,[]);return Array.isArray(v)?v:[];}
+function saveViews(v){write(VIEWS_KEY,v.slice(-12));}
+function fillViews(){
+  var sel=$('dView');var cur=sel.value;
+  sel.innerHTML='<option value="">Обычный вид</option>'+views().map(function(v){return '<option value="'+v.id+'">'+esc(v.name)+'</option>';}).join('');
+  sel.value=cur&&views().some(function(v){return String(v.id)===cur;})?cur:'';
+}
+$('dView').onchange=function(){
+  var v=views().find(function(x){return String(x.id)===$('dView').value;});
+  if(!v){$('dSearch').value='';$('dFilter').value='all';SORTKEY='new';$('dSort').value='new';renderTable();return;}
+  $('dSearch').value=v.q||'';$('dFilter').value=v.f||'all';SORTKEY=v.s||'new';SORTDIR[SORTKEY]=v.d||'desc';$('dSort').value=SORTKEY;
+  renderTable();toast('Вид «'+v.name+'» применён');
+};
+$('dViewSave').onclick=function(){
+  var name=$('dViewName').value.trim()||('Вид '+(views().length+1));
+  var v={id:Date.now(),name:name,q:$('dSearch').value,f:$('dFilter').value,s:SORTKEY,d:SORTDIR[SORTKEY]||'desc'};
+  var arr=views();arr.push(v);saveViews(arr);fillViews();$('dView').value=String(v.id);$('dViewName').value='';
+  toast('Вид «'+name+'» сохранён');
+};
+$('dViewDel').onclick=function(){
+  var id=$('dView').value;if(!id){toast('Выберите сохранённый вид');return;}
+  var arr=views().filter(function(x){return String(x.id)!==id;});saveViews(arr);fillViews();$('dView').value='';
+  toast('Вид удалён');
+};
 /* ---------- синхронизация ---------- */
 function syncColHtml(p,updated){
   var s=payloadStats(p||{});
-  return '<div class="kv"><span>Коробок</span><b>'+s.boxes+'</b></div><div class="kv"><span>Товаров</span><b>'+s.items+'</b></div><div class="kv"><span>Вес кг</span><b>'+fmt(s.w)+'</b></div><div class="kv"><span>Корзина</span><b>'+s.cart+'</b></div><div class="kv"><span>Обновлено</span><b>'+dstr(updated)+'</b></div>';
+  return '<div class="kv"><span>Коробок</span><b>'+s.boxes+'</b></div><div class="kv"><span>Товаров</span><b>'+s.items+'</b></div><div class="kv"><span>Вес, кг</span><b>'+fmt(s.w)+'</b></div><div class="kv"><span>В корзине</span><b>'+s.cart+'</b></div><div class="kv"><span>Обновлено</span><b>'+dstr(updated)+'</b></div>';
 }
 function openSync(){
   $('syncMsg').textContent='';
@@ -916,17 +1030,17 @@ $('syncUp').onclick=function(){
   var prev=SERVER?SERVER.data:null;
   api('/data',{method:'PUT',body:JSON.stringify({data:localPayload()})})
   .then(function(){write('cargo_sync_at',Date.now());closeModal('syncModal');renderData();
-    toast('Отправлено на сервер',function(){api('/data',{method:'PUT',body:JSON.stringify({data:prev})}).then(function(){toast('Отменено');renderData();});});
+    toast('Сохранено в облако',function(){api('/data',{method:'PUT',body:JSON.stringify({data:prev})}).then(function(){toast('Отменено');renderData();});});
   })
   .catch(function(e){$('syncMsg').textContent=e.message;});
 };
 $('syncDown').onclick=function(){
-  if(!SERVER||!SERVER.data){$('syncMsg').textContent='На сервере пока нет данных';return;}
+  if(!SERVER||!SERVER.data){$('syncMsg').textContent='В облаке пока нет данных';return;}
   var snap=localPayload();
   Object.keys(SERVER.data).forEach(function(k){write(k,SERVER.data[k]);});
   write('cargo_sync_at',Date.now());
   BOXES=read(K.boxes,[]);SEL={};closeModal('syncModal');renderData();
-  toast('Загружено с сервера',function(){Object.keys(snap).forEach(function(k){write(k,snap[k]);});BOXES=read(K.boxes,[]);renderData();});
+  toast('Загружено из облака',function(){Object.keys(snap).forEach(function(k){write(k,snap[k]);});BOXES=read(K.boxes,[]);renderData();});
 };
 $('restoreFile').onchange=function(){
   var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();
@@ -936,9 +1050,9 @@ $('restoreFile').onchange=function(){
       if(!d||typeof d!=='object')throw new Error('не объект');
       RESTORE=d;
       var s=payloadStats(d);
-      $('restoreInfo').textContent='Файл «'+f.name+'»: коробок '+s.boxes+', товаров '+s.items+', позиций корзины '+s.cart+'. Данные на сервере и в браузере будут заменены.';
+      $('restoreInfo').textContent='Файл «'+f.name+'»: коробок '+s.boxes+', товаров '+s.items+', позиций корзины '+s.cart+'. Данные на этом устройстве и в облаке будут заменены содержимым файла.';
       openModal('restoreModal');
-    }catch(e){toast('Файл не похож на бэкап: '+e.message);}
+    }catch(e){toast('Файл не похож на копию данных: '+e.message);}
   };
   r.readAsText(f);this.value='';
 };
@@ -999,7 +1113,7 @@ window.changePass=function(){
   if(nw!==cf){$('cpMsg').textContent='Пароли не совпадают';return;}
   $('cpBtn').disabled=true;
   api('/auth/change-password',{method:'POST',body:JSON.stringify({pass:old,newPass:nw})})
-  .then(function(d){localStorage.setItem('cargo_token',d.token);localStorage.setItem('cargo_login_at',String(Date.now()));$('cpOld').value='';$('cpNew').value='';$('newPass2').value='';$('cpMeter').style.width='0';$('cpMsg').style.color='var(--green-d)';$('cpMsg').textContent='Пароль изменён, остальные сессии завершены.';$('sessAt').textContent=dtstr(Date.now());$('sessTok').textContent='…'+String(d.token).slice(-6);toast('Пароль обновлён');})
+  .then(function(d){localStorage.setItem('cargo_token',d.token);localStorage.setItem('cargo_login_at',String(Date.now()));$('cpOld').value='';$('cpNew').value='';$('newPass2').value='';$('cpMeter').style.width='0';$('cpMsg').style.color='var(--green-d)';$('cpMsg').textContent='Пароль изменён, остальные сессии завершены.';$('sessAt').textContent=dtstr(Date.now());toast('Пароль обновлён');})
   .catch(function(e){$('cpMsg').style.color='';$('cpMsg').textContent=e.message;})
   .then(function(){$('cpBtn').disabled=false;});
 };
@@ -1016,7 +1130,7 @@ $('faqSearch').oninput=function(){
     d.style.display=(!q||d.textContent.toLowerCase().indexOf(q)>=0)?'':'none';
   });
 };
-['payModal','rebillModal','cancelModal','restoreModal','syncModal','sessModal'].forEach(function(id){
+['boxModal','payModal','rebillModal','cancelModal','restoreModal','syncModal','sessModal'].forEach(function(id){
   $(id).addEventListener('click',function(e){if(e.target===$(id))closeModal(id);});
 });
 var refParam=new URLSearchParams(location.search).get('ref');
