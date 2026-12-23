@@ -19,7 +19,6 @@ function getTrialInfo() {
   var nowMs = Date.now();
   var raw = localStorage.getItem('cargo_demo_start');
   var start = parseInt(raw, 10);
-  // Повреждённое/тестовое значение (0, мусор, будущее) считаем первым запуском сейчас
   if (!raw || !isFinite(start) || start <= 0 || start > nowMs) {
     start = nowMs;
     try { localStorage.setItem('cargo_demo_start', String(start)); } catch(e) {}
@@ -33,19 +32,22 @@ function getTrialInfo() {
   };
 }
 
-/* Подписчик = вошёл И сервер подтвердил активную оплату (cargo_access). */
 function isPaidUser() {
   return !!(localStorage.getItem('cargo_token') && localStorage.getItem('cargo_access') === '1');
 }
 
-/* Бесплатный тариф с ограничениями: нет активной оплаты и trial истёк. */
 function isFreeTierLocked() {
   if (isPaidUser()) return false;
   return !getTrialInfo().isTrial;
 }
 
+/* Демо-режим: экспорт и импорт запрещены */
+function isDemoMode() {
+  return window.location.search.indexOf('demo=1') > -1;
+}
+
 function checkDemoLimits() {
-  if (isPaidUser()) return; // у оплативших нет лимитов и баннеров
+  if (isPaidUser()) return;
   var info = getTrialInfo();
   if (info.isTrial) {
     showTrialCounter(info.daysLeft);
@@ -78,12 +80,10 @@ function showFreeTierLimits() {
   bar.innerHTML = '<b>Бесплатный тариф:</b> 1 коробка, без экспорта/печати. <a href="index.html#price" style="color:#B4503C;font-weight:600;">Подписка 299₽/мес →</a>';
 }
 
-/* Визуальные замочки на заблокированных функциях после trial */
 function addLockIcons() {
   if (isPaidUser()) return;
   var info = getTrialInfo();
   if (info.isTrial) {
-    // trial активен — снимаем ранее поставленные замочки
     document.querySelectorAll('[data-locked="1"]').forEach(function(btn) {
       btn.dataset.locked = '';
       btn.style.opacity = '';
@@ -109,7 +109,6 @@ function addLockIcons() {
   });
 }
 
-/* ---- сохранение с проверкой лимитов и синхронизацией ---- */
 const save = (k, d) => {
   try {
     localStorage.setItem(k, JSON.stringify(d));
@@ -117,7 +116,6 @@ const save = (k, d) => {
     syncToServer();
     return true;
   } catch(e) {
-    // Специальная обработка переполнения хранилища
     if (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014) {
       console.error('QuotaExceeded:', e);
       if (typeof showFatal === 'function') {
@@ -179,7 +177,6 @@ function formatNum(n) {
   return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
-/* ---- резервные копии ---- */
 function rescueSnapshot(label) {
   try {
     const dump = {};
@@ -207,7 +204,6 @@ function rescueSnapshot(label) {
   }
 }
 
-/* ---- курсы ---- */
 function getBoxRates() {
   const g = id => {
     const e = document.getElementById(id);
@@ -233,7 +229,6 @@ function rubToCny(r) { const c = getBoxRates().cny; return c ? r / c : 0; }
 function rubToUsdt(r) { const u = getBoxRates().usdt; return u ? r / u : 0; }
 function rubToUsd(r) { const u = getBoxRates().usd; return u ? r / u : 0; }
 
-/* ---- НЕразрушающая миграция: только добавляет поля, ничего не удаляет ---- */
 function migrateBox(box) {
   if (!box || typeof box !== 'object') return;
   const prev = parseInt(box.schema) || 0;
@@ -294,7 +289,6 @@ function migrateBox(box) {
   }
 }
 
-/* ---- распределение доставки ---- */
 function distMode(W, Mqty, Nqty) {
   if (Nqty === 0 && W > 0) return 'weight';
   if (Mqty === 0) return 'qty';
@@ -335,7 +329,6 @@ function tariffSym(cur) {
   return cur === 'CNY' ? '¥' : cur === 'RUB' ? '₽' : cur === 'USD' ? '$' : '₮';
 }
 
-/* ---- маркетплейсы ---- */
 function detectMarketplace(url) {
   if (!url) return null;
   const u = String(url).toLowerCase();
@@ -377,7 +370,6 @@ function updateLinkButton(input) {
     btn.className = 'btn-info btn-tiny link-open-btn';
     btn.innerHTML = ic('ext');
     btn.onclick = () => {
-      // Базовая проверка URL
       const s = url.toLowerCase();
       if (s.startsWith('javascript:') || s.startsWith('vbscript:') || s.startsWith('data:text/html')) {
         console.warn('Blocked unsafe URL:', url);
@@ -422,7 +414,6 @@ function closeAllMenus() {
   document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
 }
 
-/* ---- список коробок: одна битая запись не ломает весь список ---- */
 const ST = {
   paid: ['st-paid', 'Оплачен'],
   warehouse: ['st-warehouse', 'Склад'],
@@ -479,7 +470,6 @@ function switchMode(mode) {
   }
 }
 
-/* ---- избранное ---- */
 function renderFavoritesList() {
   const fav = load(K.favorites, []);
   const list = document.getElementById('favList');
@@ -519,7 +509,6 @@ function removeFavFromList(id) {
   renderFavoritesList();
 }
 
-/* ---- глобальный поиск ---- */
 function globalSearch() {
   const inp = document.getElementById('globalSearchInput');
   const res = document.getElementById('globalSearchResults');
@@ -555,7 +544,6 @@ function globalSearch() {
   }).join('') : `<p class="field-hint" style="margin:6px 0 0;">Ничего не найдено.</p>`;
 }
 
-/* ---- настройки ---- */
 function saveSettings() {
   save(K.settings, {
     dark: document.body.classList.contains('dark'),
@@ -584,8 +572,12 @@ function toggleImportText() {
   if (show) t.focus();
 }
 
-/* ---- экспорт / импорт (с проверкой бесплатного тарифа) ---- */
+/* ---- экспорт / импорт (с проверкой тарифа и меткой владельца) ---- */
 function exportAllData() {
+  if (isDemoMode()) {
+    alert('Экспорт данных недоступен в демо-версии. Зарегистрируйтесь и оформите подписку.');
+    return;
+  }
   if (isFreeTierLocked()) {
     alert('Экспорт данных недоступен на бесплатном тарифе. Оформите подписку (299₽/мес).');
     return;
@@ -595,6 +587,9 @@ function exportAllData() {
   Object.keys(data).forEach(k => {
     if (data[k] === null) delete data[k];
   });
+  // Метка владельца файла бэкапа
+  data._ownerEmail = localStorage.getItem('cargo_email') || '';
+  data._exportDate = new Date().toISOString();
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -642,7 +637,27 @@ function applyImported(data) {
   };
 }
 
+/* Проверка метки владельца: файл должен принадлежать текущему аккаунту */
+function checkBackupOwner(data) {
+  if (!data._ownerEmail) return true; // старые бэкапы без метки — пропускаем
+  const currentEmail = localStorage.getItem('cargo_email') || '';
+  if (!currentEmail) {
+    alert('❌ Войдите в аккаунт, чтобы импортировать данные.');
+    return false;
+  }
+  if (data._ownerEmail !== currentEmail) {
+    alert('❌ Этот файл бэкапа принадлежит другому аккаунту (' + data._ownerEmail + ').\n\nИмпорт данных с другого аккаунта невозможен. Войдите под тем email, под которым был сделан бэкап.');
+    return false;
+  }
+  return true;
+}
+
 function importAllData(e) {
+  if (isDemoMode()) {
+    alert('Импорт данных недоступен в демо-версии. Зарегистрируйтесь и оформите подписку.');
+    e.target.value = '';
+    return;
+  }
   if (isFreeTierLocked()) {
     alert('Импорт данных недоступен на бесплатном тарифе. Оформите подписку (299₽/мес).');
     e.target.value = '';
@@ -654,6 +669,11 @@ function importAllData(e) {
   r.onload = ev => {
     try {
       const data = JSON.parse(String(ev.target.result).replace(/^\uFEFF/, ''));
+      // Проверка метки владельца
+      if (!checkBackupOwner(data)) {
+        e.target.value = '';
+        return;
+      }
       const probe = normalizeImport(data);
       const cnt = Array.isArray(probe[K.boxes]) ? probe[K.boxes].length : 0;
       if (!confirm(`В файле ${cnt} коробок. Заменить текущие данные? Текущее состояние уйдёт в резервную копию.`)) {
@@ -673,6 +693,10 @@ function importAllData(e) {
 }
 
 function importFromText() {
+  if (isDemoMode()) {
+    alert('Импорт данных недоступен в демо-версии. Зарегистрируйтесь и оформите подписку.');
+    return;
+  }
   if (isFreeTierLocked()) {
     alert('Импорт данных недоступен на бесплатном тарифе. Оформите подписку (299₽/мес).');
     return;
@@ -685,6 +709,8 @@ function importFromText() {
   }
   try {
     const data = JSON.parse(raw.replace(/^\uFEFF/, ''));
+    // Проверка метки владельца
+    if (!checkBackupOwner(data)) return;
     const probe = normalizeImport(data);
     const cnt = Array.isArray(probe[K.boxes]) ? probe[K.boxes].length : 0;
     if (!confirm(`В тексте ${cnt} коробок. Заменить текущие данные? Текущее состояние уйдёт в резервную копию.`)) return;
@@ -705,7 +731,6 @@ function clearAllData() {
   location.reload();
 }
 
-/* ---- баннер ошибки вместо «пустого экрана» ---- */
 function showFatal(msg) {
   if (document.getElementById('fatalBar')) return;
   const bar = document.createElement('div');
@@ -719,7 +744,6 @@ window.addEventListener('error', e => {
   if (e && e.message) showFatal(e.message);
 });
 
-/* ---- регистрация Service Worker для оффлайн-режима ---- */
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -736,7 +760,6 @@ function registerServiceWorker() {
 
 function initApp() {
   try {
-    // Резервная копия при первом запуске версии
     if (!localStorage.getItem('cargo_rescue_boot')) {
       rescueSnapshot('первый запуск версии');
       try { localStorage.setItem('cargo_rescue_boot', '1'); } catch(e) {}
@@ -795,7 +818,6 @@ function initApp() {
     setTimeout(addLockIcons, 1000);
     setInterval(addLockIcons, 5000);
 
-    // === НОВОЕ: Регистрация Service Worker ===
     registerServiceWorker();
 
   } catch(e) {
