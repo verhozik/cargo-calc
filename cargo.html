@@ -2,10 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Карго Калькулятор</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#3F6B4C">
-  <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,7 +14,27 @@
 <link rel="stylesheet" href="calc/calc.css?v=11">
 </head>
 <body>
-<div id="gate"><div class="box"><h2>Карго Калькулятор</h2><p id="gateMsg" style="color:var(--ink2)">Проверка доступа…</p><div id="gateActions" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn" href="index.html">Войти / Регистрация</a><button class="btn sec" id="gateDemo">Демо-режим</button><button class="btn sec" id="gateLocal" style="display:none">Открыть без сервера</button></div></div></div>
+<div id="gate"><div class="box">
+  <h2>Карго Калькулятор</h2>
+  <p id="gateMsg" style="color:var(--ink2)">Проверка доступа…</p>
+
+  <div id="gateAuth" style="display:none">
+    <div class="gtabs"><button type="button" id="gLogin" class="on">Вход</button><button type="button" id="gReg">Регистрация</button></div>
+    <label for="gEmail">Email</label>
+    <input id="gEmail" type="email" placeholder="you@mail.ru" autocomplete="email" inputmode="email">
+    <label for="gPass">Пароль</label>
+    <div class="passrow"><input id="gPass" type="password" placeholder="минимум 6 символов" autocomplete="current-password"><button type="button" id="gShow">показать</button></div>
+    <div id="gRegWrap" style="display:none"><label for="gPass2">Повторите пароль</label><input id="gPass2" type="password" placeholder="ещё раз" autocomplete="new-password"></div>
+    <div class="err" id="gErr"></div>
+    <button class="btn w100" id="gGo" type="button">Войти</button>
+  </div>
+
+  <div id="gateActions" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap">
+    <button class="btn sec" id="gateDemo">Демо-режим</button>
+    <button class="btn sec" id="gateLocal" style="display:none">Открыть без сервера</button>
+  </div>
+  <p style="margin:10px 0 0;font-size:12px;color:var(--ink3)">Нет аккаунта? Переключитесь на «Регистрация» выше или <a href="index.html?login=1&next=cargo.html" style="color:var(--steel)">войдите на главной</a>.</p>
+</div></div>
 
 <script>
 /* Страховка: если модуль не загрузился или упал, экран сам покажет причину. */
@@ -80,19 +101,19 @@ document.addEventListener('click', function (e) {
 <input type="file" id="importFile" accept="application/json" style="display:none">
 
 <script src="nav.js?v=10"></script>
-  <script src="metrika.js"></script>
+<script src="metrika.js"></script>
 <script src="calc/core.js?v=14"></script>
 <script src="calc/engine.js?v=13"></script>
 <script src="calc/actions.js?v=14"></script>
 <script src="calc/views.js?v=10"></script>
 <script src="calc/cart-v2.js?v=3"></script>
-<script src="calc/cart-ui.js?v=7"></script>
+<script src="calc/cart-ui.js?v=9"></script>
 <script src="calc/buyer.js?v=2"></script>
 <script src="calc/app.js?v=12"></script>
 <script src="calc/box-receive.js?v=1"></script>
 <script src="calc/quick.js?v=13"></script>
 <script src="calc/backup.js?v=10"></script>
 <script src="mailto-fix.js"></script>
-  <script src="mobile.js?v=1"></script>
+<script src="mobile.js?v=2"></script>
 </body>
 </html>
