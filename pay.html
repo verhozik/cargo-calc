@@ -2,32 +2,40 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Оформление подписки — Карго Калькулятор</title>
-<link rel="stylesheet" href="styles.css?v=2">
-  <style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#3F6B4C">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="styles.css?v=3">
+<style>
 :root{--bg:#F2F0E9;--surface:#FBFAF6;--card:#fff;--ink:#26251F;--ink2:#6B675B;--ink3:#9B9689;--line:#E0DBCC;--line2:#CFC8B4;
 --green:#3F6B4C;--green-d:#2F5239;--green-s:#E4EDE5;--amber:#C08A2E;--amber-s:#F7EEDC;--clay:#B4503C;--clay-s:#F7E7E3;--steel:#3E6B8A;--steel-s:#E3EBF1;
 --grad:linear-gradient(112deg,#3F6B4C,#6B8F3E 54%,#C08A2E)}
 body.dark{--bg:#141813;--surface:#1C211B;--card:#232922;--ink:#E8E5D9;--ink2:#9BA99B;--ink3:#6E7A6E;--line:#333A2F;--line2:#44503F;
 --green:#7FB08A;--green-d:#9CC7A6;--green-s:#222C24;--amber:#D9A93F;--amber-s:#2E2A1D;--clay:#D0704C;--clay-s:#3A241C;--steel:#7FA6C4;--steel-s:#1E2830}
 *,*::before,*::after{box-sizing:border-box;border-radius:3px!important}
-body{margin:0;padding-top:56px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+body{margin:0;padding-top:56px;padding-bottom:calc(60px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:22px;color:var(--green-d);margin:0 0 4px}
+h1{font-size:22px;color:var(--green-d);margin:0 0 4px;letter-spacing:-.3px}
 .sub{color:var(--ink2);font-size:13px;margin:0 0 18px}
-.card{background:var(--card);border:1px solid var(--line);padding:14px;margin-bottom:12px}
-.card h2{font-size:14px;color:var(--green-d);margin:0 0 12px;text-transform:uppercase;letter-spacing:.4px}
+.card{background:var(--card);border:1px solid var(--line);padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(38,37,31,.06)}
+.card h2{font-size:15px;color:var(--green-d);margin:0 0 12px;letter-spacing:-.1px;font-weight:700}
 .tars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .tar{border:1px solid var(--line);border-top:3px solid var(--green);padding:12px;cursor:pointer;position:relative;background:var(--surface)}
 .tar.hit{border-top-color:var(--amber)}
 .tar.on{border-color:var(--green);background:var(--green-s)}
 .tar input{position:absolute;opacity:0}
+.tar:focus-within{outline:2px solid var(--amber);outline-offset:2px}
 .tar h3{margin:0 0 4px;font-size:15px;color:var(--green-d)}
 .tar .pr{font-size:22px;font-weight:800;color:var(--green-d)}
 .tar .pd{font-size:11px;color:var(--ink2);margin-bottom:8px}
 .tar ul{margin:0;padding-left:16px;font-size:12px;color:var(--ink2)}
-label{display:block;font-size:11px;font-weight:700;color:var(--ink2);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.3px}
+label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin:10px 0 4px;letter-spacing:0}
 input[type=email],input[type=text]{width:100%;padding:9px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:14px inherit}
 input:focus{outline:none;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 .row{display:flex;gap:8px}
@@ -47,6 +55,15 @@ body.dark .btn{color:#14180F}
 .help{font-size:12.5px;color:var(--ink2)}
 .help li{margin-bottom:5px}
 footer{font-size:11.5px;color:var(--ink3);text-align:center;padding:10px 0 0}
+@media (pointer:coarse){
+  input[type=email],input[type=text]{min-height:44px}
+  .btn{min-height:46px}
+  .consent input[type=checkbox]{width:22px;height:22px}
+}
+@media (max-width:860px){
+  #payBtn{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;box-shadow:0 6px 18px rgba(38,37,31,.22)}
+}
+@media print{#payBtn{position:static;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -61,10 +78,10 @@ footer{font-size:11.5px;color:var(--ink3);text-align:center;padding:10px 0 0}
 
   <div class="card">
     <h2>2. Контакт и промокод</h2>
-    <label>Email для чеков и уведомлений о списаниях</label>
-    <input type="email" id="email" placeholder="you@mail.ru" autocomplete="email">
-    <label>Промокод (необязательно)</label>
-    <div class="row"><input type="text" id="promo" placeholder="например WELCOME10" style="text-transform:uppercase"><button class="btn sec" id="apply" style="width:auto;padding:9px 14px">Применить</button></div>
+    <label for="email">Email для чеков и уведомлений о списаниях</label>
+    <input type="email" id="email" placeholder="you@mail.ru" autocomplete="email" inputmode="email">
+    <label for="promo">Промокод (необязательно)</label>
+    <div class="row"><input type="text" id="promo" placeholder="например WELCOME10" style="text-transform:uppercase" autocomplete="off"><button class="btn sec" id="apply" style="width:auto;padding:9px 14px">Применить</button></div>
     <div class="msg" id="promoMsg"></div>
   </div>
 
@@ -104,8 +121,8 @@ footer{font-size:11.5px;color:var(--ink3);text-align:center;padding:10px 0 0}
   <footer id="legal"></footer>
 </div>
 
-<script src="nav.js"></script>
-  <script src="metrika.js"></script>
+<script src="nav.js?v=10"></script>
+<script src="metrika.js"></script>
 <script>
 (function(){
 "use strict";
@@ -115,8 +132,8 @@ var TARS=[],SEL=null,PROMO='',DISC=0,CFG=null;
 function $(id){return document.getElementById(id);}
 function N(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 function fmt(n){return N(n).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2});}
-function days(id){return id==='m12'?365:id==='life'?36500:30;}
-function periodText(id){return id==='m12'?'один раз в год (каждые 365 дней)':id==='life'?'одноразово, без автосписаний':'один раз в месяц (каждые 30 дней)';}
+function days(id){return id==='m12'?365:id==='m6'?183:id==='life'?36500:30;}
+function periodText(id){return id==='m12'?'один раз в год (каждые 365 дней)':id==='m6'?'один раз в 6 месяцев (каждые 183 дня)':id==='life'?'одноразово, без автосписаний':'один раз в месяц (каждые 30 дней)';}
 function price(){var t=TARS.find(function(x){return x.id===SEL;});return t?N(t.price):0;}
 function finalPrice(){return Math.max(0,price()-DISC);}
 function sync(){
@@ -130,7 +147,7 @@ function sync(){
 }
 fetch(API+'/public/config').then(function(r){return r.ok?r.json():null;}).then(function(cfg){
   CFG=cfg||{};
-  TARS=CFG.tariffs||[{id:'m1',name:'Месяц',price:299,period:'30 дней'},{id:'m12',name:'Год',price:1990,period:'365 дней'},{id:'life',name:'Навсегда',price:3990,period:'бессрочно'}];
+  TARS=CFG.tariffs||[{id:'m1',name:'Месяц',price:299,period:'30 дней'},{id:'m6',name:'6 месяцев',price:1190,period:'183 дня'},{id:'m12',name:'Год',price:1990,period:'365 дней'},{id:'life',name:'Навсегда',price:3990,period:'бессрочно'}];
   var mail=(CFG.contacts&&CFG.contacts.mail)||'';
   ['supMail1','supMail2','supMail3'].forEach(function(id){var e=$(id);if(e){e.textContent=mail||'—';if(e.tagName==='A')e.href='mailto:'+mail;}});
   $('legal').textContent=((CFG.requisites&&CFG.requisites.type)||'')+' '+((CFG.requisites&&CFG.requisites.name)||'')+', ИНН '+((CFG.requisites&&CFG.requisites.inn)||'')+'. '+(CFG.legal||'');
@@ -149,6 +166,7 @@ $('email').oninput=sync;
 $('apply').onclick=function(){
   var code=$('promo').value.trim();$('promoMsg').className='msg';
   if(!code){DISC=0;PROMO='';$('promoMsg').textContent='';sync();return;}
+  if(!navigator.onLine){$('promoMsg').className='msg bad';$('promoMsg').textContent='Нет соединения: проверьте сеть и повторите';return;}
   fetch(API+'/promo/check',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({code:code,tariff:SEL})})
   .then(function(r){return r.json();})
   .then(function(d){
@@ -158,6 +176,7 @@ $('apply').onclick=function(){
   }).catch(function(){$('promoMsg').className='msg bad';$('promoMsg').textContent='Ошибка связи';});
 };
 $('payBtn').onclick=function(){
+  if(!navigator.onLine){$('payMsg').className='msg bad';$('payMsg').textContent='Нет соединения: оплата возможна только при доступе к сети';return;}
   $('payBtn').disabled=true;$('payMsg').className='msg';$('payMsg').textContent='Создаю платёж…';
   fetch(API+'/pay/init',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8','Authorization':'Bearer '+(localStorage.getItem('cargo_token')||'')},
     body:JSON.stringify({tariff:SEL,promo:PROMO,consent:true,agent:navigator.userAgent})})
@@ -169,6 +188,7 @@ $('payBtn').onclick=function(){
 };
 })();
 </script>
-  <script src="mailto-fix.js"></script>
+<script src="mailto-fix.js"></script>
+<script src="mobile.js?v=1"></script>
 </body>
 </html>
