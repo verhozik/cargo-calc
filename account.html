@@ -6,7 +6,7 @@
 <title>Мой кабинет — Карго Калькулятор</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="theme-color" content="#3F6B4C">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -38,12 +38,20 @@
     </div>
   </div>
 
+  <div class="prefsbar" role="group" aria-label="Настройки кабинета">
+    <span class="pb-title">Кабинет:</span>
+    <label class="pb-item"><span class="switch"><input type="checkbox" id="pollTgl"><i></i></span><span class="pb-tx"><b>Автопроверка оплаты</b><small>раз в минуту и после возврата с оплаты</small></span></label>
+    <label class="pb-item"><span class="switch"><input type="checkbox" id="compactTgl"><i></i></span><span class="pb-tx"><b>Компактно</b><small>плотные таблицы и карточки</small></span></label>
+    <label class="pb-item"><span class="switch"><input type="checkbox" id="themeTgl"><i></i></span><span class="pb-tx"><b>Тёмная тема</b><small>как в калькуляторе</small></span></label>
+    <label class="pb-item"><span class="switch"><input type="checkbox" id="motionTgl"><i></i></span><span class="pb-tx"><b>Меньше анимации</b><small>без плавных переходов</small></span></label>
+  </div>
+
   <div id="errBar"><span id="errMsg"></span><button class="btn sm dgr" id="errRetry">Повторить</button></div>
 
   <div class="cols">
     <aside class="profile">
       <div class="card">
-        <div class="ch">Подписка <span class="sp"><span id="subUpdAt" style="font-size:10.5px;color:var(--ink3);text-transform:none;letter-spacing:0"></span><button class="btn sec sm" id="subRefresh">Обновить статус</button></span></div>
+        <div class="ch"><span class="chi" data-ic="card"></span>Подписка <span class="sp"><span id="subUpdAt" style="font-size:10.5px;color:var(--ink3)"></span><button class="btn sec sm" id="subRefresh">Обновить статус</button></span></div>
         <div class="ringwrap">
           <div class="ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
@@ -74,35 +82,15 @@
         <div id="subLifecycle"></div>
       </div>
       <div class="card">
-        <div class="ch">Операции <span class="sp"><button class="btn sec sm" id="payLogClear">Очистить журнал</button></span></div>
+        <div class="ch"><span class="chi" data-ic="receipt"></span>Операции <span class="sp"><button class="btn sec sm" id="payLogClear">Очистить журнал</button></span></div>
         <div class="tblwrap" style="max-height:220px"><table class="paylog" id="payLog"></table></div>
         <p style="font-size:11.5px;color:var(--ink3);margin:8px 0 0">Журнал собирается на этом устройстве и дополняется данными сервера. Чеки приходят на email от Т-Банка; копию можно запросить кнопкой «Чек».</p>
       </div>
       <div class="card">
-        <div class="ch">Рефералы</div>
-        <div class="grid3" id="refKpis"></div>
-        <div class="refrow" style="margin-top:12px"><input id="refLink" readonly><button class="btn sec sm" id="refCopy">Копировать</button><button class="btn sm" id="refShare">Поделиться</button></div>
-        <p style="font-size:11.5px;color:var(--ink3);margin:8px 0 0">«Поделиться» открывает список приложений телефона или компьютера: выберите мессенджер, почту или заметки — ссылка подставится сама.</p>
-      </div>
-      <div class="card">
-        <div class="ch">Настройки кабинета</div>
-        <p style="font-size:12px;color:var(--ink3);margin:0 0 6px">Локальные настройки этого браузера: как кабинет выглядит и как проверяет оплату. На сервер и на другие устройства не влияют.</p>
-        <div class="prefrow">
-          <div class="tx"><b>Проверять оплату автоматически</b><p>Кабинет сам спрашивает сервер о статусе подписки раз в минуту и сразу после возврата со страницы оплаты. Кнопка «Обновить статус» работает всегда.</p></div>
-          <div class="ctl"><span class="switch"><input type="checkbox" id="pollTgl" checked><i></i></span></div>
-        </div>
-        <div class="prefrow">
-          <div class="tx"><b>Компактные таблицы</b><p>Меньше шрифт и отступы в таблицах — больше строк помещается на экране.</p></div>
-          <div class="ctl"><span class="switch"><input type="checkbox" id="compactTgl"><i></i></span></div>
-        </div>
-        <div class="prefrow">
-          <div class="tx"><b>Тёмная тема</b><p>Совпадает с темой калькулятора и сохраняется в этом браузере.</p></div>
-          <div class="ctl"><button class="btn sec sm" id="themeBtn">Тёмная тема</button></div>
-        </div>
-        <div class="prefrow">
-          <div class="tx"><b>Меньше анимации</b><p>Отключает плавные переходы. Полезно на слабых устройствах.</p></div>
-          <div class="ctl"><button class="btn sec sm" id="motionBtn">Меньше анимации</button></div>
-        </div>
+        <div class="ch"><span class="chi" data-ic="share"></span>Реферальная программа</div>
+        <p class="refdesc" id="refDesc">Приглашайте друзей и получайте бонусные дни подписки.</p>
+        <div class="refrow"><input id="refLink" readonly aria-label="Реферальная ссылка"><button class="btn sec sm" id="refCopy">Копировать</button><button class="btn sm" id="refShare">Поделиться</button></div>
+        <div class="grid3" id="refKpis" style="margin-top:12px"></div>
       </div>
     </aside>
 
@@ -112,7 +100,7 @@
       </nav>
 
       <section id="sec-data" class="card">
-        <div class="ch">Мои данные <span class="sp"><button class="btn sec sm" id="dRefresh">Обновить</button></span></div>
+        <div class="ch"><span class="chi" data-ic="box"></span>Мои данные <span class="sp"><button class="btn sec sm" id="dRefresh">Обновить</button></span></div>
         <div id="dataNote"></div>
         <div class="grid3" id="localKpis" style="margin-bottom:12px"></div>
         <div class="toolbar">
@@ -139,7 +127,7 @@
       </section>
 
       <section id="sec-promo" class="card">
-        <div class="ch">Промокод <span class="sp"><span class="badge idle" id="promoState">не проверен</span></span></div>
+        <div class="ch"><span class="chi" data-ic="tag"></span>Промокод <span class="sp"><span class="badge idle" id="promoState">не проверен</span></span></div>
         <p style="font-size:13px;color:var(--ink2);margin:0 0 12px">Введите код и выберите тариф — кабинет покажет цену без кода, цену с кодом и скидку. Проверенный код подставляется в окно оплаты кнопкой «Оформить с промокодом». Сам код не списывает деньги: оплата происходит только на странице Т-Банка после вашего согласия.</p>
         <div class="prow">
           <div><label>Промокод</label><input id="promoCode" type="text" placeholder="например WELCOME10" style="text-transform:uppercase" autocomplete="off"></div>
@@ -156,7 +144,7 @@
       </section>
 
       <section id="sec-security" class="card">
-        <div class="ch">Безопасность</div>
+        <div class="ch"><span class="chi" data-ic="shield"></span>Безопасность</div>
         <div class="grid2">
           <div style="min-width:0">
             <label>Текущий пароль</label>
@@ -183,7 +171,7 @@
       </section>
 
       <section id="sec-help" class="card">
-        <div class="ch">Помощь и вопросы</div>
+        <div class="ch"><span class="chi" data-ic="help"></span>Помощь и вопросы</div>
         <div style="margin-bottom:14px">
           <a class="btn sec" id="supMail" style="text-decoration:none">Написать на email</a>
         </div>
@@ -191,12 +179,13 @@
         <div id="faqList">
         <details><summary>Как включить или отключить автосписание?</summary><div class="bd">В карточке подписки есть постоянная кнопка: «Включить автосписание» или «Отключить автосписание», рядом бейдж текущего состояния. Отключение — один клик, доступ сохраняется до конца оплаченного периода. Включение подтверждается оплатой с согласием на рекуррентные списания: Т-Банк регистрирует автоплатёж при первом списании, поэтому отдельной кнопки «включить без оплаты» не существует.</div></details>
         <details><summary>Как работает пробный период?</summary><div class="bd">Первые 14 дней доступен полный функционал. Затем включается бесплатный тариф: одна коробка, без экспорта и печати. Подписка снимает все ограничения и добавляет синхронизацию между устройствами.</div></details>
+        <details><summary>Как работает реферальная программа?</summary><div class="bd">Скопируйте личную ссылку или нажмите «Поделиться» и отправьте её другу любым удобным способом. Когда приглашённый впервые оплатит подписку, вам автоматически начислятся бонусные дни — они продлевают доступ бесплатно. Показатели «Приглашено», «Бонус-дней» и «Пришли по ссылке» обновляются после каждой оплаты приглашённого.</div></details>
+        <details><summary>Зачем панель настроек под шапкой?</summary><div class="bd">Это четыре локальных переключателя этого браузера: автопроверка оплаты, компактный вид, тёмная тема и меньше анимации. Они влияют только на то, как кабинет выглядит и проверяет оплату на этом устройстве, и не меняют данные на сервере.</div></details>
         <details><summary>Почему в журнале операций были лишние записи?</summary><div class="bd">Журнал на устройстве раньше помечал «оплачено» все отложенные попытки оплаты при любом продлении подписки. Теперь оплаченной отмечается только та попытка, которая совпадает с тарифом фактического списания, а оплаты со страницы Т-Банка добавляются из данных сервера. Лишние строки можно убрать кнопкой «Очистить журнал».</div></details>
         <details><summary>Где ввести промокод?</summary><div class="bd">Вкладка «Промокод» в кабинете: введите код, выберите тариф и нажмите «Проверить» — увидите цену со скидкой. Кнопка «Оформить с промокодом» откроет окно оплаты с уже подставленным кодом. То же поле есть в окне оплаты подписки.</div></details>
-        <details><summary>Как обновляется статус подписки?</summary><div class="bd">Кабинет проверяет статус сразу при возврате со страницы оплаты, при возвращении фокуса на вкладку и раз в минуту при включённой настройке «Проверять оплату автоматически». Кнопка «Обновить статус» проверяет вручную.</div></details>
+        <details><summary>Как обновляется статус подписки?</summary><div class="bd">Кабинет проверяет статус сразу при возврате со страницы оплаты, при возвращении фокуса на вкладку и раз в минуту при включённой автопроверке. Кнопка «Обновить статус» проверяет вручную.</div></details>
         <details><summary>Когда придут напоминания о списании?</summary><div class="bd">За 1–4 дня до каждого списания на email придёт напоминание с суммой, датой и ссылкой отмены; в день списания — отдельное уведомление.</div></details>
         <details><summary>Где хранятся мои данные?</summary><div class="bd">Расчёты хранятся в вашем браузере и, при активной подписке, синхронизируются с сервером в России. Бэкап можно скачать в разделе «Данные» и восстановить из файла.</div></details>
-        <details><summary>Как работает реферальная программа?</summary><div class="bd">Скопируйте ссылку или нажмите «Поделиться» из карточки «Рефералы». После первой оплаты приглашённого вам начисляются бонусные дни подписки автоматически.</div></details>
         <details><summary>Что делать, если оплата не прошла?</summary><div class="bd">Проверьте баланс и лимиты карты, попробуйте ещё раз или напишите в поддержку. Списания без вашего согласия не происходят: автосписание можно отключить в любой момент.</div></details>
         <details><summary>Где чек и закрывающие документы?</summary><div class="bd">Чек приходит на email от Т-Банка сразу после списания. Копию чека или счёт для юрлица можно запросить кнопкой «Чек» в карточке «Операции» или письмом в поддержку.</div></details>
         <details><summary>Почему синхронизация спрашивает направление?</summary><div class="bd">Чтобы не потерять данные: перед отправкой или загрузкой кабинет показывает, сколько коробок и товаров в браузере и на сервере, и даёт выбрать направление. Любое действие можно отменить в тосте.</div></details>
@@ -283,6 +272,7 @@ var SETTINGS=read('cargo_settings',{})||{};
 var THEME=localStorage.getItem('cargo_acc_theme')||(SETTINGS.dark?'dark':'light');
 var MOTION=localStorage.getItem('cargo_acc_motion')==='off';
 var COMPACT=localStorage.getItem('cargo_acc_compact')==='1';
+var POLLON=localStorage.getItem('cargo_acc_poll')!=='0';
 function $(id){return document.getElementById(id);}
 function N(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 function fmt(n){return (Math.round(N(n)*100)/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -302,17 +292,24 @@ var ICONS={
  alert:'<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',
  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
- moon:'<path d="M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10z"/>',
  card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
  cardoff:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M4 4l16 16"/>',
- share:'<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.2 10.8l6.6-3.6M8.2 13.2l6.6 3.6"/>'
+ share:'<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.2 10.8l6.6-3.6M8.2 13.2l6.6 3.6"/>',
+ box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/>',
+ tag:'<path d="M20 12l-8 8-9-9V4h7l10 8z"/><circle cx="7.5" cy="7.5" r="1"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-.9.8-.9 1.7M12 17h.01"/>'
 };
 function ic(n,s){s=s||14;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>';}
+document.querySelectorAll('.chi[data-ic]').forEach(function(el){el.innerHTML=ic(el.getAttribute('data-ic'),14);});
 function applyPrefs(){
   document.body.classList.toggle('dark',THEME==='dark');
+  document.body.classList.toggle('compact',COMPACT);
   document.documentElement.setAttribute('data-motion',MOTION?'off':'on');
-  $('themeBtn').innerHTML=ic('moon')+(THEME==='dark'?'Светлая тема':'Тёмная тема');
-  $('motionBtn').textContent=MOTION?'Больше анимации':'Меньше анимации';
+  $('pollTgl').checked=POLLON;
+  $('compactTgl').checked=COMPACT;
+  $('themeTgl').checked=(THEME==='dark');
+  $('motionTgl').checked=MOTION;
   document.querySelectorAll('.tblwrap table').forEach(function(t){t.style.fontSize=COMPACT?'11.5px':'12px';});
 }
 applyPrefs();
@@ -463,7 +460,7 @@ function refreshStatus(silent){
   }).catch(function(e){if(!silent)toast('Не удалось обновить статус: '+e.message);});
 }
 $('subRefresh').onclick=function(){refreshStatus(false);};
-function startPoll(){stopPoll();if($('pollTgl').checked){POLL=setInterval(function(){refreshStatus(true);},60000);}}
+function startPoll(){stopPoll();if(POLLON){POLL=setInterval(function(){refreshStatus(true);},60000);}}
 function stopPoll(){if(POLL){clearInterval(POLL);POLL=null;}}
 function stopFast(){if(FASTPOLL){clearInterval(FASTPOLL);FASTPOLL=null;}}
 function maybeFastPoll(){
@@ -483,16 +480,15 @@ function maybeFastPoll(){
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&tok()&&ME)refreshStatus(true);});
 window.addEventListener('focus',function(){if(tok()&&ME)refreshStatus(true);});
-$('pollTgl').onchange=function(){startPoll();toast(this.checked?'Автопроверка оплаты включена':'Автопроверка оплаты выключена');};
-$('compactTgl').checked=COMPACT;
-$('compactTgl').onchange=function(){COMPACT=this.checked;localStorage.setItem('cargo_acc_compact',COMPACT?'1':'0');applyPrefs();toast(COMPACT?'Компактные таблицы включены':'Компактные таблицы выключены');};
-$('themeBtn').onclick=function(){
-  THEME=THEME==='dark'?'light':'dark';
+$('pollTgl').onchange=function(){POLLON=this.checked;localStorage.setItem('cargo_acc_poll',POLLON?'1':'0');startPoll();toast(POLLON?'Автопроверка оплаты включена':'Автопроверка оплаты выключена');};
+$('compactTgl').onchange=function(){COMPACT=this.checked;localStorage.setItem('cargo_acc_compact',COMPACT?'1':'0');applyPrefs();toast(COMPACT?'Компактный вид включён':'Компактный вид выключен');};
+$('themeTgl').onchange=function(){
+  THEME=this.checked?'dark':'light';
   localStorage.setItem('cargo_acc_theme',THEME);
   var s=read('cargo_settings',{})||{};s.dark=(THEME==='dark');write('cargo_settings',s);
   applyPrefs();drawDonut();
 };
-$('motionBtn').onclick=function(){MOTION=!MOTION;localStorage.setItem('cargo_acc_motion',MOTION?'off':'on');applyPrefs();};
+$('motionTgl').onchange=function(){MOTION=this.checked;localStorage.setItem('cargo_acc_motion',MOTION?'off':'on');applyPrefs();};
 /* ---------- журнал операций ---------- */
 function payLog(){var l=read('cargo_pay_log',[]);return Array.isArray(l)?l:[];}
 function savePayLog(l){write('cargo_pay_log',l.slice(-40));}
@@ -759,6 +755,8 @@ function renderRef(){
   var code=ME.refCode||'';
   var link=location.origin+'/?ref='+code;
   $('refLink').value=code?link:'Ссылка появится после загрузки профиля';
+  var days=(CFG&&CFG.ref&&CFG.ref.days)?N(CFG.ref.days):30;
+  $('refDesc').textContent='Отправьте другу личную ссылку: когда он впервые оплатит любой тариф, вам автоматически начислится '+days+' бонус-дней подписки — они продлевают доступ бесплатно. Ссылка персональная и действует бессрочно.';
   $('refKpis').innerHTML='<div class="kpi"><b>'+N(ME.refCount)+'</b><span>приглашено</span></div><div class="kpi"><b>'+N(ME.refBonusDays)+'</b><span>бонус-дней</span></div><div class="kpi"><b>'+(ME.referredBy?'да':'нет')+'</b><span>пришли по ссылке</span></div>';
 }
 $('refCopy').onclick=function(){copy($('refLink').value);};
