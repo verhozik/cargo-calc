@@ -87,7 +87,11 @@
       forceAllowed = false; emptyBlock = false;
     }
 
-    var body = JSON.stringify({ data: data }, function (key, val) { return key === 'photos' ? undefined : val; });
+     var body = JSON.stringify({ data: data }, function (key, val) {
+      if (key !== 'photos') return val;
+      if (!Array.isArray(val)) return undefined;
+      return val.filter(function (s) { return typeof s === 'string' && s.indexOf('phkey:') === 0; });
+    });
     if (body.length > MAX_BYTES) {
       syncBlock = 'Данных слишком много для облака (' + Math.round(body.length / 1024) + ' КБ при лимите 2500 КБ). Локально всё сохранено.';
       chip('Облако: превышен размер', 'bad');
