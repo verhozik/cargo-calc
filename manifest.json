@@ -1,24 +1,26 @@
 {
-  "name": "Карго Калькулятор",
+  "name": "Карго Калькулятор — себестоимость и закупки",
   "short_name": "Карго",
-  "description": "Калькулятор себестоимости товаров из Китая",
+  "description": "Себестоимость товара из Китая до копейки: коробки, треки, корзина предложений, выгода и маржа. Работает офлайн, данные в России.",
+  "lang": "ru",
+  "dir": "ltr",
+  "id": "/cargo.html",
   "start_url": "./cargo.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6f8",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#F2F0E9",
   "theme_color": "#3F6B4C",
+  "categories": ["business", "productivity", "finance"],
+  "prefer_related_applications": false,
   "icons": [
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233F6B4C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5v8l9 5 9-5V8z'/%3E%3Cpath d='M3 8l9 5 9-5'/%3E%3Cpath d='M12 13v8'/%3E%3C/svg%3E",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233F6B4C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5v8l9 5 9-5V8z'/%3E%3Cpath d='M3 8l9 5 9-5'/%3E%3Cpath d='M12 13v8'/%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "192x192 512x512", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Корзина закупок", "short_name": "Корзина", "url": "./cargo.html", "icons": [{ "src": "favicon.svg", "sizes": "any" }] },
+    { "name": "Личный кабинет", "short_name": "Кабинет", "url": "./account.html", "icons": [{ "src": "favicon.svg", "sizes": "any" }] },
+    { "name": "Тарифы", "short_name": "Тарифы", "url": "./index.html#price", "icons": [{ "src": "favicon.svg", "sizes": "any" }] }
   ]
 }
