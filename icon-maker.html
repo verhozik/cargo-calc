@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Иконки приложения — Карго Калькулятор</title>
+<style>body{margin:0;padding:24px;background:#F2F0E9;color:#26251F;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}.wrap{max-width:760px;margin:0 auto}h1{font-size:19px;color:#2F5239}p{color:#6B675B;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}.cell{background:#fff;border:1px solid #E0DBCC;border-radius:3px;padding:12px;text-align:center}.cell canvas{max-width:100%;height:auto;border:1px solid #E0DBCC;border-radius:3px}.btn{display:inline-flex;align-items:center;gap:6px;border:none;background:linear-gradient(112deg,#3F6B4C,#6B8F3E 54%,#C08A2E);color:#fff;padding:8px 14px;font:700 12.5px/1.3 inherit;border-radius:3px;cursor:pointer;margin-top:8px}</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Иконки приложения</h1>
+<p>Нажмите кнопки по порядку — браузер скачает четыре файла. Загрузите их в корень сайта рядом с favicon.svg, больше ничего менять не нужно.</p>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+(function(){
+"use strict";
+var JOBS=[
+ {name:'icon-192.png',size:192,mask:false},
+ {name:'icon-512.png',size:512,mask:false},
+ {name:'icon-maskable-512.png',size:512,mask:true},
+ {name:'icon-180.png',size:180,mask:false}
+];
+function draw(size,mask){
+  var c=document.createElement('canvas');c.width=size;c.height=size;
+  var g=c.getContext('2d');
+  g.fillStyle='#3F6B4C';g.fillRect(0,0,size,size);
+  var s=mask?size*0.62:size*0.86;
+  var ox=(size-s)/2,oy=(size-s)/2;
+  g.translate(ox,oy);g.scale(s/24,s/24);
+  g.strokeStyle='#F2F0E9';g.lineWidth=1.9;g.lineJoin='round';g.lineCap='round';
+  g.beginPath();
+  g.moveTo(21,8);g.lineTo(12,3);g.lineTo(3,8);g.lineTo(3,16);g.lineTo(12,21);g.lineTo(21,16);g.closePath();
+  g.moveTo(3,8);g.lineTo(12,13);g.lineTo(21,8);
+  g.moveTo(12,13);g.lineTo(12,21);
+  g.stroke();
+  return c;
+}
+var grid=document.getElementById('grid');
+JOBS.forEach(function(j){
+  var cell=document.createElement('div');cell.className='cell';
+  var c=draw(j.size,j.mask);c.style.width='120px';c.style.height='120px';
+  cell.appendChild(c);
+  var b=document.createElement('button');b.className='btn';b.textContent='Скачать '+j.name;
+  b.onclick=function(){
+    c.toBlob(function(bl){
+      var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=j.name;
+      document.body.appendChild(a);a.click();a.remove();
+    },'image/png');
+  };
+  cell.appendChild(b);
+  grid.appendChild(cell);
+});
+})();
+</script>
+</body>
+</html>
