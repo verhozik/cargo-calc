@@ -118,7 +118,7 @@
         <div class="toolbar">
           <input type="search" id="dSearch" placeholder="Поиск по коробкам…">
           <select id="dFilter"><option value="all">Все статусы</option><option value="paid">Оплачен</option><option value="warehouse">Склад</option><option value="transit">В пути</option><option value="received">Получен</option><option value="problem">Проблема</option></select>
-          <select id="dSort"><option value="new">Сначала новые</option><option value="manual">Свой порядок</option><option value="name">По названию</option><option value="items">По товарам</option><option value="weight">По весу</option></select>
+          <select id="dSort"><option value="new">Сначала новые</option><option value="manual">Свой порядок</option><option value="name">По названию</option><option value="items">По товарам</option><option value="weight">По весу</option><option value="profit">По выгоде</option></select>
           <button class="btn sec sm" id="dSelectAll">Выбрать все</button>
           <button class="btn sec sm" id="dExport" title="Скачать все данные одним файлом на случай потери">Копия данных</button>
           <button class="btn sec sm" id="dCsv" title="Таблица для Excel и бухгалтерии">Таблица Excel</button>
@@ -129,7 +129,12 @@
         <div class="bulkbar" id="dBulk"><b id="dBulkN"></b><button class="btn sm dgr" id="dBulkDel">Удалить выбранные</button><button class="btn sec sm" id="dCsvSel">Таблица выбранных</button><button class="btn sm sec" id="dBulkClear">Снять</button></div>
         <div class="tblwrap"><table id="dTable"></table></div>
         <div class="grid2" style="margin-top:14px">
-          <div style="min-width:0"><div class="ch" style="margin-top:0">Вес по коробкам</div><canvas class="chart" id="dataDonut"></canvas><div class="legend" id="dataLeg"></div><p style="font-size:11.5px;color:var(--ink3);margin:6px 0 0">Клик по легенде отфильтрует таблицу по коробке.</p></div>
+          <div style="min-width:0">
+            <div class="ch" style="margin-top:0">Выгода по коробкам</div>
+            <div class="grid3" id="benefitSum" style="margin-bottom:10px"></div>
+            <div id="benefitRows" style="max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)"></div>
+            <p class="hint" id="benefitNote" style="margin:6px 0 0"></p>
+          </div>
           <div style="min-width:0">
             <div class="ch" style="margin-top:0">Восстановление из файла</div>
             <p style="font-size:13px;color:var(--ink2)">Если вы ранее скачивали «Копию данных», загрузите этот файл здесь — данные вернутся. Действие можно отменить сразу после выполнения.</p>
@@ -190,6 +195,7 @@
         <input type="search" id="faqSearch" placeholder="Поиск по вопросам…" style="margin-bottom:10px">
         <div id="faqList">
         <details><summary>С чего начать работу?</summary><div class="bd">Откройте калькулятор кнопкой в шапке кабинета, создайте коробку и добавьте товары с ценами и весом — калькулятор сам посчитает себестоимость с доставкой и комиссией. Данные появятся здесь в разделе «Мои данные».</div></details>
+        <details><summary>Что показывает «Выгода по коробкам»?</summary><div class="bd">Себестоимость считается тем же движком, что и в калькуляторе: товар, доставка по Китаю, карго, комиссия и прочие расходы. Выгода и маржа появляются, когда у товаров задана цена продажи в калькуляторе. Экономия на сравнении — разница между лучшим и худшим предложением поставщика в корзине. Вес указан справочно одной строкой.</div></details>
         <details><summary>Как продлить подписку и сколько это стоит?</summary><div class="bd">В карточке «Подписка» показаны текущий тариф, дата окончания и цены всех тарифов. Нажмите «Продлить подписку» или «Выбрать» у нужного тарифа, проверьте сумму и согласие на списания, затем оплатите на странице Т-Банка. Доступ продлится сразу после подтверждения оплаты.</div></details>
         <details><summary>Как включить или отключить автосписание?</summary><div class="bd">В карточке подписки есть постоянная кнопка: «Включить автосписание» или «Отключить автосписание», рядом бейдж текущего состояния. Отключение — один клик, доступ сохраняется до конца оплаченного периода. Включение подтверждается оплатой с согласием на автоматические списания: банк регистрирует автоплатёж при первом списании.</div></details>
         <details><summary>Как работает пробный период?</summary><div class="bd">Первые 14 дней доступен полный функционал. Затем включается бесплатный тариф: одна коробка, без экспорта и печати. Подписка снимает все ограничения и добавляет синхронизацию между устройствами.</div></details>
@@ -281,6 +287,8 @@
 
 <script src="nav.js?v=10"></script>
 <script src="metrika.js"></script>
+<script src="calc/core.js?v=14"></script>
+<script src="calc/engine.js?v=13"></script>
 <script>
 (function(){
 "use strict";
@@ -288,9 +296,8 @@ var API='https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
 var SITE='cargo-calc.ru';
 var K={rates:'cargo_rates',history:'cargo_history',settings:'cargo_settings',cargo:'cargo_companies',boxes:'cargo_boxes',currentBox:'cargo_current_box',favorites:'cargo_favorites',cart:'cargo_cart_v1',cartV2:'cargo_cart_v2',view:'cargo_view'};
 var EXTRA=['cargo_views','cargo_cart_views'];
-var PAL=['#3F6B4C','#C08A2E','#3E6B8A','#2E7C6F','#7A4A6B','#B4503C','#6B8F3E','#B08AA0'];
 var ST={paid:'Оплачен',warehouse:'Склад',transit:'В пути',received:'Получен',problem:'Проблема'};
-var ME=null,CFG=null,BOXES=[],SEL={},EDIT=null,APPLIED='',PAYDISC=null,POLL=null,FASTPOLL=null,RESTORE=null,SERVER=null,SORTDIR={},SORTKEY='new',BOXI=null,DRAGI=null;
+var ME=null,CFG=null,BOXES=[],SEL={},EDIT=null,APPLIED='',PAYDISC=null,POLL=null,FASTPOLL=null,RESTORE=null,SERVER=null,SORTDIR={},SORTKEY='new',BOXI=null,DRAGI=null,BEN=null;
 var PROMO_STORE='cargo_promo',PROMO_LOG='cargo_promo_log',REBILL_WANT='cargo_rebill_want',VIEWS_KEY='cargo_acc_views';
 var SETTINGS=read('cargo_settings',{})||{};
 var THEME=localStorage.getItem('cargo_acc_theme')||(SETTINGS.dark?'dark':'light');
@@ -300,6 +307,7 @@ var POLLON=localStorage.getItem('cargo_acc_poll')!=='0';
 function $(id){return document.getElementById(id);}
 function N(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 function fmt(n){return (Math.round(N(n)*100)/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmt0(n){return Math.round(N(n)).toLocaleString('ru-RU');}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function dstr(ms){return ms?new Date(ms).toLocaleDateString('ru-RU'):'—';}
 function dtstr(ms){return ms?new Date(ms).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';}
@@ -322,7 +330,8 @@ var ICONS={
  box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/>',
  tag:'<path d="M20 12l-8 8-9-9V4h7l10 8z"/><circle cx="7.5" cy="7.5" r="1"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
- help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-.9.8-.9 1.7M12 17h.01"/>'
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-.9.8-.9 1.7M12 17h.01"/>',
+ trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'
 };
 function ic(n,s){s=s||14;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>';}
 document.querySelectorAll('.chi[data-ic]').forEach(function(el){el.innerHTML=ic(el.getAttribute('data-ic'),14);});
@@ -408,6 +417,7 @@ function init(){
     if(ME.access)localStorage.setItem('cargo_access','1');else localStorage.removeItem('cargo_access');
     if(!localStorage.getItem('cargo_login_at'))localStorage.setItem('cargo_login_at',String(Date.now()));
     if(!localStorage.getItem('cargo_device'))localStorage.setItem('cargo_device',deviceName());
+    try{if(window.CC&&CC.store)CC.store.load();}catch(e){}
     BOXES=read(K.boxes,[]);if(!Array.isArray(BOXES))BOXES=[];
     markPaidOps();
     renderAll();startPoll();
@@ -522,7 +532,7 @@ $('themeTgl').onchange=function(){
   THEME=this.checked?'dark':'light';
   localStorage.setItem('cargo_acc_theme',THEME);
   var s=read('cargo_settings',{})||{};s.dark=(THEME==='dark');write('cargo_settings',s);
-  applyPrefs();drawDonut();
+  applyPrefs();renderBenefit();
 };
 $('motionTgl').onchange=function(){MOTION=this.checked;localStorage.setItem('cargo_acc_motion',MOTION?'off':'on');applyPrefs();};
 /* ---------- журнал операций ---------- */
@@ -811,11 +821,56 @@ function copy(txt){
   else fallbackCopy(txt);
 }
 function fallbackCopy(txt){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Скопировано');}catch(e){toast('Не удалось скопировать');}ta.remove();}
-/* ---------- данные ---------- */
+/* ---------- данные и выгода ---------- */
 function boxStats(b){
   var tracks=(b.tracks||[]).length,items=0,w=0;
   (b.tracks||[]).forEach(function(t){(t.items||[]).forEach(function(i){items+=Math.max(1,parseInt(i.qty)||1);w+=N(i.weightTotal);});});
   return{tracks:tracks,items:items,w:w};
+}
+function boxMoney(b){
+  var s=boxStats(b);
+  var out={cost:0,rev:0,prof:0,planned:0,weight:s.w,qty:s.items,tracks:s.tracks};
+  try{
+    if(window.CC&&CC.E&&CC.E.compute){
+      var c=CC.E.compute(b);
+      out.cost=N(c.totals&&c.totals.total);
+      out.weight=N(c.totals&&c.totals.weight)||s.w;
+      out.qty=N(c.totals&&c.totals.qty)||s.items;
+      (c.items||[]).forEach(function(r){
+        var tp=N(r.it&&r.it.targetPrice);
+        if(tp>0){out.rev+=tp*N(r.q);out.prof+=N(r.margin);out.planned++;}
+      });
+    }
+  }catch(e){}
+  return out;
+}
+function cartSavings(){
+  try{
+    if(!(window.CC&&CC.E&&CC.E.offerCalc&&CC.E.cp))return 0;
+    var p=CC.E.cp();
+    var cv=read(K.cartV2,null);
+    var items=(cv&&Array.isArray(cv.items))?cv.items:read(K.cart,[]);
+    if(!Array.isArray(items))return 0;
+    var s=0;
+    items.forEach(function(it){
+      var os=it.offers||[];if(os.length<2)return;
+      var per=os.map(function(o){return N(CC.E.offerCalc(it,o,p).per);}).filter(function(x){return x>0;});
+      if(per.length<2)return;
+      var best=Math.min.apply(null,per),worst=Math.max.apply(null,per);
+      s+=(worst-best)*Math.max(1,parseInt(it.qty)||1);
+    });
+    return s;
+  }catch(e){return 0;}
+}
+function computeBenefit(){
+  var agg={cost:0,rev:0,prof:0,planned:0,weight:0,qty:0,tracks:0,savings:cartSavings(),rows:[]};
+  BOXES.forEach(function(b,i){
+    var m=boxMoney(b);
+    agg.cost+=m.cost;agg.rev+=m.rev;agg.prof+=m.prof;agg.planned+=m.planned;agg.weight+=m.weight;agg.qty+=m.qty;agg.tracks+=m.tracks;
+    agg.rows.push({i:i,name:b.name||'Без названия',m:m});
+  });
+  agg.marginPct=agg.rev>0?(agg.prof/agg.rev*100):0;
+  return agg;
 }
 function cartCount(){var c=read(K.cartV2,null);if(c&&Array.isArray(c.items))return c.items.length;var o=read(K.cart,[]);return Array.isArray(o)?o.length:0;}
 function localPayload(){var o={};Object.keys(K).forEach(function(k){var r=localStorage.getItem(K[k]);if(r!==null){try{o[K[k]]=JSON.parse(r);}catch(e){}}});EXTRA.forEach(function(k){var r=localStorage.getItem(k);if(r!==null){try{o[k]=JSON.parse(r);}catch(e){}}});return o;}
@@ -826,15 +881,56 @@ function payloadStats(p){
   return{boxes:boxes.length,items:ti,w:tw,cart:Array.isArray(cart)?cart.length:0};
 }
 function kpisHtml(){
-  var ti=0,tw=0;BOXES.forEach(function(b){var s=boxStats(b);ti+=s.items;tw+=s.w;});
-  return '<div class="kpi"><b>'+BOXES.length+'</b><span>коробок</span></div><div class="kpi"><b>'+ti+'</b><span>товаров</span></div><div class="kpi"><b>'+fmt(tw)+'</b><span>кг всего</span></div><div class="kpi"><b>'+cartCount()+'</b><span>в корзине</span></div><div class="kpi"><b>'+dstr(read('cargo_sync_at',0))+'</b><span>обновлено в облаке</span></div>';
+  var b=BEN||computeBenefit();
+  var profCol=b.prof>=0?'var(--green-d)':'var(--clay)';
+  return '<div class="kpi"><b>'+BOXES.length+'</b><span>коробок</span></div>'
+   +'<div class="kpi"><b>'+b.qty+'</b><span>товаров</span></div>'
+   +'<div class="kpi"><b style="color:'+profCol+'">'+(b.planned?fmt0(b.prof)+' ₽':'—')+'</b><span>выгода по плану</span></div>'
+   +'<div class="kpi"><b>'+(b.planned?fmt(b.marginPct)+' %':'—')+'</b><span>средняя маржа</span></div>'
+   +'<div class="kpi"><b>'+cartCount()+'</b><span>в корзине</span></div>';
+}
+function renderBenefit(){
+  BEN=computeBenefit();
+  var b=BEN;
+  var profCol=b.prof>=0?'var(--green-d)':'var(--clay)';
+  $('benefitSum').innerHTML='<div class="kpi"><b>'+fmt0(b.cost)+' ₽</b><span>себестоимость</span></div>'
+   +'<div class="kpi"><b>'+(b.planned?fmt0(b.rev)+' ₽':'—')+'</b><span>выручка по плану</span></div>'
+   +'<div class="kpi"><b style="color:'+profCol+'">'+(b.planned?fmt0(b.prof)+' ₽':'—')+'</b><span>выгода</span></div>'
+   +'<div class="kpi"><b style="color:var(--green-d)">'+fmt0(b.savings)+' ₽</b><span>экономия на сравнении</span></div>';
+  var scale=Math.max.apply(null,[1].concat(b.rows.map(function(r){return Math.max(r.m.cost,r.m.rev);})));
+  var rows=b.rows.slice().sort(function(x,y){return (y.m.prof||0)-(x.m.prof||0);});
+  var head='<div style="display:grid;grid-template-columns:minmax(90px,1fr) 84px 84px 64px;gap:8px;padding:6px 8px;background:var(--sunk);font:600 11px/1.3 inherit;color:var(--ink2);position:sticky;top:0;z-index:1"><span>Коробка</span><span style="text-align:right">Себест., ₽</span><span style="text-align:right">Выгода, ₽</span><span style="text-align:right">Маржа</span></div>';
+  var body=rows.map(function(r){
+    var cw=Math.max(2,Math.round(r.m.cost/scale*100));
+    var pw=r.m.planned?Math.max(0,Math.round(Math.max(r.m.prof,0)/scale*100)):0;
+    var lw=r.m.planned&&r.m.prof<0?Math.max(2,Math.round(-r.m.prof/scale*100)):0;
+    var mp=r.m.rev>0?(r.m.prof/r.m.rev*100):null;
+    return '<div style="display:grid;grid-template-columns:minmax(90px,1fr) 84px 84px 64px;gap:8px;align-items:center;padding:7px 8px;border-bottom:1px dashed var(--line)">'
+      +'<div style="min-width:0"><button data-ben="'+r.i+'" style="border:none;background:none;padding:0;font:600 12px/1.3 inherit;color:var(--green-d);cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="Отфильтровать таблицу по коробке">'+esc(r.name)+'</button>'
+      +'<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--sunk);margin-top:4px" aria-hidden="true"><i style="width:'+cw+'%;background:var(--steel)"></i><i style="width:'+pw+'%;background:var(--green)"></i><i style="width:'+lw+'%;background:var(--clay)"></i></div></div>'
+      +'<span style="text-align:right;font-variant-numeric:tabular-nums;font-size:12px">'+fmt0(r.m.cost)+'</span>'
+      +'<span style="text-align:right;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;color:'+(r.m.planned?(r.m.prof>=0?'var(--green-d)':'var(--clay)'):'var(--ink3)')+'">'+(r.m.planned?fmt0(r.m.prof):'—')+'</span>'
+      +'<span style="text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:'+(mp===null?'var(--ink3)':(mp>=0?'var(--green-d)':'var(--clay)'))+'">'+(mp===null?'—':fmt(mp)+'%')+'</span>'
+      +'</div>';
+  }).join('');
+  $('benefitRows').innerHTML=rows.length?(head+body):'<div style="padding:18px;text-align:center;color:var(--ink3);font-size:12px">Коробок пока нет. Создайте первую в калькуляторе — выгода появится здесь.</div>';
+  $('benefitRows').querySelectorAll('[data-ben]').forEach(function(btn){
+    btn.onclick=function(){
+      var i=+btn.getAttribute('data-ben');
+      $('dSearch').value=BOXES[i]?(BOXES[i].name||''):'';
+      renderTable();
+      document.getElementById('dTable').scrollIntoView({behavior:'smooth',block:'center'});
+    };
+  });
+  $('benefitNote').innerHTML='Синий — себестоимость, зелёный — выгода при заданных ценах продажи, красный — убыток. Выгода и маржа считаются, когда у товаров в калькуляторе указана цена продажи. Справочно: вес '+fmt(b.weight)+' кг · '+b.qty+' товаров · '+b.tracks+' отправлений.';
+  $('localKpis').innerHTML=kpisHtml();
 }
 function renderData(){
   var access=ME.access;
   $('dataNote').innerHTML=access?'<div class="note ok">'+ic('check',12)+' Синхронизация с облаком активна. Перед переносом кабинет покажет сравнение содержимого.</div>':'<div class="note warn">'+ic('alert',12)+' Перенос между устройствами через облако доступен при активной подписке. Копию данных можно скачать и без подписки.</div>';
   $('dSyncUp').disabled=!access;$('dSyncDown').disabled=!access;
-  $('localKpis').innerHTML=kpisHtml();
-  renderTable();drawDonut();
+  renderBenefit();
+  renderTable();
   if(access){api('/data').then(function(d){SERVER=d;$('serverAt').textContent=dstr(d.updatedAt);}).catch(function(){SERVER=null;$('serverAt').textContent='—';});}
   else {SERVER=null;$('serverAt').textContent='нужна подписка';}
 }
@@ -845,6 +941,7 @@ function sortVal(x,key){
   if(key==='tracks')return x.s.tracks;
   if(key==='items')return x.s.items;
   if(key==='weight')return x.s.w;
+  if(key==='profit')return boxMoney(x.b).prof;
   return N(x.b.id);
 }
 function renderTable(){
@@ -865,19 +962,20 @@ function renderTable(){
     var cls=(SORTKEY===key||(key==='id'&&SORTKEY==='new'))?(SORTDIR[key]||'desc'):'';
     return '<th data-sort="'+key+'" class="'+(num?'num ':'')+cls+'">'+label+'</th>';
   }
-  $('dTable').innerHTML='<tr><th></th>'+th('name','Коробка')+th('status','Статус')+th('tracks','Отправлений',1)+th('items','Товаров',1)+th('weight','Вес, кг',1)+'<th>Действия</th></tr>'
+  $('dTable').innerHTML='<tr><th></th>'+th('name','Коробка')+th('status','Статус')+th('tracks','Отправлений',1)+th('items','Товаров',1)+th('weight','Вес, кг',1)+th('profit','Выгода, ₽',1)+'<th>Действия</th></tr>'
    +list.map(function(x){
      var b=x.b,i=x.i;
+     var m=boxMoney(b);
      var nameCell=EDIT===i?'<input class="rename-input" data-ren="'+i+'" value="'+esc(b.name)+'">':'<b data-boxopen="'+i+'" style="cursor:pointer" title="Открыть карточку коробки">'+esc(b.name||'Без названия')+'</b>';
      var st=b.status||'paid';
-     return '<tr draggable="true" data-row="'+i+'"><td><input type="checkbox" data-sel="'+i+'"'+(SEL[i]?' checked':'')+' style="width:15px;height:15px;accent-color:var(--green)" aria-label="Выбрать коробку"></td><td>'+nameCell+'</td><td><select class="statussel" data-st="'+i+'" aria-label="Статус коробки">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+ST[k]+'</option>';}).join('')+'</select></td><td class="num">'+x.s.tracks+'</td><td class="num">'+x.s.items+'</td><td class="num">'+fmt(x.s.w)+'</td><td><button class="btn sec sm" data-open="'+i+'">'+ic('open',12)+'Открыть</button> <button class="btn sec sm" data-edit="'+i+'" title="Переименовать">'+ic('edit',12)+'Имя</button> <button class="btn dgr sm" data-del="'+i+'" title="Удалить коробку">'+ic('x',12)+'</button></td></tr>';
-   }).join('')||'<tr><td colspan="7"><div style="padding:22px;text-align:center;color:var(--ink3)">Коробок пока нет. Создайте первую в калькуляторе — она появится здесь.<div style="margin-top:10px"><a class="btn sm" href="cargo.html" style="text-decoration:none">Открыть калькулятор</a></div></div></td></tr>';
+     return '<tr draggable="true" data-row="'+i+'"><td><input type="checkbox" data-sel="'+i+'"'+(SEL[i]?' checked':'')+' style="width:15px;height:15px;accent-color:var(--green)" aria-label="Выбрать коробку"></td><td>'+nameCell+'</td><td><select class="statussel" data-st="'+i+'" aria-label="Статус коробки">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+ST[k]+'</option>';}).join('')+'</select></td><td class="num">'+x.s.tracks+'</td><td class="num">'+x.s.items+'</td><td class="num">'+fmt(x.s.w)+'</td><td class="num" style="font-weight:700;color:'+(m.planned?(m.prof>=0?'var(--green-d)':'var(--clay)'):'var(--ink3)')+'">'+(m.planned?fmt0(m.prof):'—')+'</td><td><button class="btn sec sm" data-open="'+i+'">'+ic('open',12)+'Открыть</button> <button class="btn sec sm" data-edit="'+i+'" title="Переименовать">'+ic('edit',12)+'Имя</button> <button class="btn dgr sm" data-del="'+i+'" title="Удалить коробку">'+ic('x',12)+'</button></td></tr>';
+   }).join('')||'<tr><td colspan="8"><div style="padding:22px;text-align:center;color:var(--ink3)">Коробок пока нет. Создайте первую в калькуляторе — она появится здесь.<div style="margin-top:10px"><a class="btn sm" href="cargo.html" style="text-decoration:none">Открыть калькулятор</a></div></div></td></tr>';
   $('dTable').querySelectorAll('th[data-sort]').forEach(function(h){
     h.onclick=function(){
       var k=h.getAttribute('data-sort');
       if(SORTKEY===k||(k==='id'&&SORTKEY==='new')){SORTDIR[k]=(SORTDIR[k]||'desc')==='desc'?'asc':'desc';}
       else{SORTKEY=k;SORTDIR[k]=k==='name'||k==='status'?'asc':'desc';}
-      $('dSort').value=(k==='name'?'name':k==='items'?'items':k==='weight'?'weight':k==='manual'?'manual':'new');
+      $('dSort').value=(k==='name'?'name':k==='items'?'items':k==='weight'?'weight':k==='manual'?'manual':k==='profit'?'profit':'new');
       renderTable();
     };
   });
@@ -898,7 +996,7 @@ function renderTable(){
   });
   $('dTable').querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){EDIT=+b.getAttribute('data-edit');renderTable();var inp=$('dTable').querySelector('[data-ren]');if(inp){inp.focus();inp.select();
     inp.onkeydown=function(e){if(e.key==='Enter')inp.blur();if(e.key==='Escape'){EDIT=null;renderTable();}};
-    inp.onblur=function(){var i=+inp.getAttribute('data-ren');BOXES[i].name=inp.value.trim()||BOXES[i].name;write(K.boxes,BOXES);EDIT=null;renderTable();drawDonut();toast('Название обновлено');};
+    inp.onblur=function(){var i=+inp.getAttribute('data-ren');BOXES[i].name=inp.value.trim()||BOXES[i].name;write(K.boxes,BOXES);EDIT=null;renderTable();renderBenefit();toast('Название обновлено');};
   }};});
   $('dTable').querySelectorAll('tr[data-row]').forEach(function(tr){
     tr.addEventListener('dragstart',function(e){DRAGI=+tr.getAttribute('data-row');tr.style.opacity='.4';try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(DRAGI));}catch(err){}});
@@ -912,8 +1010,8 @@ function renderTable(){
       var snap=BOXES.slice();
       var m=BOXES.splice(DRAGI,1)[0];BOXES.splice(to,0,m);
       write(K.boxes,BOXES);SORTKEY='manual';SORTDIR.manual='asc';$('dSort').value='manual';
-      renderTable();drawDonut();
-      toast('Порядок изменён',function(){BOXES=snap;write(K.boxes,BOXES);renderTable();drawDonut();});
+      renderTable();renderBenefit();
+      toast('Порядок изменён',function(){BOXES=snap;write(K.boxes,BOXES);renderTable();renderBenefit();});
       DRAGI=null;
     });
   });
@@ -923,17 +1021,21 @@ function bulk(){var n=Object.keys(SEL).length;$('dBulk').classList.toggle('on',n
 function delBoxes(idx){
   var snap=JSON.parse(JSON.stringify(BOXES));
   idx.slice().sort(function(a,b){return b-a;}).forEach(function(i){BOXES.splice(i,1);});
-  SEL={};write(K.boxes,BOXES);renderTable();drawDonut();$('localKpis').innerHTML=kpisHtml();
-  toast('Удалено коробок: '+idx.length,function(){BOXES=snap;write(K.boxes,BOXES);renderTable();drawDonut();$('localKpis').innerHTML=kpisHtml();});
+  SEL={};write(K.boxes,BOXES);renderTable();renderBenefit();
+  toast('Удалено коробок: '+idx.length,function(){BOXES=snap;write(K.boxes,BOXES);renderTable();renderBenefit();});
 }
 function openBox(i){
   var b=BOXES[i];if(!b)return;
   BOXI=i;
   var s=boxStats(b);
+  var m=boxMoney(b);
   var comps=read(K.cargo,[]);
   var comp=(comps||[]).find(function(c){return c&&c.id===b.cargoId;});
   $('boxTitle').textContent=b.name||'Коробка';
   var h='<div class="kv"><span>Статус</span><b><span class="badge '+((b.status||'paid')==='problem'?'bad':(b.status||'paid')==='received'?'ok':'info')+'">'+esc(ST[b.status||'paid'])+'</span></b></div>'
+   +'<div class="kv"><span>Себестоимость</span><b>'+fmt(m.cost)+' ₽</b></div>'
+   +'<div class="kv"><span>Выручка по плану</span><b>'+(m.planned?fmt(m.rev)+' ₽':'—')+'</b></div>'
+   +'<div class="kv"><span>Выгода / маржа</span><b style="color:'+(m.planned?(m.prof>=0?'var(--green-d)':'var(--clay)'):'var(--ink3)')+'">'+(m.planned?fmt(m.prof)+' ₽ · '+fmt(m.rev>0?m.prof/m.rev*100:0)+'%':'—')+'</b></div>'
    +'<div class="kv"><span>Создана</span><b>'+dstr(b.date)+'</b></div>'
    +'<div class="kv"><span>Ожидаемое прибытие</span><b>'+dstr(b.arrival)+'</b></div>'
    +'<div class="kv"><span>Карго-компания</span><b>'+esc(comp?comp.name:'—')+'</b></div>'
@@ -948,7 +1050,7 @@ function openBox(i){
   $('boxBody').innerHTML=h;
   $('boxNameSave').onclick=function(){
     var v=$('boxName').value.trim();if(!v){toast('Введите название');return;}
-    BOXES[BOXI].name=v;write(K.boxes,BOXES);renderTable();drawDonut();$('boxTitle').textContent=v;toast('Название обновлено');
+    BOXES[BOXI].name=v;write(K.boxes,BOXES);renderTable();renderBenefit();$('boxTitle').textContent=v;toast('Название обновлено');
   };
   openModal('boxModal');
 }
@@ -970,21 +1072,21 @@ $('dBulkDel').onclick=function(){delBoxes(Object.keys(SEL).map(Number));};
 $('dExport').onclick=function(){download('cargo-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(localPayload(),null,2));toast('Копия данных скачана');};
 function brandCsvHead(){return '"Карго Калькулятор · '+SITE+'"\n"'+(ME.access?'Подписка активна':'Оформите подписку для полного доступа')+'"\n';}
 function brandCsvFoot(){return '\n\n—\nКарго Калькулятор · '+SITE+(ME.access?'':'\nОформите подписку для полного доступа: экспорт, синхронизация и безлимит коробок.');}
-function csvRows(list){return list.map(function(b){var s=boxStats(b);return [b.name,ST[b.status||'paid']||'Оплачен',s.tracks,s.items,fmt(s.w),dstr(b.date)];});}
+function csvRows(list){return list.map(function(b){var s=boxStats(b);var m=boxMoney(b);return [b.name,ST[b.status||'paid']||'Оплачен',s.tracks,s.items,fmt(s.w),m.planned?fmt(m.prof):'',dstr(b.date)];});}
 function download(name,text,mime){var b=new Blob([text],{type:mime||'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}
 $('dCsv').onclick=function(){
   var rows=csvRows(BOXES);
-  download('cargo-boxes.csv','﻿'+brandCsvHead()+'Коробка;Статус;Отправлений;Товаров;Вес кг;Дата\n'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n')+brandCsvFoot(),'text/csv;charset=utf-8');
+  download('cargo-boxes.csv','﻿'+brandCsvHead()+'Коробка;Статус;Отправлений;Товаров;Вес кг;Выгода ₽;Дата\n'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n')+brandCsvFoot(),'text/csv;charset=utf-8');
   toast('Таблица скачана');
 };
 $('dCsvSel').onclick=function(){
   var list=Object.keys(SEL).map(Number).map(function(i){return BOXES[i];}).filter(Boolean);
   if(!list.length){toast('Выберите коробки');return;}
   var rows=csvRows(list);
-  download('cargo-boxes-selected.csv','﻿'+brandCsvHead()+'Коробка;Статус;Отправлений;Товаров;Вес кг;Дата\n'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n')+brandCsvFoot(),'text/csv;charset=utf-8');
+  download('cargo-boxes-selected.csv','﻿'+brandCsvHead()+'Коробка;Статус;Отправлений;Товаров;Вес кг;Выгода ₽;Дата\n'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n')+brandCsvFoot(),'text/csv;charset=utf-8');
   toast('Таблица выбранных скачана');
 };
-$('dRefresh').onclick=function(){BOXES=read(K.boxes,[]);if(!Array.isArray(BOXES))BOXES=[];SEL={};renderData();toast('Данные обновлены');};
+$('dRefresh').onclick=function(){BOXES=read(K.boxes,[]);if(!Array.isArray(BOXES))BOXES=[];SEL={};try{if(window.CC&&CC.store)CC.store.load();}catch(e){}renderData();toast('Данные обновлены');};
 /* ---------- сохранённые виды ---------- */
 function views(){var v=read(VIEWS_KEY,[]);return Array.isArray(v)?v:[];}
 function saveViews(v){write(VIEWS_KEY,v.slice(-12));}
@@ -1069,34 +1171,6 @@ $('restoreYes').onclick=function(){
     });
   }).catch(function(e){toast('Ошибка: '+e.message);closeModal('restoreModal');});
 };
-/* ---------- диаграмма ---------- */
-function drawDonut(){
-  var c=$('dataDonut');if(!c)return;var dpr=Math.min(2,window.devicePixelRatio||1);var w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
-  c.width=w*dpr;c.height=h*dpr;var g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
-  var data=BOXES.map(function(b){return{name:b.name||'Без названия',w:boxStats(b).w};}).filter(function(x){return x.w>0;}).sort(function(a,b){return b.w-a.w;});
-  var top=data.slice(0,6),other=data.slice(6).reduce(function(s,x){return s+x.w;},0);
-  if(other>0)top.push({name:'Остальные',w:other});
-  var tot=top.reduce(function(s,x){return s+x.w;},0);
-  var ink=getComputedStyle(document.body).getPropertyValue('--ink2').trim()||'#6B675B';
-  if(!tot){g.fillStyle=ink;g.font='13px sans-serif';g.textAlign='center';g.fillText('Нет данных о весе',w/2,h/2);$('dataLeg').innerHTML='';return;}
-  var cx=w/2,cy=h/2,R=Math.min(w,h)/2-8,r0=R*.62,a=-Math.PI/2;
-  top.forEach(function(x,i){
-    var a2=a+(x.w/tot)*Math.PI*2;
-    g.beginPath();g.arc(cx,cy,R,a,a2);g.arc(cx,cy,r0,a2,a,true);g.closePath();g.fillStyle=PAL[i%PAL.length];g.fill();a=a2;
-  });
-  g.fillStyle=getComputedStyle(document.body).getPropertyValue('--green-d').trim()||'#2F5239';g.font='700 15px sans-serif';g.textAlign='center';g.fillText(fmt(tot)+' кг',cx,cy);
-  g.fillStyle=ink;g.font='11px sans-serif';g.fillText('общий вес',cx,cy+15);
-  $('dataLeg').innerHTML=top.map(function(x,i){return '<span data-leg="'+esc(x.name)+'"><i style="background:'+PAL[i%PAL.length]+'"></i>'+esc(x.name)+': '+fmt(x.w)+' кг</span>';}).join('');
-  $('dataLeg').querySelectorAll('[data-leg]').forEach(function(sp){
-    sp.onclick=function(){
-      var nm=sp.getAttribute('data-leg');
-      $('dSearch').value=(nm==='Остальные'?'':nm);
-      renderTable();
-      document.getElementById('sec-data').scrollIntoView({behavior:'smooth'});
-    };
-  });
-}
-var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(drawDonut,150);});
 /* ---------- безопасность ---------- */
 document.querySelectorAll('[data-show]').forEach(function(b){b.onclick=function(){var p=$(b.getAttribute('data-show'));p.type=p.type==='password'?'text':'password';b.textContent=p.type==='password'?'показать':'скрыть';};});
 $('cpNew').addEventListener('input',function(){
