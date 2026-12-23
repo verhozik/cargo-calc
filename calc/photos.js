@@ -6,13 +6,12 @@
   if (!C || !C.store) { console.warn('photos.js: core.js не загружен'); return; }
 
   var PREFIX = 'phkey:';
-  var urlCache = {};      // key -> {url, exp}
-  var inFlight = {};      // dataURL -> true (защита от повторной загрузки)
+  var urlCache = {};
+  var inFlight = {};
   var migrating = false;
 
   function can() { return !C.S.demo && C.auth.tok() && C.auth.access(); }
 
-  /* ---------- все места, где лежат фото ---------- */
   function eachPhoto(cb) {
     (C.S.boxes || []).forEach(function (b) {
       (b.tracks || []).forEach(function (t) {
@@ -20,7 +19,6 @@
           if (Array.isArray(it.photos)) it.photos.forEach(function (s, pi) { cb(it.photos, pi); });
         });
       });
-      /* копии коробок в истории */
     });
     (C.S.history || []).forEach(function (h) {
       var d = h.data; if (!d) return;
@@ -42,7 +40,6 @@
     eachPhoto(function (arr, pi) { if (arr[pi] === from) arr[pi] = to; });
   }
 
-  /* ---------- загрузка одного фото ---------- */
   function uploadOne(dataUrl) {
     return fetch(C.API + '/photo/upload', {
       method: 'POST',
@@ -64,7 +61,6 @@
     });
   }
 
-  /* ---------- перенос base64 в облако (очередь по 2) ---------- */
   function migratePass() {
     if (!can() || migrating) return;
     var queue = [];
@@ -91,7 +87,7 @@
             changed = true;
           }).catch(function (e) {
             console.warn('photos.js: не удалось загрузить фото', e.message);
-            delete inFlight[src]; // позволим повторить позже
+            delete inFlight[src];
           }).then(function () {
             active--; i++; next();
           });
@@ -101,21 +97,23 @@
     next();
   }
 
-  /* ---------- показ фото по ключу ---------- */
-  function showUrl(img, key) {
+  /* Получить URL по ключу (возвращает Promise<string>) */
+  function getUrl(key) {
     var c = urlCache[key];
-    var p = (c && c.exp > Date.now())
-      ? Promise.resolve(c.url)
-      : fetch(C.API + '/photo/read?key=' + encodeURIComponent(key), {
-          headers: { 'Authorization': 'Bearer ' + C.auth.tok() }
-        }).then(function (r) {
-          return r.json().then(function (d) {
-            if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
-            urlCache[key] = { url: d.url, exp: Date.now() + 50 * 60000 };
-            return d.url;
-          });
-        });
-    p.then(function (u) { img.src = u; })
+    if (c && c.exp > Date.now()) return Promise.resolve(c.url);
+    return fetch(C.API + '/photo/read?key=' + encodeURIComponent(key), {
+      headers: { 'Authorization': 'Bearer ' + C.auth.tok() }
+    }).then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+        urlCache[key] = { url: d.url, exp: Date.now() + 50 * 60000 };
+        return d.url;
+      });
+    });
+  }
+
+  function showUrl(img, key) {
+    getUrl(key).then(function (u) { img.src = u; })
       .catch(function () {
         img.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56"><rect width="56" height="56" fill="%23E0DBCC"/><path d="M18 38l8-10 6 7 4-5 8 8z" fill="%239B9689"/></svg>';
         img.title = 'Фото в облаке недоступно (нужна подписка или сеть)';
@@ -129,15 +127,20 @@
     });
   }
 
-  /* ---------- встраиваемся в отрисовку ---------- */
   var origRender = C.render;
   C.render = function () {
     var r = origRender.apply(this, arguments);
     setTimeout(function () { displayPass(); migratePass(); }, 0);
     return r;
   };
-  setInterval(displayPass, 12000);   // на случай точечных обновлений без render
+  setInterval(displayPass, 12000);
   setInterval(migratePass, 30000);
 
-  C.ph = { upload: uploadOne, url: url, migrate: migratePass, PREFIX: PREFIX };
+  /* Экспорт API */
+  C.ph = {
+    upload: uploadOne,
+    getUrl: getUrl,
+    migrate: migratePass,
+    PREFIX: PREFIX
+  };
 })(window.CC);
