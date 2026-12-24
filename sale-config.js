@@ -1,5 +1,6 @@
 /* sale-config.js — единственное место, где правятся реквизиты, контакты и тарифы */
 window.SALE = {
+  api: 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net'
   passHash: "0",
   allowDemo: true,
   demoBoxLimit: 2,
