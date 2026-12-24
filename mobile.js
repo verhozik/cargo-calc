@@ -8,8 +8,7 @@
   var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   var deferred = null;
-  var API = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
-
+  var API = window.CC_API;
   function narrow() { return window.innerWidth <= 860; }
   function mtoast(msg) {
     var host = document.getElementById('toasts');
