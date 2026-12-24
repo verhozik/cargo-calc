@@ -184,3 +184,20 @@
 ## Структура файлов
 
 Полная карта с ролями и матрицей подключений — `docs/структура.md`.
+
+## Адрес бэкенда: единый источник
+
+Единственный литерал адреса во всём репозитории — фолбэк в `config.js`
+(разрешён ESLint явно). Все остальные читают `window.CC_API`:
+
+- `calc/core.js` → `C.API = window.CC_API`
+- `mobile.js` → `var API = window.CC_API`
+- `guard.js` → `api()` из `window.CC_API`
+- inline-скрипты `index.html`, `cargo.html`, `account.html`, `pay.html`, `admin.html`, `stats.html`
+
+Источник значения: `sale-config.js` поле `api` → `config.js` → `window.CC_API`.
+Страницы без запросов (`recovery`, `offer`, `privacy`, `refund`, `offline`, `404`)
+`config.js` не подключают. Правило: новый файл читает `window.CC_API`; ESLint
+(`no-restricted-syntax`) падает на любом литерале адреса вне `config.js`.
+Историческая справка: раньше адрес дублировался в `app.js`, `index.html`,
+`cargo.html`, `account.html`, `pay.html` — дублирование устранено.
