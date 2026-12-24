@@ -7,7 +7,7 @@
    5) Адрес API берётся из sale-config.js (SALE.api), если он там задан. */
 (function () {
   "use strict";
-  var FALLBACK_API = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+  var FALLBACK_API = window.CC_API;
   var DATA_KEYS = ['cargo_boxes', 'cargo_cart_v1', 'cargo_cart_v2', 'cargo_favorites', 'cargo_history', 'cargo_companies', 'cargo_rates', 'cargo_current_box', 'cargo_view', 'cargo_views', 'cargo_cart_views'];
   var MAX_BYTES = 2200000;
   var NativeBlob = window.Blob, nativeParse = JSON.parse, nativeSet = Storage.prototype.setItem, nativeFetch = window.fetch;
