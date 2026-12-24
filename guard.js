@@ -1,10 +1,12 @@
-/* guard.js v2 — привязка данных к аккаунту + защиты облака для страниц без calc/sync.js.
-   1) Любой JSON-экспорт получает _ownerEmail/_exportDate/_site.
+/* guard.js v3 — привязка данных к аккаунту, защиты облака, политика паролей.
+   1) JSON-экспорт получает _ownerEmail/_exportDate/_site.
    2) Импорт/восстановление чужого помеченного файла блокируется.
-   3) PUT /data: чужой payload блокируется; пустой payload и перегруз блокируются
+   3) PUT /data: чужой payload, пустой payload и перегруз блокируются
       на страницах без calc/sync.js; свой payload помечается владельцем.
    4) GET /data: чужое облако не отдаётся странице.
-   Адрес берётся из единой точки window.CC_API (config.js), литералов здесь нет. */
+   5) POST /auth/register и /auth/change-password: пароль минимум 8 символов,
+      буква и цифра (клиентская политика; серверная — в docs/backend-hardening.md).
+   Адрес берётся из window.CC_API (config.js), литералов здесь нет. */
 (function () {
   "use strict";
   var DATA_KEYS = ['cargo_boxes', 'cargo_cart_v1', 'cargo_cart_v2', 'cargo_favorites', 'cargo_history', 'cargo_companies', 'cargo_rates', 'cargo_current_box', 'cargo_view', 'cargo_views', 'cargo_cart_views'];
@@ -30,6 +32,7 @@
     return n === 0;
   }
   function jsonResp(obj, status) { return new Response(JSON.stringify(obj), { status: status || 200, headers: { 'Content-Type': 'application/json' } }); }
+  function strongPass(p) { return typeof p === 'string' && p.length >= 8 && /[A-Za-zА-Яа-я]/.test(p) && /\d/.test(p); }
 
   JSON.parse = function (text, rev) {
     var r = nativeParse.call(JSON, text, rev);
@@ -68,50 +71,60 @@
     try {
       var url = typeof input === 'string' ? input : (input && input.url) || '';
       var base = api();
-      if (base && url.indexOf(base) === 0 && url.indexOf('/data') >= 0) {
-        var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-        if (method === 'PUT' && init && typeof init.body === 'string') {
-          var b = nativeParse.call(JSON, init.body);
-          if (b && b.data && typeof b.data === 'object') {
-            var fo = String(b.data._ownerEmail || '').trim().toLowerCase(), em = owner();
-            if (fo && em && fo !== em) {
-              toast('Нельзя отправить в облако данные аккаунта ' + fo + ' под аккаунтом ' + em + '.');
-              return Promise.resolve(jsonResp({ error: 'Файл принадлежит другому аккаунту (' + fo + ')' }, 403));
-            }
-            var hasSyncModule = window.CC && CC.syncReady;
-            if (!hasSyncModule && isEmptyData(b.data) && !b.data._forceEmpty) {
-              toast('Локально пусто: не отправляю пустоту в облако, чтобы не затереть данные. Подтвердите очистку в калькуляторе.');
-              return Promise.resolve(jsonResp({ error: 'Пустой payload заблокирован защитой облака' }, 409));
-            }
-            if (init.body.length > MAX_BYTES) {
-              toast('Данных слишком много для облака (' + Math.round(init.body.length / 1024) + ' КБ при лимите 2500 КБ). Локально всё сохранено.');
-              return Promise.resolve(jsonResp({ error: 'Превышен размер payload облака' }, 413));
-            }
-            if (em) { b.data._ownerEmail = em; b.data._exportDate = new Date().toISOString(); }
-            init = Object.assign({}, init, { body: JSON.stringify(b) });
+      var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      if (base && url.indexOf(base) === 0) {
+        if (method === 'POST' && (url.indexOf('/auth/register') >= 0 || url.indexOf('/auth/change-password') >= 0) && init && typeof init.body === 'string') {
+          var ab = nativeParse.call(JSON, init.body);
+          var pw = ab && (ab.password !== undefined ? ab.password : ab.newPass);
+          if (!strongPass(pw)) {
+            toast('Пароль: минимум 8 символов, хотя бы одна буква и одна цифра.');
+            return Promise.resolve(jsonResp({ error: 'Пароль: минимум 8 символов, буква и цифра' }, 400));
           }
         }
-        if (method === 'GET') {
-          return nativeFetch.call(window, input, init).then(function (resp) {
-            try {
-              if ((resp.headers.get('content-type') || '').indexOf('json') >= 0) {
-                return resp.clone().json().then(function (j) {
-                  var fo = j && j.data && String(j.data._ownerEmail || '').trim().toLowerCase(), em = owner();
-                  if (fo && em && fo !== em) {
-                    toast('В облаке данные аккаунта ' + fo + '. Под аккаунтом ' + em + ' они не загружаются.');
-                    return jsonResp({ data: null, foreign: true, updatedAt: j.updatedAt });
-                  }
-                  return resp;
-                }).catch(function () { return resp; });
+        if (url.indexOf('/data') >= 0) {
+          if (method === 'PUT' && init && typeof init.body === 'string') {
+            var b = nativeParse.call(JSON, init.body);
+            if (b && b.data && typeof b.data === 'object') {
+              var fo = String(b.data._ownerEmail || '').trim().toLowerCase(), em = owner();
+              if (fo && em && fo !== em) {
+                toast('Нельзя отправить в облако данные аккаунта ' + fo + ' под аккаунтом ' + em + '.');
+                return Promise.resolve(jsonResp({ error: 'Файл принадлежит другому аккаунту (' + fo + ')' }, 403));
               }
-            } catch (e) {}
-            return resp;
-          });
+              var hasSyncModule = window.CC && CC.syncReady;
+              if (!hasSyncModule && isEmptyData(b.data) && !b.data._forceEmpty) {
+                toast('Локально пусто: не отправляю пустоту в облако, чтобы не затереть данные. Подтвердите очистку в калькуляторе.');
+                return Promise.resolve(jsonResp({ error: 'Пустой payload заблокирован защитой облака' }, 409));
+              }
+              if (init.body.length > MAX_BYTES) {
+                toast('Данных слишком много для облака (' + Math.round(init.body.length / 1024) + ' КБ при лимите 2500 КБ). Локально всё сохранено.');
+                return Promise.resolve(jsonResp({ error: 'Превышен размер payload облака' }, 413));
+              }
+              if (em) { b.data._ownerEmail = em; b.data._exportDate = new Date().toISOString(); }
+              init = Object.assign({}, init, { body: JSON.stringify(b) });
+            }
+          }
+          if (method === 'GET') {
+            return nativeFetch.call(window, input, init).then(function (resp) {
+              try {
+                if ((resp.headers.get('content-type') || '').indexOf('json') >= 0) {
+                  return resp.clone().json().then(function (j) {
+                    var fo = j && j.data && String(j.data._ownerEmail || '').trim().toLowerCase(), em = owner();
+                    if (fo && em && fo !== em) {
+                      toast('В облаке данные аккаунта ' + fo + '. Под аккаунтом ' + em + ' они не загружаются.');
+                      return jsonResp({ data: null, foreign: true, updatedAt: j.updatedAt });
+                    }
+                    return resp;
+                  }).catch(function () { return resp; });
+                }
+              } catch (e) {}
+              return resp;
+            });
+          }
         }
       }
     } catch (e) {}
     return nativeFetch.call(window, input, init);
   };
 
-  window.Guard = { owner: owner, api: api };
+  window.Guard = { owner: owner, api: api, strongPass: strongPass };
 })();
