@@ -586,9 +586,11 @@ function openUser(u){
    +'<div class="drow"><span>Бонус-дней</span><b>'+N(u.refBonusDays)+'</b></div>'
    +'<button class="btn sec w100" id="dCopy" style="margin-top:12px">Скопировать email</button>'
    +'<button class="btn sec w100" id="dRef" style="margin-top:8px">Скопировать реферальную ссылку</button>'
-   +'<a class="btn w100" id="dMail" style="margin-top:8px;text-decoration:none" href="mailto:'+esc(u.email)+'">Написать письмо</a>';
+   +'<button class="btn sec w100" id="dConfirm" style="margin-top:8px">Отправить письмо подтверждения</button>'
+    +'<a class="btn w100" id="dMail" style="margin-top:8px;text-decoration:none" href="mailto:'+esc(u.email)+'">Написать письмо</a>';
   $('dBody').innerHTML=h;
   $('dCopy').onclick=function(){copy(u.email);};
+    $('dConfirm').onclick=function(){fetch(API+'/auth/resend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:u.email})}).then(function(r){return r.json();}).then(function(d){toast(d&&d.alreadyVerified?'Email уже подтверждён':'Письмо подтверждения отправлено');}).catch(function(){toast('Не удалось отправить');});};
   $('dRef').onclick=function(){copy(location.origin+'/?ref='+(u.refCode||''));};
   $('drawer').classList.add('on');$('scrim').classList.add('on');
 }
