@@ -25,7 +25,7 @@
     <div class="ltabs"><button id="ltLogin" class="on">Вход</button><button id="ltReg">Регистрация</button></div>
     <label>Email</label><input id="liEmail" type="email" placeholder="you@mail.ru" autocomplete="email">
     <label>Пароль</label>
-    <div class="passrow"><input id="liPass" type="password" placeholder="минимум 6 символов" autocomplete="current-password"><button type="button" id="liShow">показать</button></div>
+    <div class="passrow"><input id="liPass" type="password" placeholder="минимум 8 символов, буква и цифра" autocomplete="current-password"><button type="button" id="liShow">показать</button></div>
     <div id="liRegWrap" style="display:none"><label>Повторите пароль</label><input id="liPass2" type="password" placeholder="ещё раз"></div>
     <div class="err" id="liErr"></div>
     <button class="btn w100" id="liBtn" style="margin-top:12px">Войти</button>
@@ -89,6 +89,7 @@
           <button class="btn sec" id="btnRebill">Включить автосписание</button>
         </div>
         <div id="trialNote"></div>
+        <div id="verifyNote"></div>
         <div class="ch" style="margin-top:16px">Тарифы и цены</div>
         <div class="grid3" id="subTars"></div>
         <div id="subLifecycle"></div>
@@ -440,7 +441,7 @@ function renderAll(){
   $('pEmail').textContent=ME.email;
   $('avatar').textContent=(ME.email||'?').slice(0,2).toUpperCase();
   $('pSince').textContent='В сервисе с '+dstr(ME.createdAt||Date.now());
-  renderSub();renderRef();renderData();renderPayLog();fillSupport();fillPromoTariffs();renderPromoLog();fillViews();
+  renderSub();renderVerify();renderRef();renderData();renderPayLog();fillSupport();fillPromoTariffs();renderPromoLog();fillViews();
   var stored=read(PROMO_STORE,null);
   if(stored&&stored.code&&!$('promoCode').value){$('promoCode').value=stored.code;if(stored.tariff)$('promoTariff').value=stored.tariff;}
   $('sessDevice').textContent=localStorage.getItem('cargo_device')||deviceName();
@@ -503,6 +504,20 @@ function renderSub(){
       :'')
     +'Отменить автосписание можно в любой момент: кнопка выше, письмом на <a href="mailto:'+mail+'">'+mail+'</a> или в приложении банка. После отмены доступ сохранится до конца оплаченного периода.</div>';
 }
+ function renderVerify(){
+  var host=$('verifyNote');if(!host||!ME)return;
+  try{localStorage.setItem('cargo_email_verified',ME.emailVerified===false?'0':'1');}catch(e){}
+  if(ME.emailVerified===false){
+    host.innerHTML='<div class="note warn" style="margin-top:12px">Подтвердите email: письмо отправлено на <b>'+esc(ME.email)+'</b>. Без подтверждения оплата подписки недоступна. <button class="btn sec sm" id="resendBtn" style="margin-left:6px">Отправить повторно</button></div>';
+    $('resendBtn').onclick=function(){
+      var b=this;b.disabled=true;
+      api('/auth/resend',{method:'POST',body:JSON.stringify({email:ME.email})})
+      .then(function(d){toast(d&&d.alreadyVerified?'Email уже подтверждён':'Письмо отправлено повторно');renderVerify();})
+      .catch(function(e){toast(e.message);})
+      .then(function(){b.disabled=false;});
+    };
+  } else host.innerHTML='';
+} 
 function refreshStatus(silent){
   return api('/pay/status').then(function(d){
     var was=ME.access,wasRebill=rebillOn();
@@ -1185,7 +1200,7 @@ $('restoreYes').onclick=function(){
 document.querySelectorAll('[data-show]').forEach(function(b){b.onclick=function(){var p=$(b.getAttribute('data-show'));p.type=p.type==='password'?'text':'password';b.textContent=p.type==='password'?'показать':'скрыть';};});
 $('cpNew').addEventListener('input',function(){
   var v=this.value,s=0;
-  if(v.length>=6)s++;if(v.length>=10)s++;if(/[A-ZА-Я]/.test(v)&&/[a-zа-я]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-zА-Яа-я0-9]/.test(v))s++;
+  if(v.length>=8)s++;if(v.length>=12)s++;if(/[A-ZА-Я]/.test(v)&&/[a-zа-я]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-zА-Яа-я0-9]/.test(v))s++;
   var pct=Math.min(100,s*20),col=s<=1?'var(--clay)':s<=3?'var(--amber)':'var(--green)';
   $('cpMeter').style.width=pct+'%';$('cpMeter').style.background=col;
   $('cpMeterTxt').textContent=['','очень слабый','слабый','средний','хороший','отличный'][s]||'надёжность пароля';
@@ -1193,7 +1208,8 @@ $('cpNew').addEventListener('input',function(){
 window.changePass=function(){
   var old=$('cpOld').value,nw=$('cpNew').value,cf=$('newPass2').value;
   $('cpMsg').textContent='';
-  if(nw.length<6){$('cpMsg').textContent='Новый пароль минимум 6 символов';return;}
+  var perr=(!nw||nw.length<8)?'Новый пароль минимум 8 символов':(!/[A-Za-zА-Яа-я]/.test(nw)?'В пароле должна быть буква':(!/\d/.test(nw)?'В пароле должна быть цифра':null));
+if(perr){$('cpMsg').textContent=perr;return;}
   if(nw!==cf){$('cpMsg').textContent='Пароли не совпадают';return;}
   $('cpBtn').disabled=true;
   api('/auth/change-password',{method:'POST',body:JSON.stringify({pass:old,newPass:nw})})
