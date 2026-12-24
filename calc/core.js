@@ -8,7 +8,7 @@
 window.CC = window.CC || {};
 (function (C) {
   "use strict";
-  C.API = 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+  C.API = window.CC_API;
   C.site = 'cargo-calc.ru';
   C.K = { rates:'cargo_rates', history:'cargo_history', settings:'cargo_settings', cargo:'cargo_companies',
           boxes:'cargo_boxes', currentBox:'cargo_current_box', favorites:'cargo_favorites',
