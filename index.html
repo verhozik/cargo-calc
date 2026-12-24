@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://storage.yandexcloud.net https://*.storage.yandexcloud.net https://mc.yandex.ru; connect-src 'self' https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net https://mc.yandex.ru wss://mc.yandex.ru https://storage.yandexcloud.net https://*.storage.yandexcloud.net; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://storage.yandexcloud.net https://*.storage.yandexcloud.net https://mc.yandex.ru; connect-src 'self' https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net https://mc.yandex.ru wss://mc.yandex.ru https://storage.yandexcloud.net https://*.storage.yandexcloud.net; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://mc.yandex.ru">
 <title>Карго Калькулятор — себестоимость товара из Китая за минуту</title>
 <meta name="description" content="Коробки, треки, товары, карго-компании, комиссия и брак — себестоимость до копейки. Для селлеров, выкупщиков и частных покупателей: заказ с китайского маркетплейса на склад карго и отправка посылкой. Данные хранятся в России. 14 дней бесплатно.">
 <link rel="canonical" href="https://cargo-calc.ru/">
@@ -21,6 +21,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="styles.css?v=3">
+<script src="sale-config.js"></script>
+<script src="config.js?v=1"></script>
 <style>
 body{padding-top:var(--nav-h)}
 body.pad{padding-bottom:56px}
@@ -127,8 +129,8 @@ body.dark .step::before{color:#14180F}
 .fq{border:1px solid var(--line);background:var(--card)}
 .fq button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:none;padding:12px 14px;font:700 13.5px/1.4 inherit;color:var(--ink);text-align:left}
 .fq button:hover{color:var(--green-d)}
-.fq .ic{width:18px;height:18px;flex:none;border:1px solid var(--line);color:var(--green-d);font:700 12px/16px inherit;text-align:center;transition:transform .2s,background .2s}
-.fq.on .ic{transform:rotate(45deg);background:var(--green-s)}
+.fq .icx{width:18px;height:18px;flex:none;border:1px solid var(--line);color:var(--green-d);font:700 12px/16px inherit;text-align:center;transition:transform .2s,background .2s}
+.fq.on .icx{transform:rotate(45deg);background:var(--green-s)}
 .fq .a{max-height:0;overflow:hidden;transition:max-height .25s ease}
 .fq .a p{margin:0;padding:0 14px 13px;font-size:13px;color:var(--ink2)}
 .band{position:relative;overflow:hidden;background:var(--grad);color:#fff;padding:38px 0}
@@ -168,8 +170,10 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:26px 0
 .amsg.bad{color:var(--clay)}.amsg.ok{color:var(--green-d)}
 .ax{float:right;border:none;background:none;color:var(--ink3);font-size:18px;padding:2px 6px}
 .ax:hover{color:var(--clay)}
-.rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
-.rv.in{opacity:1;transform:none}
+/* анимация появления включается ТОЛЬКО если основной скрипт жив:
+   без класса rv-on на html все блоки видимы сразу */
+html.rv-on .rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+html.rv-on .rv.in{opacity:1;transform:none}
 @media(max-width:960px){
   .hero .wrap{grid-template-columns:1fr}
   .feat{grid-template-columns:1fr 1fr}
@@ -190,7 +194,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:26px 0
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
   html{scroll-behavior:auto}
-  .rv{opacity:1;transform:none}
+  html.rv-on .rv{opacity:1;transform:none}
 }
 </style>
 </head>
@@ -317,7 +321,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:26px 0
       <tr><td>История, избранное, этикетки</td><td class="yes">Да</td><td class="yes">Да</td></tr>
       <tr><td>Поддержка по email</td><td class="yes">Да</td><td class="yes">Приоритетно</td></tr>
     </table>
-    <div class="trial rv"><b>Пробный период:</b> 14 дней полного доступа без оплаты. После него бесплатный режим из таблицы — данные сохраняются на вашем устройстве и ждут подписку.</div>
+    <div class="trial rv"><b>Пробный период:</b> 14 дней полного доступа без оплаты. После него бесплатный режим из таблицы — данные сохраняются и ждут подписку.</div>
     <div class="consent rv" id="consentInfo">
       <b>Подписка с автопродлением.</b> Сумма и периодичность списаний указываются на странице оплаты рядом с чек-боксом согласия, который по умолчанию не отмечен. Напоминание о списании приходит на email за 1–4 дня, уведомление о списании — в день операции.<br>
       <b>Отмена в любой момент:</b> в личном кабинете раздел «Подписка» → «Отключить автосписание», письмом на <a id="supMail" href="#">поддержку</a> или в приложении банка (рекуррентные платежи). После отмены доступ сохранится до конца оплаченного периода. Вопросы по списаниям и возвратам решает поддержка по тому же адресу.
@@ -329,12 +333,12 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:26px 0
   <div class="wrap">
     <div class="sec-head rv"><h2>Частые вопросы</h2></div>
     <div class="faq rv">
-      <div class="fq"><button type="button" aria-expanded="false">Где хранятся мои коробки и товары?<span class="ic">+</span></button><div class="a"><p>В облачном хранилище в России, привязанном к вашему аккаунту. Локальная копия живёт в браузере, поэтому калькулятор работает даже при нестабильной сети, а при входе с другого устройства данные подтягиваются автоматически.</p></div></div>
-      <div class="fq"><button type="button" aria-expanded="false">Что считается, если вес указан не у всех товаров?<span class="ic">+</span></button><div class="a"><p>Расходы делятся гибридно: позиции с весом получают долю по весу, позиции без веса — поровну из остатка. Сумма долей всегда сходится с итогом коробки до копейки.</p></div></div>
-      <div class="fq"><button type="button" aria-expanded="false">Зачем порог плотности и тариф за м³?<span class="ic">+</span></button><div class="a"><p>Для крупногабарита: если плотность места ниже порога и задан тариф за куб, доставка считается по объёму, иначе по весу. Для сборного груза работает объёмный вес по нормативу компании.</p></div></div>
-      <div class="fq"><button type="button" aria-expanded="false">Можно ли вести несколько карго-компаний?<span class="ic">+</span></button><div class="a"><p>Да: справочник компаний с режимами, нормативами, минималкой и ступенчатыми тарифами. У коробки выбирается компания, а в аналитике видно, чей тариф вышел выгоднее по факту.</p></div></div>
-      <div class="fq"><button type="button" aria-expanded="false">Как отключить автопродление и не потерять данные?<span class="ic">+</span></button><div class="a"><p>Кнопка «Отключить автосписание» в кабинете или письмо в поддержку. Подписка остановится в конце оплаченного периода, все коробки, треки и история останутся на месте и будут доступны после возобновления.</p></div></div>
-      <div class="fq"><button type="button" aria-expanded="false">Есть ли скидка за приведённого друга?<span class="ic">+</span></button><div class="a"><p>Да, реферальная программа: пригласивший получает бонусные дни подписки после первой оплаты друга. Ссылка и счётчик бонусов — в личном кабинете.</p></div></div>
+      <div class="fq"><button type="button" aria-expanded="false">Где хранятся мои коробки и товары?<span class="icx">+</span></button><div class="a"><p>В облачном хранилище в России, привязанном к вашему аккаунту. Локальная копия живёт в браузере, поэтому калькулятор работает даже при нестабильной сети, а при входе с другого устройства данные подтягиваются автоматически.</p></div></div>
+      <div class="fq"><button type="button" aria-expanded="false">Что считается, если вес указан не у всех товаров?<span class="icx">+</span></button><div class="a"><p>Расходы делятся гибридно: позиции с весом получают долю по весу, позиции без веса — поровну из остатка. Сумма долей всегда сходится с итогом коробки до копейки.</p></div></div>
+      <div class="fq"><button type="button" aria-expanded="false">Зачем порог плотности и тариф за м³?<span class="icx">+</span></button><div class="a"><p>Для крупногабарита: если плотность места ниже порога и задан тариф за куб, доставка считается по объёму, иначе по весу. Для сборного груза работает объёмный вес по нормативу компании.</p></div></div>
+      <div class="fq"><button type="button" aria-expanded="false">Можно ли вести несколько карго-компаний?<span class="icx">+</span></button><div class="a"><p>Да: справочник компаний с режимами, нормативами, минималкой и ступенчатыми тарифами. У коробки выбирается компания, а в аналитике видно, чей тариф вышел выгоднее по факту.</p></div></div>
+      <div class="fq"><button type="button" aria-expanded="false">Как отключить автопродление и не потерять данные?<span class="icx">+</span></button><div class="a"><p>Кнопка «Отключить автосписание» в кабинете или письмо в поддержку. Подписка остановится в конце оплаченного периода, все коробки, треки и история останутся на месте и будут доступны после возобновления.</p></div></div>
+      <div class="fq"><button type="button" aria-expanded="false">Есть ли скидка за приведённого друга?<span class="icx">+</span></button><div class="a"><p>Да, реферальная программа: пригласивший получает бонусные дни подписки после первой оплаты друга. Ссылка и счётчик бонусов — в личном кабинете.</p></div></div>
     </div>
   </div>
 </section>
@@ -343,7 +347,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:26px 0
   <div class="wrap rv">
     <div>
       <h2>Считайте себестоимость, а не таблицу в голове</h2>
-      <p>Пробный период 14 дней полного доступа. Далее — от 299 ₽ в месяц, отмена в один клик.</p>
+      <p>14 дней полного доступа без карты. Потом — от 299 ₽ в месяц, отмена в один клик.</p>
     </div>
     <a class="btn" href="cargo.html">Начать бесплатно</a>
   </div>
@@ -404,8 +408,6 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:26px 0
   </div>
 </div>
 
-<script src="sale-config.js"></script>
-<script src="config.js?v=1"></script>
 <script src="nav.js?v=10"></script>
 <script src="metrika.js"></script>
 <script src="guard.js?v=2"></script>
@@ -440,20 +442,21 @@ function demo(){
   $('oComm').textContent=fmt2(comm)+' ₽';
   $('oTotal').textContent=fmt2(goods+china+cargo+comm)+' ₽';
 }
-['dPrice','dChina','dWeight','dTariff','dComm','dRate'].forEach(function(id){$(id).addEventListener('input',demo);});
+['dPrice','dChina','dWeight','dTariff','dComm','dRate'].forEach(function(id){var el=$(id);if(el)el.addEventListener('input',demo);});
 demo();
 function renderTars(tars){
-  if(!tars||!tars.length){$('tars').innerHTML='<div class="card" style="grid-column:1/-1">Тарифы загружаются… Если список не появился, обновите страницу.</div>';return;}
+  var host=$('tars');if(!host)return;
+  if(!tars||!tars.length){host.innerHTML='<div class="card" style="grid-column:1/-1">Тарифы загружаются… Если список не появился, обновите страницу.</div>';return;}
   var min=tars.reduce(function(a,x){return Math.min(a,N(x.price));},Infinity);
-  $('stickPrice').textContent='от '+fmt(min)+' ₽';
-  $('tars').innerHTML=tars.map(function(t){
+  var sp=$('stickPrice');if(sp&&isFinite(min))sp.textContent='от '+fmt(min)+' ₽';
+  host.innerHTML=tars.map(function(t){
     return '<div class="tar'+(t.hit?' hit':'')+' rv in">'+(t.hit?'<span class="hitb">Выгодно</span>':'')
       +'<h3>'+t.name+'</h3><div class="pr">'+fmt(t.price)+' ₽</div><div class="pd">'+t.period+(t.id==='life'?' · разовый платёж':' · автопродление')+'</div>'
-      +'<ul>'+t.desc.map(function(d){return '<li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4"><path d="M5 13l4 4 10-11"/></svg>'+d+'</li>';}).join('')+'</ul>'
+      +'<ul>'+(t.desc||[]).map(function(d){return '<li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4"><path d="M5 13l4 4 10-11"/></svg>'+d+'</li>';}).join('')+'</ul>'
       +'<button class="btn" data-buy="'+t.id+'">Оформить за '+fmt(t.price)+' ₽</button>'
       +'<div class="note">'+(t.id==='life'?'Без списаний: платите один раз':'Списание '+fmt(t.price)+' ₽ раз в '+(t.id==='m12'?'год':t.id==='m6'?'6 месяцев':'месяц'))+'</div></div>';
   }).join('');
-  document.querySelectorAll('[data-buy]').forEach(function(b){b.onclick=function(){SEL=b.getAttribute('data-buy');goBuy();};});
+  host.querySelectorAll('[data-buy]').forEach(function(b){b.onclick=function(){SEL=b.getAttribute('data-buy');goBuy();};});
   var ld={
     '@context':'https://schema.org','@type':'Product',name:'Карго Калькулятор',description:'Калькулятор себестоимости товара из Китая: коробки, треки, товары, комиссия, брак.',
     offers:{'@type':'AggregateOffer',priceCurrency:'RUB',lowPrice:String(min),offerCount:String(tars.length),
@@ -461,14 +464,20 @@ function renderTars(tars){
   };
   var s=document.createElement('script');s.type='application/ld+json';s.textContent=JSON.stringify(ld);document.head.appendChild(s);
 }
-window.CCFG_READY.then(function(cfg){
-  CFG=cfg||{};
-  renderTars(CFG.tariffs&&CFG.tariffs.length?CFG.tariffs:[]);
-  var mail=(CFG.contacts&&CFG.contacts.mail)||'';
-  if(mail){$('supMail').textContent=mail;$('supMail').href='mailto:'+mail;$('fMail').textContent=mail;$('fMail').href='mailto:'+mail;}
-  var rq=CFG.requisites||{};
-  $('fLegal').textContent=CFG.legal||'Используя сервис, вы соглашаетесь с условиями оферты и обработкой персональных данных на территории РФ.';
-});
+if(window.CCFG_READY){
+  window.CCFG_READY.then(function(cfg){
+    CFG=cfg||{};
+    renderTars(CFG.tariffs&&CFG.tariffs.length?CFG.tariffs:[]);
+    var mail=(CFG.contacts&&CFG.contacts.mail)||'';
+    if(mail){
+      var sm=$('supMail');if(sm){sm.textContent=mail;sm.href='mailto:'+mail;}
+      var fm=$('fMail');if(fm){fm.textContent=mail;fm.href='mailto:'+mail;}
+    }
+    var fl=$('fLegal');if(fl)fl.textContent=CFG.legal||'Используя сервис, вы соглашаетесь с условиями оферты и обработкой персональных данных на территории РФ.';
+  });
+}else{
+  renderTars([]);
+}
 function goBuy(){
   if(tok()){location.href='pay.html?tariff='+SEL;return;}
   LASTFOCUS=document.activeElement;
@@ -496,7 +505,8 @@ $('aGo').onclick=function(){
   var email=$('aEmail').value.trim(),pass=$('aPass').value;
   var m=$('aMsg');m.className='amsg';
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.className='amsg bad';m.textContent='Укажите корректный email';return;}
-  if(MODE==='reg'&&!/^(?=.*[A-Za-zА-Яа-я])(?=.*\d).{8,}$/.test(pass)){m.className='amsg bad';m.textContent='Пароль: минимум 8 символов, буква и цифра';return;}\n if(MODE==='login'&&!pass){m.className='amsg bad';m.textContent='Введите пароль';return;}
+  if(MODE==='reg'&&!/^(?=.*[A-Za-zА-Яа-я])(?=.*\d).{8,}$/.test(pass)){m.className='amsg bad';m.textContent='Пароль: минимум 8 символов, буква и цифра';return;}
+  if(MODE==='login'&&!pass){m.className='amsg bad';m.textContent='Введите пароль';return;}
   $('aGo').disabled=true;m.textContent='Одну секунду…';
   var path=MODE==='login'?'/auth/login':'/auth/register';
   var body={email:email,password:pass};
@@ -505,7 +515,12 @@ $('aGo').onclick=function(){
     .then(function(r){return r.json();})
     .then(function(d){
       $('aGo').disabled=false;
-      if(d.token){localStorage.setItem('cargo_token',d.token);location.href='pay.html?tariff='+SEL;}
+      if(d.token){
+        localStorage.setItem('cargo_token',d.token);
+        localStorage.setItem('cargo_email',d.email||email);
+        try{localStorage.setItem('cargo_email_verified',d.emailVerified===false?'0':'1');}catch(e){}
+        location.href='pay.html?tariff='+SEL;
+      }
       else{m.className='amsg bad';m.textContent=d.error||'Не получилось, попробуйте ещё раз';}
     })
     .catch(function(){$('aGo').disabled=false;m.className='amsg bad';m.textContent='Ошибка связи';});
@@ -517,8 +532,15 @@ document.querySelectorAll('.fq button').forEach(function(b){
     a.style.maxHeight=on?a.scrollHeight+'px':'0px';
   };
 });
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
-document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+/* анимация появления включается только здесь: если скрипт не выполнился,
+   страница остаётся полностью видимой */
+document.documentElement.classList.add('rv-on');
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+}else{
+  document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in');});
+}
 var stickOn=false;
 window.addEventListener('scroll',function(){
   var y=window.scrollY||0;
@@ -528,6 +550,6 @@ window.addEventListener('scroll',function(){
 },{passive:true});
 })();
 </script>
-<script src="mobile.js?v=4"></script>
+<script src="mobile.js?v=5"></script>
 </body>
 </html>
