@@ -454,11 +454,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:26px 0
 "use strict";
 var API=window.CC_API;
 var SEL='m1',CFG=null,LASTFOCUS=null;
-var DEFAULT_TARS=[
-  {id:'m1',name:'Месяц',price:299,period:'30 дней',desc:['Коробки, треки, товары без ограничений','Корзина предложений и заявка выкупщику','Этикетки, приёмка, экспорт CSV и Excel','Синхронизация между устройствами']},
-  {id:'m12',name:'Год',price:1990,period:'365 дней',hit:true,desc:['Всё из тарифа «Месяц»','Выгоднее месячной оплаты','Приоритетная поддержка по email']},
-  {id:'life',name:'Навсегда',price:3990,period:'бессрочно',desc:['Все функции без ограничений','Без автопродления и списаний','Доступ ко всем будущим обновлениям']}
-];
+
 function $(id){return document.getElementById(id);}
 function N(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 function fmt(n){return N(n).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2});}
