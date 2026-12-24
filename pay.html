@@ -184,7 +184,15 @@ $('payBtn').onclick=function(){
   .then(function(r){return r.json();})
   .then(function(d){
     if(d.paymentUrl)location.href=d.paymentUrl;
-    else{$('payMsg').className='msg bad';$('payMsg').textContent=d.error||'Нет ссылки оплаты';$('payBtn').disabled=false;sync();}
+    else{$else{
+  $('payMsg').className='msg bad';$('payMsg').textContent=d.error||'Нет ссылки оплаты';
+  if(String(d.error||'').indexOf('подтвердите')>=0){
+    var rb=document.createElement('button');rb.type='button';rb.className='btn sec sm';rb.style.marginLeft='6px';rb.textContent='Отправить письмо повторно';
+    $('payMsg').appendChild(rb);
+    rb.onclick=function(){rb.disabled=true;fetch(API+'/auth/resend',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({email:$('email').value.trim()||localStorage.getItem('cargo_email')||''})}).then(function(r){return r.json();}).then(function(dd){$('payMsg').textContent=dd&&dd.alreadyVerified?'Email уже подтверждён':'Письмо отправлено повторно';}).catch(function(){$('payMsg').textContent='Не удалось отправить письмо';});};
+  }
+  $('payBtn').disabled=false;sync();
+}
   }).catch(function(e){$('payMsg').className='msg bad';$('payMsg').textContent='Ошибка связи: '+e.message;$('payBtn').disabled=false;sync();});
 };
 })();
