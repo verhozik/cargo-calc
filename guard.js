@@ -1,19 +1,18 @@
-/* guard.js — привязка данных к аккаунту + защиты облака для страниц без calc/sync.js.
+/* guard.js v2 — привязка данных к аккаунту + защиты облака для страниц без calc/sync.js.
    1) Любой JSON-экспорт получает _ownerEmail/_exportDate/_site.
    2) Импорт/восстановление чужого помеченного файла блокируется.
    3) PUT /data: чужой payload блокируется; пустой payload и перегруз блокируются
-      на страницах без calc/sync.js (кабинет); свой payload помечается владельцем.
+      на страницах без calc/sync.js; свой payload помечается владельцем.
    4) GET /data: чужое облако не отдаётся странице.
-   5) Адрес API берётся из sale-config.js (SALE.api), если он там задан. */
+   Адрес берётся из единой точки window.CC_API (config.js), литералов здесь нет. */
 (function () {
   "use strict";
-  var FALLBACK_API = window.CC_API;
   var DATA_KEYS = ['cargo_boxes', 'cargo_cart_v1', 'cargo_cart_v2', 'cargo_favorites', 'cargo_history', 'cargo_companies', 'cargo_rates', 'cargo_current_box', 'cargo_view', 'cargo_views', 'cargo_cart_views'];
   var MAX_BYTES = 2200000;
   var NativeBlob = window.Blob, nativeParse = JSON.parse, nativeSet = Storage.prototype.setItem, nativeFetch = window.fetch;
   var pending = null, TTL = 15000;
 
-  function api() { return (window.SALE && window.SALE.api) || FALLBACK_API; }
+  function api() { return window.CC_API || (window.SALE && window.SALE.api) || ''; }
   function owner() { try { return (localStorage.getItem('cargo_email') || '').trim().toLowerCase(); } catch (e) { return ''; } }
   function toast(msg) {
     if (window.CC && CC.fx && CC.fx.toast) { CC.fx.toast(msg); return; }
@@ -68,8 +67,8 @@
   window.fetch = function (input, init) {
     try {
       var url = typeof input === 'string' ? input : (input && input.url) || '';
-      if (url.indexOf(FALLBACK_API) === 0 && api() !== FALLBACK_API) url = api() + url.slice(FALLBACK_API.length);
-      if (url.indexOf('/data') >= 0) {
+      var base = api();
+      if (base && url.indexOf(base) === 0 && url.indexOf('/data') >= 0) {
         var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
         if (method === 'PUT' && init && typeof init.body === 'string') {
           var b = nativeParse.call(JSON, init.body);
@@ -93,7 +92,7 @@
           }
         }
         if (method === 'GET') {
-          return nativeFetch.call(window, url, init).then(function (resp) {
+          return nativeFetch.call(window, input, init).then(function (resp) {
             try {
               if ((resp.headers.get('content-type') || '').indexOf('json') >= 0) {
                 return resp.clone().json().then(function (j) {
@@ -109,7 +108,6 @@
             return resp;
           });
         }
-        if (url !== (typeof input === 'string' ? input : (input && input.url))) input = url;
       }
     } catch (e) {}
     return nativeFetch.call(window, input, init);
