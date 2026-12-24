@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /account.html
+Disallow: /pay.html
+Disallow: /admin.html
+Disallow: /recovery.html
+Disallow: /stats.html
+Disallow: /icon-maker.html
+Disallow: /metrika-goals-guide.html
+Disallow: /docs/
+Disallow: /*?demo=
+Disallow: /*?login=
+Sitemap: https://cargo-calc.ru/sitemap.xml
