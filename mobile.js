@@ -1,7 +1,8 @@
-/* mobile.js v4 — мобильный слой: установка как приложение, нижняя навигация,
+/* mobile.js v5 — мобильный слой: установка как приложение, нижняя навигация,
    жест «потянуть вниз», долгое нажатие на карточке, офлайн-подсказки,
-   вход прямо на экране доступа калькулятора и возврат с главной после входа.
-   Наблюдатель экрана доступа самоснимается. Адрес — из window.CC_API (config.js). */
+   вход на экране доступа и возврат с главной, баннер подтверждения email,
+   политика пароля 8+ с буквой и цифрой для регистрации.
+   Наблюдатель экрана доступа самоснимается. Адрес — из window.CC_API. */
 (function () {
   "use strict";
   var COARSE = window.matchMedia && matchMedia('(pointer:coarse)').matches;
@@ -9,6 +10,7 @@
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   var deferred = null;
   var API = window.CC_API || '';
+  var PASS_RE = /^(?=.*[A-Za-zА-Яа-я])(?=.*\d).{8,}$/;
 
   function narrow() { return window.innerWidth <= 860; }
   function mtoast(msg) {
@@ -23,6 +25,9 @@
     if (/Edg\//.test(u)) b = 'Edge'; else if (/OPR\//.test(u)) b = 'Opera'; else if (/YaBrowser\//.test(u)) b = 'Яндекс.Браузер'; else if (/Chrome\//.test(u)) b = 'Chrome'; else if (/Firefox\//.test(u)) b = 'Firefox'; else if (/Safari\//.test(u)) b = 'Safari';
     if (/Windows/.test(u)) o = 'Windows'; else if (/Android/.test(u)) o = 'Android'; else if (/iPhone|iPad/.test(u)) o = 'iOS'; else if (/Mac OS/.test(u)) o = 'macOS'; else if (/Linux/.test(u)) o = 'Linux';
     return b + ' · ' + o;
+  }
+  function storeVerified(d) {
+    try { localStorage.setItem('cargo_email_verified', d && d.emailVerified === false ? '0' : '1'); } catch (e) {}
   }
 
   /* ---------- стили ---------- */
@@ -68,6 +73,7 @@
     '.err{color:var(--clay,#B4503C);font:600 12.5px/1.4 inherit;margin-top:8px;min-height:16px}',
     '.btn.w100{width:100%}',
     '#gateActions{margin-top:10px}',
+    '#verifyBar{margin:0 0 10px}',
     '@media(max-width:860px){',
     'body.has-mbar .side{display:none}',
     'body.has-mbar .shell{grid-template-columns:1fr}',
@@ -79,7 +85,7 @@
     '.hero .sp{width:100%;justify-content:flex-start}',
     '}',
     '@media(pointer:coarse){#gateAuth input{min-height:46px}.gtabs button{min-height:44px}}',
-    '@media print{#mbar,#installPill,#msheet,#pull{display:none!important}}'
+    '@media print{#mbar,#installPill,#msheet,#pull,#verifyBar{display:none!important}}'
   ].join('\n');
   document.head.appendChild(st);
 
@@ -142,12 +148,50 @@
   window.addEventListener('offline', function () { mtoast('Нет сети: работаем с данными на устройстве'); });
   window.addEventListener('online', function () { mtoast('Сеть появилась: синхронизация доступна'); });
 
-  /* ---------- ярлыки manifest (#cart и т.п.) ---------- */
+  /* ---------- ярлыки manifest ---------- */
   function hashRoute() {
     var h = location.hash.replace('#', '');
     if (!h || !window.CC || !CC.S) return;
     var map = { cart: 'cart', boxes: 'boxes', goods: 'goods', analytics: 'analytics', history: 'history', fav: 'fav', settings: 'settings', cargo: 'cargo' };
     if (map[h]) { CC.S.view = map[h]; CC.store.persist(); CC.render(); history.replaceState(null, '', location.pathname); }
+  }
+
+  /* ---------- баннер подтверждения email (калькулятор) ---------- */
+  function verifyBanner() {
+    if (!document.querySelector('.shell')) return;
+    var need = false;
+    try { need = localStorage.getItem('cargo_email_verified') === '0' && !!localStorage.getItem('cargo_token'); } catch (e) {}
+    if (!need) return;
+    var old = document.getElementById('verifyBar'); if (old) old.remove();
+    var main = document.getElementById('main'); if (!main) return;
+    var email = '';
+    try { email = localStorage.getItem('cargo_email') || ''; } catch (e) {}
+    var bar = document.createElement('div');
+    bar.id = 'verifyBar'; bar.className = 'note warn';
+    bar.innerHTML = 'Подтвердите email <b>' + email + '</b>: без подтверждения оплата подписки недоступна. Письмо уже отправлено.'
+      + '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">'
+      + '<button class="btn sm" data-vb="resend">Отправить письмо повторно</button>'
+      + '<button class="btn sm sec" data-vb="done">Я подтвердил</button>'
+      + '</div>';
+    main.insertAdjacentHTML('afterbegin', '');
+    main.insertBefore(bar, main.firstChild);
+    bar.querySelector('[data-vb="resend"]').onclick = function () {
+      var b = this; b.disabled = true;
+      fetch(API + '/auth/resend', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ email: email }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { mtoast(d && d.alreadyVerified ? 'Email уже подтверждён' : 'Письмо отправлено повторно'); if (d && d.alreadyVerified) { try { localStorage.setItem('cargo_email_verified', '1'); } catch (e) {} bar.remove(); } })
+        .catch(function () { mtoast('Не удалось отправить письмо'); })
+        .then(function () { b.disabled = false; });
+    };
+    bar.querySelector('[data-vb="done"]').onclick = function () {
+      fetch(API + '/auth/me', { headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('cargo_token') || '') } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.emailVerified !== false) { try { localStorage.setItem('cargo_email_verified', '1'); } catch (e) {} bar.remove(); mtoast('Email подтверждён, спасибо'); }
+          else mtoast('Подтверждение ещё не получено: проверьте почту и ссылку в письме');
+        })
+        .catch(function () { mtoast('Не удалось проверить статус подтверждения'); });
+    };
   }
 
   /* ---------- вход прямо на экране доступа калькулятора ---------- */
@@ -188,8 +232,9 @@
       err.textContent = '';
       var e = email.value.trim(), p = pass.value;
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { err.textContent = 'Укажите корректный email'; return; }
-      if (p.length < 6) { err.textContent = 'Пароль минимум 6 символов'; return; }
+      if (mode === 'register' && !PASS_RE.test(p)) { err.textContent = 'Пароль: минимум 8 символов, хотя бы одна буква и одна цифра'; return; }
       if (mode === 'register' && p !== pass2.value) { err.textContent = 'Пароли не совпадают'; return; }
+      if (mode === 'login' && !p) { err.textContent = 'Введите пароль'; return; }
       if (!navigator.onLine) { err.textContent = 'Нет соединения: вход возможен только при доступе к сети'; return; }
       go.disabled = true; go.textContent = 'Проверяю…';
       var ref = localStorage.getItem('cargo_ref') || new URLSearchParams(location.search).get('ref') || '';
@@ -201,6 +246,7 @@
             localStorage.setItem('cargo_email', d.email || e);
             localStorage.setItem('cargo_login_at', String(Date.now()));
             localStorage.setItem('cargo_device', deviceName());
+            storeVerified(d);
             disarm();
             location.reload();
           } else {
@@ -214,7 +260,7 @@
     [pass, pass2].forEach(function (inp) { inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); submit(); } }); });
   }
 
-  /* ---------- главная: окно входа вместо петли и возврат после входа ---------- */
+  /* ---------- главная: окно входа вместо петли ---------- */
   function indexAuth() {
     var m = document.getElementById('authM');
     if (!m) return;
@@ -240,7 +286,8 @@
       var mode = document.getElementById('tabReg').classList.contains('on') ? 'register' : 'login';
       msg.className = 'amsg';
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.className = 'amsg bad'; msg.textContent = 'Укажите корректный email'; return; }
-      if (pass.length < 6) { msg.className = 'amsg bad'; msg.textContent = 'Пароль минимум 6 символов'; return; }
+      if (mode === 'register' && !PASS_RE.test(pass)) { msg.className = 'amsg bad'; msg.textContent = 'Пароль: минимум 8 символов, буква и цифра'; return; }
+      if (mode === 'login' && !pass) { msg.className = 'amsg bad'; msg.textContent = 'Введите пароль'; return; }
       if (!navigator.onLine) { msg.className = 'amsg bad'; msg.textContent = 'Нет соединения'; return; }
       b.disabled = true; msg.textContent = 'Одну секунду…';
       var ref = localStorage.getItem('cargo_ref') || params.get('ref') || '';
@@ -253,6 +300,7 @@
             localStorage.setItem('cargo_email', d.email || email);
             localStorage.setItem('cargo_login_at', String(Date.now()));
             localStorage.setItem('cargo_device', deviceName());
+            storeVerified(d);
             var to = window.__ccNext; window.__ccNext = null;
             location.replace(to);
           } else { msg.className = 'amsg bad'; msg.textContent = d.error || 'Не получилось, попробуйте ещё раз'; }
@@ -397,7 +445,7 @@
     gateAuth();
     indexAuth();
     if (window.CC && CC.S && document.querySelector('.shell')) {
-      buildBar(); syncBodyClass();
+      buildBar(); syncBodyClass(); verifyBanner();
       if (CC.render && !CC.__mobWrap) {
         CC.__mobWrap = 1;
         var orig = CC.render;
