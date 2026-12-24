@@ -398,7 +398,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:26px 0
       <button type="button" id="tabReg">Регистрация</button>
     </div>
     <label for="aEmail">Email</label><input type="email" id="aEmail" placeholder="you@mail.ru" autocomplete="email">
-    <label for="aPass">Пароль</label><input type="password" id="aPass" placeholder="Минимум 6 символов" autocomplete="current-password">
+    <label for="aPass">Пароль</label><input type="password" id="aPass" placeholder="Минимум 8 символов, буква и цифра" autocomplete="current-password">
     <button class="btn" id="aGo" style="width:100%;margin-top:14px">Продолжить к оплате</button>
     <div class="amsg" id="aMsg" role="status"></div>
   </div>
@@ -496,7 +496,7 @@ $('aGo').onclick=function(){
   var email=$('aEmail').value.trim(),pass=$('aPass').value;
   var m=$('aMsg');m.className='amsg';
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.className='amsg bad';m.textContent='Укажите корректный email';return;}
-  if(pass.length<6){m.className='amsg bad';m.textContent='Пароль минимум 6 символов';return;}
+  if(MODE==='reg'&&!/^(?=.*[A-Za-zА-Яа-я])(?=.*\d).{8,}$/.test(pass)){m.className='amsg bad';m.textContent='Пароль: минимум 8 символов, буква и цифра';return;}\n if(MODE==='login'&&!pass){m.className='amsg bad';m.textContent='Введите пароль';return;}
   $('aGo').disabled=true;m.textContent='Одну секунду…';
   var path=MODE==='login'?'/auth/login':'/auth/register';
   var body={email:email,password:pass};
