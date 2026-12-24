@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://storage.yandexcloud.net https://*.storage.yandexcloud.net https://mc.yandex.ru; connect-src 'self' https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net https://mc.yandex.ru wss://mc.yandex.ru https://storage.yandexcloud.net https://*.storage.yandexcloud.net; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://storage.yandexcloud.net https://*.storage.yandexcloud.net https://mc.yandex.ru; connect-src 'self' https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net https://mc.yandex.ru wss://mc.yandex.ru https://storage.yandexcloud.net https://*.storage.yandexcloud.net; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://mc.yandex.ru">
 <title>Карго Калькулятор</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="calc/calc.css?v=11">
+<script src="sale-config.js"></script>
+<script src="config.js?v=1"></script>
 </head>
 <body>
 <div id="gate"><div class="box">
@@ -101,25 +103,23 @@ document.addEventListener('click', function (e) {
 <div id="toasts"></div>
 <input type="file" id="importFile" accept="application/json" style="display:none">
 
-<script src="sale-config.js"></script>
-<script src="config.js?v=1"></script>  
 <script src="nav.js?v=10"></script>
 <script src="metrika.js"></script>
-<script src="calc/core.js?v=14"></script>
-  <script src="calc/sync.js?v=1"></script>
+<script src="calc/core.js?v=15"></script>
+<script src="calc/sync.js?v=1"></script>
 <script src="calc/engine.js?v=13"></script>
 <script src="calc/actions.js?v=14"></script>
 <script src="calc/views.js?v=10"></script>
 <script src="calc/cart-v2.js?v=3"></script>
-<script src="calc/cart-ui.js?v=9"></script>
-<script src="calc/buyer.js?v=2"></script>
-<script src="calc/app.js?v=12"></script>
-<script src="calc/box-receive.js?v=1"></script>
+<script src="calc/cart-ui.js?v=10"></script>
+<script src="calc/buyer.js?v=3"></script>
+<script src="calc/app.js?v=13"></script>
+<script src="calc/box-receive.js?v=2"></script>
 <script src="calc/quick.js?v=13"></script>
 <script src="calc/backup.js?v=10"></script>
-  <script src="calc/photos.js?v=1"></script>
+<script src="calc/photos.js?v=2"></script>
 <script src="mailto-fix.js"></script>
-<script src="mobile.js?v=4"></script>
-  <script src="guard.js?v=2"></script>
+<script src="mobile.js?v=5"></script>
+<script src="guard.js?v=2"></script>
 </body>
 </html>
