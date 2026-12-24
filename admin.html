@@ -251,7 +251,7 @@ body{padding-top:var(--nav-h)}
 <script>
 (function(){
 "use strict";
-var API='https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+var API=window.CC_API;
 var CFG=null,PROMOS=[],USERS=[],SEC='dashboard',dirtyCfg=false,dirtyPro=false,SEL={};
 var THEME=localStorage.getItem('cargo_admin_theme')||((function(){try{return JSON.parse(localStorage.getItem('cargo_settings')||'{}').dark?'dark':'light';}catch(e){return 'light';}})());
 var PAL=['#3F6B4C','#C08A2E','#3E6B8A','#2E7C6F','#7A4A6B','#B4503C','#6B8F3E','#B08AA0'];
