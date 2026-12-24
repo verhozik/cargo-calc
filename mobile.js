@@ -1,14 +1,15 @@
-/* mobile.js v3 — мобильный слой: установка как приложение, нижняя навигация,
+/* mobile.js v4 — мобильный слой: установка как приложение, нижняя навигация,
    жест «потянуть вниз», долгое нажатие на карточке, офлайн-подсказки,
    вход прямо на экране доступа калькулятора и возврат с главной после входа.
-   Наблюдатель экрана доступа самоснимается, когда экран скрыт или есть сессия. */
+   Наблюдатель экрана доступа самоснимается. Адрес — из window.CC_API (config.js). */
 (function () {
   "use strict";
   var COARSE = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   var deferred = null;
-  var API = window.CC_API;
+  var API = window.CC_API || '';
+
   function narrow() { return window.innerWidth <= 860; }
   function mtoast(msg) {
     var host = document.getElementById('toasts');
