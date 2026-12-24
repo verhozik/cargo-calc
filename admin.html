@@ -7,6 +7,8 @@
 <title>Админка — Карго Калькулятор</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="styles.css?v=3">
+<script src="sale-config.js"></script>
+<script src="config.js?v=1"></script>
 <style>
 body{padding-top:var(--nav-h)}
 #loginView{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
@@ -242,12 +244,9 @@ body{padding-top:var(--nav-h)}
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="tip"></div>
 
-<script src="sale-config.js"></script>
-<script src="config.js?v=1"></script>  
 <script src="nav.js?v=10"></script>
 <script src="metrika.js"></script>
 <script src="guard.js?v=1"></script>
-
 <script>
 (function(){
 "use strict";
@@ -274,7 +273,8 @@ function api(path,opts){
 }
 function defaultConfig(){
   var S=window.SALE||{};
-  return {tariffs:(S.tariffs||[]).map(function(t){return{id:t.id,name:t.name,price:t.price,period:t.period,desc:(t.desc||[]).slice(),hit:!!t.hit};}),contacts:S.contacts||{},requisites:S.requisites||{},legal:S.legal||'',ref:{enabled:true,days:30}};
+  var tars=(window.CCFG&&CCFG.tariffs)||[];
+  return {tariffs:tars.map(function(t){return{id:t.id,name:t.name,price:t.price,period:t.period,desc:(t.desc||[]).slice(),hit:!!t.hit};}),contacts:S.contacts||{},requisites:S.requisites||{},legal:S.legal||'',ref:{enabled:true,days:30}};
 }
 function toast(msg,undo){
   var t=document.createElement('div');t.className='toast';t.innerHTML='<span>'+esc(msg)+'</span>';
@@ -661,6 +661,6 @@ if(tok()){showApp();init();}else{showLogin();}
 })();
 </script>
 <script src="mailto-fix.js"></script>
-<script src="mobile.js?v=2"></script>
+<script src="mobile.js?v=3"></script>
 </body>
 </html>
