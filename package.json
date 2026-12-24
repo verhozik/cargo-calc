@@ -1,0 +1,13 @@
+{
+  "name": "cargo-calc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "syntax": "node scripts/syntax.mjs",
+    "lint": "eslint .",
+    "stamp": "node scripts/stamp-sw.mjs"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  }
+}
