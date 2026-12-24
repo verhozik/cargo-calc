@@ -1,6 +1,7 @@
-/* mobile.js v2 — мобильный слой: установка как приложение, нижняя навигация,
+/* mobile.js v3 — мобильный слой: установка как приложение, нижняя навигация,
    жест «потянуть вниз», долгое нажатие на карточке, офлайн-подсказки,
-   вход прямо на экране доступа калькулятора и возврат с главной после входа. */
+   вход прямо на экране доступа калькулятора и возврат с главной после входа.
+   Наблюдатель экрана доступа самоснимается, когда экран скрыт или есть сессия. */
 (function () {
   "use strict";
   var COARSE = window.matchMedia && matchMedia('(pointer:coarse)').matches;
@@ -159,6 +160,18 @@
     var email = document.getElementById('gEmail'), pass = document.getElementById('gPass'), pass2 = document.getElementById('gPass2');
     var err = document.getElementById('gErr'), go = document.getElementById('gGo'), show = document.getElementById('gShow');
     var wrap = document.getElementById('gRegWrap');
+    var gateTimer = null;
+    function visible() { return g.style.display !== 'none' && getComputedStyle(g).display !== 'none'; }
+    function disarm() { if (gateTimer) { clearInterval(gateTimer); gateTimer = null; } form.style.display = 'none'; }
+    function tick() {
+      if (!visible() || localStorage.getItem('cargo_token')) { disarm(); return; }
+      form.style.display = '';
+      var m = document.getElementById('gateMsg');
+      if (m && m.textContent === 'Проверка доступа…') m.textContent = 'Войдите, чтобы продолжить работу на этом устройстве.';
+    }
+    function arm() { if (!gateTimer && visible() && !localStorage.getItem('cargo_token')) { gateTimer = setInterval(tick, 250); tick(); } }
+    if (window.MutationObserver) new MutationObserver(function () { if (visible() && !localStorage.getItem('cargo_token')) arm(); else disarm(); }).observe(g, { attributes: true, attributeFilter: ['style', 'class'] });
+    arm();
     function setMode(m) {
       mode = m;
       gl.classList.toggle('on', m === 'login');
@@ -188,6 +201,7 @@
             localStorage.setItem('cargo_email', d.email || e);
             localStorage.setItem('cargo_login_at', String(Date.now()));
             localStorage.setItem('cargo_device', deviceName());
+            disarm();
             location.reload();
           } else {
             err.textContent = d.error || 'Не получилось, попробуйте ещё раз';
@@ -198,14 +212,6 @@
     }
     go.onclick = submit;
     [pass, pass2].forEach(function (inp) { inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); submit(); } }); });
-    setInterval(function () {
-      var visible = g.style.display !== 'none' && getComputedStyle(g).display !== 'none';
-      var tok = localStorage.getItem('cargo_token');
-      form.style.display = (visible && !tok) ? '' : 'none';
-      if (visible && !tok && document.getElementById('gateMsg').textContent === 'Проверка доступа…') {
-        document.getElementById('gateMsg').textContent = 'Войдите, чтобы продолжить работу на этом устройстве.';
-      }
-    }, 250);
   }
 
   /* ---------- главная: окно входа вместо петли и возврат после входа ---------- */
