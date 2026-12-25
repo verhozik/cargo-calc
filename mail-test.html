@@ -165,12 +165,13 @@ function loadCamp(){
       +'<div class="hint">Аудитория: '+esc(c.audience)+' · тип: '+(c.kind==='marketing'?'маркетинговая':'служебная')+' · создано '+dt(c.createdAt)+'</div>'
       +'<div class="grid3" style="margin-top:10px"><div class="kpi"><b>'+c.stats.total+'</b><span>получателей</span></div><div class="kpi"><b>'+c.stats.sent+'</b><span>отправлено</span></div><div class="kpi"><b>'+c.stats.failed+'</b><span>ошибок</span></div><div class="kpi"><b>'+c.stats.skipped+'</b><span>пропущено</span></div></div>'
       +'<div class="prog"><i style="width:'+pct+'%"></i></div>'
-      +'<div class="row" style="margin-top:10px"><button class="btn sec sm" data-c="test" data-id="'+c.id+'" style="flex:none">Тест мне</button><button class="btn sm" data-c="run" data-id="'+c.id+'" style="flex:none"'+(c.status==='done'?' disabled':'')+'>Отправить партию</button><button class="btn dgr sm" data-c="del" data-id="'+c.id+'" style="flex:none">Удалить</button></div></div>';
+      +'<div class="row" style="margin-top:10px"><button class="btn sec sm" data-c="test" data-id="'+c.id+'" style="flex:none">Тест мне</button><button class="btn sm" data-c="run" data-id="'+c.id+'" style="flex:none"'+(c.status==='done'?' disabled':'')+'>Отправить партию</button><button class="btn sec sm" data-c="restart" data-id="'+c.id+'" style="flex:none">Заново</button><button class="btn dgr sm" data-c="del" data-id="'+c.id+'" style="flex:none">Удалить</button></div></div>';
     }).join('')||'<div class="hint">Рассылок пока нет.</div>';
     $('cList').querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){
       var id=b.getAttribute('data-id'),a=b.getAttribute('data-c');
       if(a==='test'){b.disabled=true;api('/admin/mail/campaign/test',{method:'POST',body:JSON.stringify({id:id})}).then(function(d){b.disabled=false;toast(d.sent?'Тест отправлен на '+d.to:('Ошибка: '+d.error));}).catch(function(e){b.disabled=false;toast(e.message);});}
       if(a==='run'){b.disabled=true;b.textContent='Отправляю…';api('/admin/mail/campaign/run',{method:'POST',body:JSON.stringify({id:id,limit:12})}).then(function(d){b.disabled=false;toast(d.done?'Рассылка завершена':'Партия отправлена, продолжайте');loadCamp();loadAud();}).catch(function(e){b.disabled=false;b.textContent='Отправить партию';toast(e.message);});}
+            if(a==='restart'){b.disabled=true;api('/admin/mail/campaign/run',{method:'POST',body:JSON.stringify({id:id,restart:true,limit:12})}).then(function(){b.disabled=false;toast('Рассылка перезапущена, отправлена первая партия');loadCamp();loadAud();}).catch(function(e){b.disabled=false;toast(e.message);});}
       if(a==='del'){api('/admin/mail/campaign/delete',{method:'POST',body:JSON.stringify({id:id})}).then(function(){toast('Удалено');loadCamp();}).catch(function(e){toast(e.message);});}
     };});
   }).catch(function(e){$('cMsg').textContent=e.message;});
