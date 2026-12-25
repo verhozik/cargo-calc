@@ -1,5 +1,5 @@
 /* sw.js — офлайн-кэш. Ключ кэша — путь без query. */
-const CACHE = 'cargo-v14';
+const CACHE = 'cargo-v15';
 const FILES = [
   'index.html', 'cargo.html', 'account.html', 'pay.html', 'analytics.html', 'offline.html',
   'offer.html', 'privacy.html', 'refund.html', 'recovery.html', '404.html',
