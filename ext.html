@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расширение для импорта товаров — Карго Калькулятор</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="styles.css?v=3">
+<style>
+body{padding-top:var(--nav-h)}
+.wrap{max-width:820px;margin:0 auto;padding:26px 18px 80px}
+h1{font-size:26px;color:var(--green-d);margin:0 0 6px}
+.lead{color:var(--ink2);font-size:14px;margin:0 0 20px}
+ol.steps{margin:0 0 20px;padding-left:20px;color:var(--ink2);font-size:14px;line-height:1.8}
+ol.steps b{color:var(--ink)}
+code{background:var(--sunk);border:1px solid var(--line);border-radius:3px;padding:1px 6px;font-size:12.5px}
+.sites{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px}
+.sites span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font:600 12px inherit;color:var(--green-d)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Расширение «Импорт товара»</h1>
+  <p class="lead">Один клик на карточке товара — и он появляется в корзине калькулятора с ценой, ссылкой и первым фото. Без перевода названий: товар приходит с оригинальным названием площадки.</p>
+  <div class="sites">
+    <span>1688</span><span>Taobao</span><span>Tmall</span><span>Poizon</span><span>Pinduoduo</span><span>JD</span><span>AliExpress</span><span>Ozon</span><span>Wildberries</span><span>Яндекс Маркет</span><span>МегаМаркет</span>
+  </div>
+  <div class="card">
+    <div class="ch">Установка (Chrome, Edge, Яндекс.Браузер)</div>
+    <ol class="steps">
+      <li>Скачайте архив: <a class="btn sec sm" href="ext/cargo-importer.zip" download style="text-decoration:none">cargo-importer.zip</a></li>
+      <li>Распакуйте архив в любую папку — получится папка <code>cargo-importer</code> с файлами внутри.</li>
+      <li>Откройте в браузере адрес <code>chrome://extensions</code> (в Яндекс.Браузере — <code>browser://extensions</code>).</li>
+      <li>Включите справа сверху <b>«Режим разработчика»</b>.</li>
+      <li>Нажмите <b>«Загрузить распакованное расширение»</b> и выберите папку <code>cargo-importer</code>.</li>
+      <li>Закрепите иконку расширения на панели браузера (пазл → штырёк).</li>
+    </ol>
+  </div>
+  <div class="card">
+    <div class="ch">Как пользоваться</div>
+    <ol class="steps">
+      <li>Откройте карточку товара на любой поддерживаемой площадке.</li>
+      <li>Нажмите иконку расширения — увидите название, цену и фото.</li>
+      <li>Нажмите <b>«Добавить в корзину калькулятора»</b>.</li>
+      <li>Если калькулятор открыт в другой вкладке — товар появится там сразу, вкладка откроется сама. Если не открыт — калькулятор откроется и добавит товар автоматически.</li>
+      <li>Дальше как обычно: задайте вес и количество, добавьте другие предложения, сравните себестоимость.</li>
+    </ol>
+    <p class="lead" style="margin:0">Фото копируется один раз и сжимается до 420px — как при добавлении фото вручную. При активной подписке оно уйдёт в облако вместе с остальными данными.</p>
+  </div>
+  <div class="card">
+    <div class="ch">Если что-то не подхватилось</div>
+    <ol class="steps">
+      <li>Убедитесь, что открыта именно карточка товара, а не список поиска.</li>
+      <li>На площадках с защитой (1688, Taobao) сначала пройдите капчу и обновите страницу.</li>
+      <li>Нажмите иконку расширения ещё раз — данные перечитаются.</li>
+      <li>Цена не найдена? Вставьте её вручную в карточке товара калькулятора: импорт экономит время на названии, ссылке и фото, а цену всегда можно поправить.</li>
+    </ol>
+  </div>
+</div>
+<script src="nav.js?v=10"></script>
+<script src="metrika.js"></script>
+</body>
+</html>
