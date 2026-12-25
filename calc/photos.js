@@ -2,21 +2,23 @@
    Перехватывает вставку HTML и присваивание img.src, чтобы браузер НИКОГДА
    не видел phkey: (иначе ERR_UNKNOWN_URL_SCHEME). Реальные адреса подставляются
    в фоне из Object Storage, по одному запросу на ключ (дедуп промисов).
-   Подключается ПОСЛЕ calc/backup.js. Без подписки не активен. */
+   Подключается ПОСЛЕ calc/backup.js. Без подписки не активен.
+   
+   Миграция: при загрузке страницы автоматически конвертирует старые base64
+   в phkey: и синхронизирует в облако. */
 (function (C) {
   "use strict";
   if (!C || !C.store) { console.warn('photos.js: core.js не загружен'); return; }
 
   var PREFIX = 'phkey:';
   var BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  var urlCache = {};    // key -> {url, exp}
-  var pending  = {};    // key -> Promise (дедуп: один сетевой запрос на ключ)
-  var inFlight = {};    // dataURL -> true (защита от повторной миграции)
+  var urlCache = {};
+  var pending  = {};
+  var inFlight = {};
   var migrating = false;
 
   function can() { return !C.S.demo && C.auth.tok() && C.auth.access(); }
 
-  /* ---------- все места, где лежат фото ---------- */
   function eachPhoto(cb) {
     (C.S.boxes || []).forEach(function (b) {
       (b.tracks || []).forEach(function (t) {
@@ -40,11 +42,11 @@
       if (Array.isArray(it.photos)) it.photos.forEach(function (s, pi) { cb(it.photos, pi); });
     });
   }
+  
   function replaceEverywhere(from, to) {
     eachPhoto(function (arr, pi) { if (arr[pi] === from) arr[pi] = to; });
   }
 
-  /* ---------- загрузка одного фото в облако ---------- */
   function uploadOne(dataUrl) {
     return fetch(C.API + '/photo/upload', {
       method: 'POST',
@@ -66,7 +68,6 @@
     });
   }
 
-  /* ---------- перенос старых base64 в облако (очередь по 2) ---------- */
   function migratePass() {
     if (!can() || migrating) return;
     var queue = [];
@@ -101,11 +102,10 @@
     next();
   }
 
-  /* ---------- реальный URL по ключу: ОДИН запрос на ключ, дедуп промисов ---------- */
   function getUrl(key) {
     var c = urlCache[key];
     if (c && c.exp > Date.now()) return Promise.resolve(c.url);
-    if (pending[key]) return pending[key];                 // уже летит — не дублируем
+    if (pending[key]) return pending[key];
     if (!can()) return Promise.reject(new Error('нет доступа'));
     var p = fetch(C.API + '/photo/read?key=' + encodeURIComponent(key), {
       headers: { 'Authorization': 'Bearer ' + C.auth.tok() }
@@ -117,40 +117,38 @@
         return d.url;
       });
     }).catch(function (e) {
-      delete pending[key];                                  // освобождаем слот, чтобы можно было повторить позже
+      delete pending[key];
       throw e;
     });
     pending[key] = p;
     return p;
   }
 
-  /* ---------- подмена реального URL на элемент (без триггера observer) ---------- */
   function applyUrl(img, key, url) {
     img.setAttribute('data-phkey', key);
     img.src = url;
   }
+  
   function resolveImg(img, key) {
     img.setAttribute('data-phkey', key);
-    img.src = BLANK;                                        // прозрачный пиксель, ошибки нет
+    img.src = BLANK;
     getUrl(key).then(function (u) {
       if (img.getAttribute('data-phkey') === key) img.src = u;
     }).catch(function () {
       img.title = 'Фото недоступно (нужна подписка или сеть)';
     });
   }
-  /* чиним img внутри поддерева: кэш есть — ставим сразу; нет — один запрос */
+  
   function fixWithin(root) {
     var list = (root || document).querySelectorAll('img[data-phkey]');
     for (var i = 0; i < list.length; i++) {
       var img = list[i], key = img.getAttribute('data-phkey');
       var c = urlCache[key];
       if (c && c.exp > Date.now()) { if (img.src !== c.url) img.src = c.url; }
-      else if (!pending[key]) { resolveImg(img, key); }     // не дёргаем, если запрос уже в полёте
+      else if (!pending[key]) { resolveImg(img, key); }
     }
   }
 
-  /* ================= ПЕРЕХВАТЫ ================= */
-  /* 1) img.src = "phkey:..." — программные присваивания */
   var srcDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   Object.defineProperty(HTMLImageElement.prototype, 'src', {
     configurable: true,
@@ -162,8 +160,6 @@
     }
   });
 
-  /* 2) innerHTML с src="phkey:..." — подмена на заглушку + data-phkey ДО вставки.
-        Браузер никогда не видит phkey:, поэтому ERR_UNKNOWN_URL_SCHEME нет. */
   var ihDesc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
   var RE_SRC = /src=(["'])phkey:([^"']+)\1/g;
   Object.defineProperty(Element.prototype, 'innerHTML', {
@@ -180,21 +176,27 @@
     }
   });
 
-  /* 3) страховка только по ДОБАВЛЕНИЮ узлов (НЕ по атрибутам src — иначе петля).
-        Дебаунс, чтобы не спамить при массовых вставках. */
   var moTimer = null;
   new MutationObserver(function () {
     if (moTimer) return;
     moTimer = setTimeout(function () { moTimer = null; fixWithin(document); }, 60);
   }).observe(document.documentElement, { childList: true, subtree: true });
 
-  /* ---------- встраиваемся в отрисовку: ТОЛЬКО миграция, без прогрева ---------- */
   var origRender = C.render;
   C.render = function () {
     var r = origRender.apply(this, arguments);
-    setTimeout(migratePass, 0);     // прогрев кэша убран: загрузка ленивая, по факту появления img
+    setTimeout(migratePass, 0);
     return r;
   };
+
+  // Запуск миграции при загрузке страницы
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      if (can()) setTimeout(migratePass, 500);
+    });
+  } else {
+    if (can()) setTimeout(migratePass, 500);
+  }
 
   C.ph = { upload: uploadOne, getUrl: getUrl, migrate: migratePass, PREFIX: PREFIX };
 })(window.CC);
