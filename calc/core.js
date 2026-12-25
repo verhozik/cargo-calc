@@ -1,11 +1,8 @@
-/* core.js — константы, состояние, утилиты, хранилище, доступ, тосты и undo.
-   Фотографии хранятся локально и НЕ попадают в серверную синхронизацию напрямую:
-   calc/photos.js переносит их в облако РФ и заменяет ключами phkey:.
+/* core.js — константы, состояние, утилиты, хранилище, доступ, тосты, undo.
    В демо-режиме любые записи отключены.
    Текущая вкладка (view) сохраняется вместе с остальными данными.
    Брендирование экспорта и копирования — через C.brand.*
-   Адрес API берётся из единой точки: config.js → window.CC_API.
-   Версия 16: восстановлена целостность после ручной правки адреса. */
+   Адрес API берётся из единой точки: config.js → window.CC_API. */
 window.CC = window.CC || {};
 (function (C) {
   "use strict";
@@ -70,7 +67,9 @@ window.CC = window.CC || {};
           var r = localStorage.getItem(C.K[k]);
           if (r !== null) { try { data[C.K[k]] = JSON.parse(r); } catch (e) {} }
         });
-        var body = JSON.stringify({ data: data }, function (key, val) { return key === 'photos' ? undefined : val; });
+        // Фотографии (phkey:) теперь синхронизируются — это короткие ссылки,
+        // а не base64. Реальные файлы лежат в Object Storage, ключи phkey: занимают ~60 байт.
+        var body = JSON.stringify({ data: data });
         fetch(C.API + '/data', { method:'PUT', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + C.auth.tok() }, body: body }).catch(function(){});
       }, 900);
     },
@@ -109,11 +108,6 @@ window.CC = window.CC || {};
     var b = C.U.$('themeBtn'); if (b) b.textContent = C.S.settings.dark ? 'Светлая тема' : 'Тёмная тема';
   };
 
-  /* ---------- брендирование экспорта и копирования ----------
-     - В подписке: ненавязчивая подпись с сайтом
-     - В демо / на бесплатном тарифе: с намёком на подписку
-     - В JSON-бэкап подпись сайта НЕ попадает (сломает импорт);
-       метку владельца _ownerEmail добавляет guard.js при выгрузке */
   C.brand = {
     line: function () {
       var paid = C.auth.access();
