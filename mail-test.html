@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Почта — диагностика · Карго Калькулятор</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="styles.css?v=3">
+<script src="sale-config.js"></script>
+<script src="config.js?v=1"></script>
+<style>
+body{padding-top:var(--nav-h)}
+.wrap{max-width:860px;margin:0 auto;padding:22px 18px 70px}
+h1{margin:0 0 4px;font-size:22px;color:var(--green-d)}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 16px}
+pre{margin:0;padding:12px;background:var(--sunk);border:1px solid var(--line);border-radius:3px;font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;color:var(--ink2)}
+pre::-webkit-scrollbar{width:10px}
+pre::-webkit-scrollbar-track{background:var(--surface)}
+pre::-webkit-scrollbar-thumb{background:var(--green);border:2px solid var(--surface);border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1;min-width:200px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Почта: диагностика и проверка</h1>
+<p class="sub">Страница показывает, какие настройки почты видит функция, и отправляет тестовое письмо с полным логом SMTP-диалога. Доступна только администратору.</p>
+
+<div class="card" id="loginCard">
+  <div class="ch">Вход администратора</div>
+  <label>Пароль админки</label>
+  <div class="passrow"><input id="admPass" type="password" autocomplete="current-password"><button type="button" id="toggle">показать</button></div>
+  <div class="err" id="loginErr"></div>
+  <button class="btn" id="loginBtn" style="margin-top:12px">Войти</button>
+</div>
+
+<div id="panel" style="display:none">
+  <div class="card">
+    <div class="ch">Что видит функция <span class="sp"><button class="btn sec sm" id="reload">Обновить</button></span></div>
+    <div id="env"></div>
+    <div class="note warn" style="margin-top:12px">Если SMTP_PASS_SET = false — переменная не задана в версии функции. Для Яндекса нужен пароль приложения (Яндекс ID → Безопасность → Пароли приложений), а не обычный пароль от почты.</div>
+  </div>
+  <div class="card">
+    <div class="ch">Тестовое письмо</div>
+    <div class="row">
+      <div><label>Куда отправить</label><input id="to" type="email" placeholder="оставьте пустым — уйдёт на адрес поддержки"></div>
+      <button class="btn" id="send" style="flex:none">Отправить тест</button>
+      <button class="btn sec" id="flush" style="flex:none">Разобрать очередь</button>
+    </div>
+    <div class="err" id="msg"></div>
+    <div class="ch" style="margin-top:14px">Лог SMTP-диалога</div>
+    <pre id="log">Нажмите «Отправить тест» — здесь появится весь диалог с почтовым сервером.</pre>
+  </div>
+  <div class="card">
+    <div class="ch">Журнал отправок</div>
+    <div class="tblwrap"><table id="logTable"></table></div>
+  </div>
+</div>
+</div>
+<script src="nav.js?v=10"></script>
+<script>
+(function(){
+'use strict';
+var API=window.CC_API||'';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function tok(){return localStorage.getItem('cargo_admin_token');}
+function api(p,o){o=o||{};o.headers=Object.assign({'Content-Type':'text/plain;charset=UTF-8','Authorization':'Bearer '+tok()},o.headers||{});return fetch(API+p,o).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;});});}
+function dt(ms){return ms?new Date(ms).toLocaleString('ru-RU'):'—';}
+$('toggle').onclick=function(){var p=$('admPass');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'показать':'скрыть';};
+$('loginBtn').onclick=function(){
+  $('loginErr').textContent='';
+  fetch(API+'/admin/login',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({pass:$('admPass').value})})
+  .then(function(r){return r.json();}).then(function(d){
+    if(d.token){localStorage.setItem('cargo_admin_token',d.token);open();}
+    else $('loginErr').textContent=d.error||'Неверный пароль';
+  }).catch(function(e){$('loginErr').textContent='Ошибка связи: '+e.message;});
+};
+function open(){$('loginCard').style.display='none';$('panel').style.display='block';load();}
+function load(){
+  api('/admin/mail/diag').then(function(d){
+    var e=d.env;
+    $('env').innerHTML='<div class="kv"><span>SMTP_USER</span><b>'+esc(e.SMTP_USER)+'</b></div>'
+      +'<div class="kv"><span>SMTP_PASS задан</span><b>'+(e.SMTP_PASS_SET?'<span class="badge ok">да</span>':'<span class="badge bad">нет</span>')+'</b></div>'
+      +'<div class="kv"><span>Сервер / порт</span><b>'+esc(e.SMTP_HOST)+' : '+e.SMTP_PORT+(e.SMTP_SECURE?' (TLS)':' (STARTTLS)')+'</b></div>'
+      +'<div class="kv"><span>Таймаут</span><b>'+e.SMTP_TIMEOUT+' мс</b></div>'
+      +'<div class="kv"><span>Адрес поддержки</span><b>'+esc(d.support||'—')+'</b></div>'
+      +'<div class="kv"><span>Писем в очереди</span><b>'+d.queue+'</b></div>';
+    $('logTable').innerHTML='<tr><th>Когда</th><th>Кому</th><th>Тема</th><th>Итог</th><th>Ошибка</th></tr>'+(d.log||[]).map(function(x){
+      return '<tr><td>'+dt(x.at)+'</td><td>'+esc(x.to)+'</td><td>'+esc(x.subject)+'</td><td>'+(x.ok?'<span class="badge ok">ушло</span>':'<span class="badge bad">ошибка</span>')+'</td><td style="white-space:normal;max-width:320px">'+esc(x.error||'')+'</td></tr>';
+    }).join('');
+  }).catch(function(e){$('msg').textContent=e.message;});
+}
+$('reload').onclick=load;
+$('send').onclick=function(){
+  $('msg').textContent='Отправляю…';$('send').disabled=true;
+  api('/admin/mail/test',{method:'POST',body:JSON.stringify({to:$('to').value.trim()})})
+  .then(function(d){
+    $('send').disabled=false;
+    $('msg').style.color=d.sent?'var(--green-d)':'var(--clay)';
+    $('msg').textContent=d.sent?('Письмо отправлено на '+d.to+'. Проверьте почту и «Спам».'):('Не отправлено: '+d.error);
+    $('log').textContent=(d.log||[]).join('\n')||'(лог пуст)';
+    load();
+  }).catch(function(e){$('send').disabled=false;$('msg').style.color='';$('msg').textContent=e.message;});
+};
+$('flush').onclick=function(){
+  $('flush').disabled=true;
+  api('/admin/mail/flush',{method:'POST',body:'{}'}).then(function(d){
+    $('flush').disabled=false;
+    $('msg').style.color='var(--green-d)';
+    $('msg').textContent='Очередь: отправлено '+d.sent+', отброшено '+d.dropped+', осталось '+d.left;
+    load();
+  }).catch(function(e){$('flush').disabled=false;$('msg').textContent=e.message;});
+};
+if(tok())open();
+})();
+</script>
+</body>
+</html>
