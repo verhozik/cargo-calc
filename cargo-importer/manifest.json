@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Карго Калькулятор — импорт товара",
+  "version": "1.0.0",
+  "description": "Добавляет товар с 1688, Taobao, Tmall, Poizon, Pinduoduo, JD, AliExpress, Ozon, Wildberries, Яндекс Маркета и МегаМаркета в Карго Калькулятор одним кликом.",
+  "permissions": ["activeTab", "scripting", "storage", "tabs"],
+  "host_permissions": [
+    "https://*.1688.com/*",
+    "https://*.taobao.com/*",
+    "https://*.tmall.com/*",
+    "https://*.dewu.com/*",
+    "https://*.poizon.com/*",
+    "https://*.yangkeduo.com/*",
+    "https://*.pinduoduo.com/*",
+    "https://*.jd.com/*",
+    "https://*.aliexpress.com/*",
+    "https://*.ozon.ru/*",
+    "https://*.wildberries.ru/*",
+    "https://market.yandex.ru/*",
+    "https://*.megamarket.ru/*",
+    "https://cargo-calc.ru/*",
+    "https://*.storage.yandexcloud.net/*"
+  ],
+  "action": { "default_popup": "popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://cargo-calc.ru/*"],
+      "js": ["cargo-bridge.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
