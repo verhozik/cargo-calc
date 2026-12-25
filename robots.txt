@@ -13,3 +13,4 @@ Disallow: /*?login=
 Disallow: /*?reset=
 Disallow: /*?confirm=
 Sitemap: https://cargo-calc.ru/sitemap.xml
+Disallow: /analytics.html
