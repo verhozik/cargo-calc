@@ -5,9 +5,11 @@ Disallow: /pay.html
 Disallow: /admin.html
 Disallow: /recovery.html
 Disallow: /stats.html
-Disallow: /icon-maker.html
+Disallow: /mail-test.html
 Disallow: /metrika-goals-guide.html
 Disallow: /docs/
 Disallow: /*?demo=
 Disallow: /*?login=
+Disallow: /*?reset=
+Disallow: /*?confirm=
 Sitemap: https://cargo-calc.ru/sitemap.xml
