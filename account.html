@@ -429,6 +429,19 @@ $('helpBtn').onclick=function(){document.getElementById('sec-help').scrollIntoVi
 $('logoutAll').onclick=function(){openModal('sessModal');};
 $('sessHere').onclick=function(){closeModal('sessModal');doLogout();};
 $('sessChange').onclick=function(){closeModal('sessModal');document.getElementById('sec-security').scrollIntoView({behavior:'smooth'});setTimeout(function(){$('cpOld').focus();},350);};
+function cleanPayLog(){
+  var l=payLog(),cfgTariffs=(CFG&&CFG.tariffs)||[];
+  if(!cfgTariffs.length)return;
+  var validIds=cfgTariffs.map(function(t){return t.id;});
+  var minPrice=Math.min.apply(null,cfgTariffs.map(function(t){return N(t.price);}));
+  var cleaned=l.filter(function(x){
+    if(x.src==='server')return true;
+    if(validIds.indexOf(x.tariff)<0)return false;
+    if(N(x.amount)<minPrice*0.5)return false;
+    return true;
+  });
+  if(cleaned.length!==l.length)savePayLog(cleaned);
+}
 function init(){
   $('errBar').classList.remove('on');
   Promise.all([api('/auth/me'),window.CCFG_READY])
@@ -439,6 +452,7 @@ function init(){
     if(!localStorage.getItem('cargo_device'))localStorage.setItem('cargo_device',deviceName());
     try{if(window.CC&&CC.store)CC.store.load();}catch(e){}
     BOXES=read(K.boxes,[]);if(!Array.isArray(BOXES))BOXES=[];
+    cleanPayLog();
     markPaidOps();
     renderAll();startPoll();
     maybeFastPoll();
