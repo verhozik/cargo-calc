@@ -67,12 +67,12 @@ window.CC = window.CC || {};
       var r = localStorage.getItem(C.K[k]);
       if (r !== null) { try { data[C.K[k]] = JSON.parse(r); } catch (e) {} }
     });
-    // Было: var body = JSON.stringify({ data: data }, function (key, val) { return key === 'photos' ? undefined : val; });
-    // Стало: без replacer, photos (phkey:) синхронизируются
-    var body = JSON.stringify({ data: data });
-    fetch(C.API + '/data', { method:'PUT', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + C.auth.tok() }, body: body }).catch(function(){});
-  }, 900);
-},
+          var body = JSON.stringify({ data: data }, function (key, val) {
+        if (key === 'photos' && Array.isArray(val)) {
+          return val.filter(function (s) { return typeof s === 'string' && s.indexOf('phkey:') === 0; });
+        }
+        return val;
+      });
     load: function () {
       var S = C.S, r = C.U.read, K = C.K;
       S.boxes = r(K.boxes, []); if (!Array.isArray(S.boxes)) S.boxes = [];
