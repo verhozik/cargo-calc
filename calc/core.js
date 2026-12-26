@@ -59,20 +59,20 @@ window.CC = window.CC || {};
       C.store.sync();
     },
     sync: function () {
-      if (C.S.demo || !C.auth.tok() || !C.auth.access()) return;
-      clearTimeout(syncTimer);
-      syncTimer = setTimeout(function () {
-        var data = {};
-        Object.keys(C.K).forEach(function (k) {
-          var r = localStorage.getItem(C.K[k]);
-          if (r !== null) { try { data[C.K[k]] = JSON.parse(r); } catch (e) {} }
-        });
-        // Фотографии (phkey:) теперь синхронизируются — это короткие ссылки,
-        // а не base64. Реальные файлы лежат в Object Storage, ключи phkey: занимают ~60 байт.
-        var body = JSON.stringify({ data: data });
-        fetch(C.API + '/data', { method:'PUT', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + C.auth.tok() }, body: body }).catch(function(){});
-      }, 900);
-    },
+  if (C.S.demo || !C.auth.tok() || !C.auth.access()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(function () {
+    var data = {};
+    Object.keys(C.K).forEach(function (k) {
+      var r = localStorage.getItem(C.K[k]);
+      if (r !== null) { try { data[C.K[k]] = JSON.parse(r); } catch (e) {} }
+    });
+    // Было: var body = JSON.stringify({ data: data }, function (key, val) { return key === 'photos' ? undefined : val; });
+    // Стало: без replacer, photos (phkey:) синхронизируются
+    var body = JSON.stringify({ data: data });
+    fetch(C.API + '/data', { method:'PUT', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + C.auth.tok() }, body: body }).catch(function(){});
+  }, 900);
+},
     load: function () {
       var S = C.S, r = C.U.read, K = C.K;
       S.boxes = r(K.boxes, []); if (!Array.isArray(S.boxes)) S.boxes = [];
