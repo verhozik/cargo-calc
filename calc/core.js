@@ -6,7 +6,7 @@
 window.CC = window.CC || {};
 (function (C) {
   "use strict";
-  C.API = window.CC_API || (window.SALE && window.SALE.api) || 'https://d5dp37nfqlccbp2nljhr.c9rejyzt.apigw.yandexcloud.net';
+  C.API = window.CC_API || (window.SALE && window.SALE.api) || '';
   C.site = 'cargo-calc.ru';
   C.K = { rates:'cargo_rates', history:'cargo_history', settings:'cargo_settings', cargo:'cargo_companies',
           boxes:'cargo_boxes', currentBox:'cargo_current_box', favorites:'cargo_favorites',
@@ -59,20 +59,30 @@ window.CC = window.CC || {};
       C.store.sync();
     },
     sync: function () {
-  if (C.S.demo || !C.auth.tok() || !C.auth.access()) return;
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(function () {
-    var data = {};
-    Object.keys(C.K).forEach(function (k) {
-      var r = localStorage.getItem(C.K[k]);
-      if (r !== null) { try { data[C.K[k]] = JSON.parse(r); } catch (e) {} }
-    });
-          var body = JSON.stringify({ data: data }, function (key, val) {
-        if (key === 'photos' && Array.isArray(val)) {
-          return val.filter(function (s) { return typeof s === 'string' && s.indexOf('phkey:') === 0; });
-        }
-        return val;
-      });
+      if (C.S.demo || !C.auth.tok() || !C.auth.access()) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(function () {
+        var data = {};
+        Object.keys(C.K).forEach(function (k) {
+          var r = localStorage.getItem(C.K[k]);
+          if (r !== null) { try { data[C.K[k]] = JSON.parse(r); } catch (e) {} }
+        });
+        var body = JSON.stringify({ data: data }, function (key, val) {
+          if (key === 'photos' && Array.isArray(val)) {
+            return val.filter(function (s) { return typeof s === 'string' && s.indexOf('phkey:') === 0; });
+          }
+          return val;
+        });
+        if (!C.API) return;
+        fetch(C.API + '/data', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + C.auth.tok() },
+          body: body
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          if (j && j.updatedAt) localStorage.setItem('cargo_sync_at', String(j.updatedAt));
+        }).catch(function () {});
+      }, 1200);
+    },
     load: function () {
       var S = C.S, r = C.U.read, K = C.K;
       S.boxes = r(K.boxes, []); if (!Array.isArray(S.boxes)) S.boxes = [];
