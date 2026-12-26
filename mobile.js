@@ -1,6 +1,8 @@
-/* mobile.js v7 — мобильный слой + правила пароля + восстановление + обработка
-   ссылки подтверждения email (?confirmed=1 / ?confirm=token) и якорь пробного
-   периода к дате регистрации. Адрес из window.CC_API. */
+/* mobile.js v8 — мобильный слой.
+   Нижняя панелька калькулятора включается ТОЛЬКО на калькуляторе
+   (проверка по его кнопкам вкладок), чтобы не прятать меню кабинета.
+   Универсальные вещи (установка как приложение, офлайн-подсказки,
+   потянуть-вниз, вход на главной/калькуляторе) работают на всех страницах. */
 (function () {
   "use strict";
   var COARSE = window.matchMedia && matchMedia('(pointer:coarse)').matches;
@@ -9,6 +11,11 @@
   var deferred = null;
   var API = window.CC_API || '';
   var PASS_RE = /^(?=.*[A-Za-zА-Яа-я])(?=.*\d).{8,}$/;
+
+  /* калькулятор опознаём по его собственным кнопкам вкладок в боковой колонке */
+  function isCalc() {
+    return !!(window.CC && window.CC.S && document.querySelector('.side .nav[data-view]'));
+  }
 
   function narrow() { return window.innerWidth <= 860; }
   function mtoast(msg) {
@@ -24,31 +31,31 @@
     if (/Windows/.test(u)) o = 'Windows'; else if (/Android/.test(u)) o = 'Android'; else if (/iPhone|iPad/.test(u)) o = 'iOS'; else if (/Mac OS/.test(u)) o = 'macOS'; else if (/Linux/.test(u)) o = 'Linux';
     return b + ' · ' + o;
   }
-  function anchorTrial(createdAt){ if(createdAt){ try{localStorage.setItem('cargo_demo_start',String(createdAt));}catch(e){} } }
-  function storeVerified(d){ try{localStorage.setItem('cargo_email_verified', d && d.emailVerified===false?'0':'1');}catch(e){} }
-  function stripParams(keys){
-    var u=new URL(location.href);var changed=false;
-    keys.forEach(function(k){if(u.searchParams.has(k)){u.searchParams.delete(k);changed=true;}});
-    if(changed)history.replaceState(null,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')+u.hash);
+  function anchorTrial(createdAt) { if (createdAt) { try { localStorage.setItem('cargo_demo_start', String(createdAt)); } catch (e) {} } }
+  function storeVerified(d) { try { localStorage.setItem('cargo_email_verified', d && d.emailVerified === false ? '0' : '1'); } catch (e) {} }
+  function stripParams(keys) {
+    var u = new URL(location.href), changed = false;
+    keys.forEach(function (k) { if (u.searchParams.has(k)) { u.searchParams.delete(k); changed = true; } });
+    if (changed) history.replaceState(null, '', u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString() : '') + u.hash);
   }
-  function handleConfirm(){
-    var p=new URLSearchParams(location.search);
-    if(p.get('confirmed')==='1'){
-      try{localStorage.setItem('cargo_email_verified','1');}catch(e){}
+  function handleConfirm() {
+    var p = new URLSearchParams(location.search);
+    if (p.get('confirmed') === '1') {
+      try { localStorage.setItem('cargo_email_verified', '1'); } catch (e) {}
       mtoast('Email подтверждён, спасибо');
       stripParams(['confirmed']);
       return;
     }
-    var tok=p.get('confirm');
-    if(tok){
-      fetch(API+'/auth/confirm?token='+encodeURIComponent(tok))
-      .then(function(r){return r.json();})
-      .then(function(d){
-        if(d&&d.confirmed){try{localStorage.setItem('cargo_email_verified','1');}catch(e){}mtoast('Email подтверждён, спасибо');}
-        else mtoast((d&&d.error)||'Ссылка подтверждения недействительна');
-        stripParams(['confirm']);
-      })
-      .catch(function(){mtoast('Не удалось подтвердить email');stripParams(['confirm']);});
+    var tok = p.get('confirm');
+    if (tok) {
+      fetch(API + '/auth/confirm?token=' + encodeURIComponent(tok))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.confirmed) { try { localStorage.setItem('cargo_email_verified', '1'); } catch (e) {} mtoast('Email подтверждён, спасибо'); }
+          else mtoast((d && d.error) || 'Ссылка подтверждения недействительна');
+          stripParams(['confirm']);
+        })
+        .catch(function () { mtoast('Не удалось подтвердить email'); stripParams(['confirm']); });
     }
   }
 
@@ -103,12 +110,9 @@
     '@media(max-width:860px){',
     'body.has-mbar .side{display:none}',
     'body.has-mbar .shell{grid-template-columns:1fr}',
-    '.subnav{position:sticky;top:var(--nav-h,56px);z-index:35;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:var(--bg,#F2F0E9);padding:6px 2px}',
-    '.subnav::-webkit-scrollbar{display:none}',
     '.prefsbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}',
     '.prefsbar::-webkit-scrollbar{display:none}',
     '.pb-item{flex:0 0 auto}',
-    '.hero .sp{width:100%;justify-content:flex-start}',
     '}',
     '@media(pointer:coarse){#gateAuth input{min-height:46px}.gtabs button{min-height:44px}}',
     '@media print{#mbar,#installPill,#msheet,#pull,#verifyBar{display:none!important}}'
@@ -152,7 +156,7 @@
   window.addEventListener('appinstalled', function () { pill.classList.remove('on'); deferred = null; mtoast('Приложение установлено'); });
   pill.onclick = function () {
     if (deferred) { deferred.prompt(); deferred.userChoice.then(function (r) { if (r && r.outcome === 'accepted') pill.classList.remove('on'); deferred = null; }); return; }
-    if (IOS) { openSheet('Установить на iPhone', [ { text: '1. Нажмите «Поделиться» в Safari.<br>2. Выберите «На экран «Домой»».<br>3. Нажмите «Добавить».' }, { label: 'Понятно', onclick: function () {} } ]); return; }
+    if (IOS) { openSheet('Установить на iPhone', [{ text: '1. Нажмите «Поделиться» в Safari.<br>2. Выберите «На экран «Домой»».<br>3. Нажмите «Добавить».' }, { label: 'Понятно', onclick: function () {} }]); return; }
     mtoast('Меню браузера → «Установить приложение»');
   };
   if (IOS && !standalone) showPill();
@@ -162,8 +166,8 @@
 
   function hashRoute() {
     var h = location.hash.replace('#', '');
-    if (!h || !window.CC || !CC.S) return;
-    var map = { cart:'cart', boxes:'boxes', goods:'goods', analytics:'analytics', history:'history', fav:'fav', settings:'settings', cargo:'cargo' };
+    if (!h || !window.CC || !CC.S || !CC.render) return;
+    var map = { cart: 'cart', boxes: 'boxes', goods: 'goods', analytics: 'analytics', history: 'history', fav: 'fav', settings: 'settings', cargo: 'cargo' };
     if (map[h]) { CC.S.view = map[h]; CC.store.persist(); CC.render(); history.replaceState(null, '', location.pathname); }
   }
 
@@ -190,12 +194,12 @@
   }
 
   function verifyBanner() {
-    if (!document.querySelector('.shell')) return;
+    var main = document.getElementById('main');
+    if (!main || !isCalc()) return;
     var need = false;
     try { need = localStorage.getItem('cargo_email_verified') === '0' && !!localStorage.getItem('cargo_token'); } catch (e) {}
     if (!need) return;
     var old = document.getElementById('verifyBar'); if (old) old.remove();
-    var main = document.getElementById('main'); if (!main) return;
     var email = ''; try { email = localStorage.getItem('cargo_email') || ''; } catch (e) {}
     var bar = document.createElement('div');
     bar.id = 'verifyBar'; bar.className = 'note warn';
@@ -361,7 +365,7 @@
   };
   var bar = null;
   function buildBar() {
-    if (bar || !window.CC || !CC.S) return;
+    if (bar || !isCalc()) return;
     bar = document.createElement('nav'); bar.id = 'mbar'; bar.setAttribute('aria-label', 'Навигация');
     [['boxes', 'Коробки', IC.box], ['goods', 'Товар', IC.tag], ['cart', 'Корзина', IC.cart], ['more', 'Ещё', IC.dots]].forEach(function (t) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-mv', t[0]);
@@ -397,13 +401,15 @@
     if (nb && cb) { var v = parseInt(cb.textContent, 10) || 0; nb.textContent = v; nb.style.display = v ? '' : 'none'; }
     if (nc && cc) { var w = parseInt(cc.textContent, 10) || 0; nc.textContent = w; nc.style.display = w ? '' : 'none'; }
   }
-  function syncBodyClass() { document.body.classList.toggle('has-mbar', !!bar && (narrow() || COARSE)); }
+  function syncBodyClass() {
+    document.body.classList.toggle('has-mbar', !!bar && (narrow() || COARSE));
+  }
   window.addEventListener('resize', syncBodyClass);
 
   var lpTimer = null;
   document.addEventListener('touchstart', function (e) {
     var card = e.target.closest && e.target.closest('.cc-card');
-    if (!card) return;
+    if (!card || !isCalc()) return;
     lpTimer = setTimeout(function () { buzz(12); cardActions(card); lpTimer = null; }, 450);
   }, { passive: true });
   ['touchmove', 'touchend', 'touchcancel'].forEach(function (ev) {
@@ -438,7 +444,7 @@
   var py0 = null, pdy = 0, pready = false;
   document.addEventListener('touchstart', function (e) {
     if (window.scrollY > 1) return;
-    if (e.target.closest && e.target.closest('input,textarea,select,.tblwrap,.cc-olist,#mbar,#msheet,.modal,#gate')) return;
+    if (e.target.closest && e.target.closest('input,textarea,select,.tblwrap,.cc-olist,#mbar,#msheet,.modal,#gate,#drawer,#side,.side')) return;
     py0 = e.touches[0].clientY; pdy = 0; pready = false;
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
@@ -457,23 +463,30 @@
   }, { passive: true });
   function doRefresh() {
     buzz(10);
-    if (window.CC && CC.render) { CC.render(); mtoast('Обновлено'); }
+    if (isCalc() && window.CC && CC.render) { CC.render(); mtoast('Обновлено'); }
     var sr = document.getElementById('subRefresh'); if (sr) sr.click();
     var dr = document.getElementById('dRefresh'); if (dr) dr.click();
+    if (!isCalc() && !sr && !dr) mtoast('Обновлено');
   }
 
   function boot() {
     handleConfirm();
-    hashRoute();
     gateAuth();
     indexAuth();
-    if (window.CC && CC.S && document.querySelector('.shell')) {
-      buildBar(); syncBodyClass(); verifyBanner();
+    if (isCalc()) {
+      hashRoute();
+      buildBar();
+      syncBodyClass();
+      verifyBanner();
       if (CC.render && !CC.__mobWrap) {
         CC.__mobWrap = 1;
         var orig = CC.render;
         CC.render = function () { var r = orig.apply(this, arguments); setTimeout(updateBar, 0); return r; };
       }
+    } else {
+      /* на кабинете и других страницах панельку калькулятора не включаем,
+         чтобы не прятать их собственное меню */
+      document.body.classList.remove('has-mbar');
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
