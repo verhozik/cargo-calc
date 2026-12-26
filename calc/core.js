@@ -1,8 +1,12 @@
-/* core.js — константы, состояние, утилиты, хранилище, доступ, тосты, undo.
+/* core.js — константы, состояние, утилиты, хранилище, доступ, тосты и undo.
+   Фотографии: сырые base64 НЕ уходят в /data (раздувают payload за лимит 2.2 МБ).
+   calc/photos.js переносит их в Object Storage и заменяет ключами phkey:;
+   в /data уходят только короткие ссылки phkey:, поэтому фото синхронизируются.
    В демо-режиме любые записи отключены.
    Текущая вкладка (view) сохраняется вместе с остальными данными.
    Брендирование экспорта и копирования — через C.brand.*
-   Адрес API берётся из единой точки: config.js → window.CC_API. */
+   Адрес API берётся из единой точки: config.js → window.CC_API.
+   Версия 17: синхронизация phkey-ссылок без раздувания payload. */
 window.CC = window.CC || {};
 (function (C) {
   "use strict";
@@ -67,9 +71,15 @@ window.CC = window.CC || {};
           var r = localStorage.getItem(C.K[k]);
           if (r !== null) { try { data[C.K[k]] = JSON.parse(r); } catch (e) {} }
         });
-        // Фотографии (phkey:) теперь синхронизируются — это короткие ссылки,
-        // а не base64. Реальные файлы лежат в Object Storage, ключи phkey: занимают ~60 байт.
-        var body = JSON.stringify({ data: data });
+        // В /data уходят ТОЛЬКО ссылки phkey: (короткие). Сырые base64 не отправляем:
+        // они мигрируют в Object Storage через photos.js и заменяются на phkey:,
+        // после чего попадают в синхронизацию. Иначе payload > 2.2 МБ → 413 → ломается вся синхронизация.
+        var body = JSON.stringify({ data: data }, function (key, val) {
+          if (key === 'photos' && Array.isArray(val)) {
+            return val.filter(function (s) { return typeof s === 'string' && s.indexOf('phkey:') === 0; });
+          }
+          return val;
+        });
         fetch(C.API + '/data', { method:'PUT', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + C.auth.tok() }, body: body }).catch(function(){});
       }, 900);
     },
@@ -108,6 +118,11 @@ window.CC = window.CC || {};
     var b = C.U.$('themeBtn'); if (b) b.textContent = C.S.settings.dark ? 'Светлая тема' : 'Тёмная тема';
   };
 
+  /* ---------- брендирование экспорта и копирования ----------
+     - В подписке: ненавязчивая подпись с сайтом
+     - В демо / на бесплатном тарифе: с намёком на подписку
+     - В JSON-бэкап подпись сайта НЕ попадает (сломает импорт);
+       метку владельца _ownerEmail добавляет guard.js при выгрузке */
   C.brand = {
     line: function () {
       var paid = C.auth.access();
