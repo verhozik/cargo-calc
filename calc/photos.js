@@ -3,31 +3,22 @@
    не видел phkey: (иначе ERR_UNKNOWN_URL_SCHEME). Реальные адреса подставляются
    в фоне из Object Storage, по одному запросу на ключ (дедуп промисов).
    Подключается ПОСЛЕ calc/backup.js. Без подписки не активен.
-   Миграция base64 → phkey: запускается при загрузке страницы, после каждого
-   persist и после каждого render; при сбое показывает тост с причиной. */
+   
+   Миграция: при загрузке страницы автоматически конвертирует старые base64
+   в phkey: и синхронизирует в облако. */
 (function (C) {
   "use strict";
   if (!C || !C.store) { console.warn('photos.js: core.js не загружен'); return; }
 
   var PREFIX = 'phkey:';
   var BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  var urlCache = {};    // key -> {url, exp}
-  var pending  = {};    // key -> Promise (дедуп: один сетевой запрос на ключ)
-  var inFlight = {};    // dataURL -> true (защита от повторной миграции)
+  var urlCache = {};
+  var pending  = {};
+  var inFlight = {};
   var migrating = false;
 
   function can() { return !C.S.demo && C.auth.tok() && C.auth.access(); }
 
-  /* После каждого persist планируем миграцию base64 → phkey,
-     чтобы фото ушли в облако даже если render не вызывался. */
-  var origPersist = C.store.persist;
-  C.store.persist = function () {
-    var r = origPersist.apply(this, arguments);
-    setTimeout(migratePass, 0);
-    return r;
-  };
-
-  /* ---------- все места, где лежат фото ---------- */
   function eachPhoto(cb) {
     (C.S.boxes || []).forEach(function (b) {
       (b.tracks || []).forEach(function (t) {
@@ -51,11 +42,11 @@
       if (Array.isArray(it.photos)) it.photos.forEach(function (s, pi) { cb(it.photos, pi); });
     });
   }
+  
   function replaceEverywhere(from, to) {
     eachPhoto(function (arr, pi) { if (arr[pi] === from) arr[pi] = to; });
   }
 
-  /* ---------- загрузка одного фото в облако ---------- */
   function uploadOne(dataUrl) {
     return fetch(C.API + '/photo/upload', {
       method: 'POST',
@@ -77,7 +68,6 @@
     });
   }
 
-  /* ---------- перенос старых base64 в облако (очередь по 2) ---------- */
   function migratePass() {
     if (!can() || migrating) return;
     var queue = [];
@@ -105,7 +95,6 @@
           }).catch(function (e) {
             console.warn('photos.js: не удалось загрузить фото', e.message);
             delete inFlight[src];
-            if (C.fx && C.fx.toast) C.fx.toast('Фото не загружено в облако: ' + e.message);
           }).then(function () { active--; i++; next(); });
         })(queue[i++]);
       }
@@ -113,7 +102,6 @@
     next();
   }
 
-  /* ---------- реальный URL по ключу: ОДИН запрос на ключ, дедуп промисов ---------- */
   function getUrl(key) {
     var c = urlCache[key];
     if (c && c.exp > Date.now()) return Promise.resolve(c.url);
@@ -136,7 +124,11 @@
     return p;
   }
 
-  /* ---------- подмена реального URL на элемент ---------- */
+  function applyUrl(img, key, url) {
+    img.setAttribute('data-phkey', key);
+    img.src = url;
+  }
+  
   function resolveImg(img, key) {
     img.setAttribute('data-phkey', key);
     img.src = BLANK;
@@ -146,6 +138,7 @@
       img.title = 'Фото недоступно (нужна подписка или сеть)';
     });
   }
+  
   function fixWithin(root) {
     var list = (root || document).querySelectorAll('img[data-phkey]');
     for (var i = 0; i < list.length; i++) {
@@ -156,8 +149,6 @@
     }
   }
 
-  /* ================= ПЕРЕХВАТЫ ================= */
-  /* 1) img.src = "phkey:..." — программные присваивания */
   var srcDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   Object.defineProperty(HTMLImageElement.prototype, 'src', {
     configurable: true,
@@ -169,7 +160,6 @@
     }
   });
 
-  /* 2) innerHTML с src="phkey:..." — подмена на заглушку + data-phkey ДО вставки. */
   var ihDesc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
   var RE_SRC = /src=(["'])phkey:([^"']+)\1/g;
   Object.defineProperty(Element.prototype, 'innerHTML', {
@@ -186,14 +176,12 @@
     }
   });
 
-  /* 3) страховка по ДОБАВЛЕНИЮ узлов (не по атрибутам src — иначе петля). */
   var moTimer = null;
   new MutationObserver(function () {
     if (moTimer) return;
     moTimer = setTimeout(function () { moTimer = null; fixWithin(document); }, 60);
   }).observe(document.documentElement, { childList: true, subtree: true });
 
-  /* ---------- встраиваемся в отрисовку: миграция после render ---------- */
   var origRender = C.render;
   C.render = function () {
     var r = origRender.apply(this, arguments);
@@ -201,9 +189,11 @@
     return r;
   };
 
-  /* ---------- миграция при загрузке страницы ---------- */
+  // Запуск миграции при загрузке страницы
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { if (can()) setTimeout(migratePass, 500); });
+    document.addEventListener('DOMContentLoaded', function() {
+      if (can()) setTimeout(migratePass, 500);
+    });
   } else {
     if (can()) setTimeout(migratePass, 500);
   }
