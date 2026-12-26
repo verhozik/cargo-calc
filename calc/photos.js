@@ -1,11 +1,9 @@
 /* photos.js — облачные фото, чистая консоль, без петель.
-   Перехватывает вставку HTML и присваивание img.src, чтобы браузер НИКОГДА
-   не видел phkey: (иначе ERR_UNKNOWN_URL_SCHEME). Реальные адреса подставляются
-   в фоне из Object Storage, по одному запросу на ключ (дедуп промисов).
-   Подключается ПОСЛЕ calc/backup.js. Без подписки не активен.
-   
-   Миграция: при загрузке страницы автоматически конвертирует старые base64
-   в phkey: и синхронизирует в облако. */
+   Браузер НИКОГДА не видит phkey: (перехват innerHTML и img.src).
+   Загрузка байтов идёт ЧЕРЕЗ ФУНКЦИЮ (/photo/upload с data, либо перехват
+   браузерного PUT в Object Storage → /photo/put), чтобы не зависеть от CORS
+   браузер→S3. Чтение — presigned GET в <img> (CORS не требует).
+   Миграция base64 → phkey: при загрузке, после persist и после render. */
 (function (C) {
   "use strict";
   if (!C || !C.store) { console.warn('photos.js: core.js не загружен'); return; }
@@ -18,6 +16,42 @@
   var migrating = false;
 
   function can() { return !C.S.demo && C.auth.tok() && C.auth.access(); }
+
+  function blobToBase64(b){
+    return new Promise(function(res,rej){
+      if (typeof b === 'string') { res(b); return; }
+      var fr = new FileReader();
+      fr.onload = function(){ res(fr.result); };
+      fr.onerror = rej;
+      fr.readAsDataURL(b);
+    });
+  }
+  var nativeFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    try {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      var u = new URL(url);
+      if (method === 'PUT' && /(^|\.)storage\.yandexcloud\.net$/.test(u.hostname)) {
+        var key = decodeURIComponent(u.pathname.replace(/^\//, ''));
+        return blobToBase64(init && init.body).then(function (dataUrl) {
+          return nativeFetch(C.API + '/photo/put', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + C.auth.tok() },
+            body: JSON.stringify({ key: key, data: dataUrl })
+          });
+        });
+      }
+    } catch (e) {}
+    return nativeFetch(input, init);
+  };
+
+  var origPersist = C.store.persist;
+  C.store.persist = function () {
+    var r = origPersist.apply(this, arguments);
+    setTimeout(migratePass, 0);
+    return r;
+  };
 
   function eachPhoto(cb) {
     (C.S.boxes || []).forEach(function (b) {
@@ -42,28 +76,19 @@
       if (Array.isArray(it.photos)) it.photos.forEach(function (s, pi) { cb(it.photos, pi); });
     });
   }
-  
   function replaceEverywhere(from, to) {
     eachPhoto(function (arr, pi) { if (arr[pi] === from) arr[pi] = to; });
   }
 
   function uploadOne(dataUrl) {
-    return fetch(C.API + '/photo/upload', {
+    return nativeFetch(C.API + '/photo/upload', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + C.auth.tok() },
-      body: JSON.stringify({ name: 'p.jpg' })
+      body: JSON.stringify({ name: 'p.jpg', data: dataUrl })
     }).then(function (r) {
       return r.json().then(function (d) {
         if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
-        return d;
-      });
-    }).then(function (d) {
-      return fetch(dataUrl).then(function (r) { return r.blob(); }).then(function (blob) {
-        return fetch(d.uploadUrl, { method: 'PUT', body: blob, headers: { 'Content-Type': 'image/jpeg' } })
-          .then(function (r2) {
-            if (!r2.ok) throw new Error('PUT ' + r2.status);
-            return d.key;
-          });
+        return d.key;
       });
     });
   }
@@ -95,6 +120,7 @@
           }).catch(function (e) {
             console.warn('photos.js: не удалось загрузить фото', e.message);
             delete inFlight[src];
+            if (C.fx && C.fx.toast) C.fx.toast('Фото не загружено в облако: ' + e.message);
           }).then(function () { active--; i++; next(); });
         })(queue[i++]);
       }
@@ -107,7 +133,7 @@
     if (c && c.exp > Date.now()) return Promise.resolve(c.url);
     if (pending[key]) return pending[key];
     if (!can()) return Promise.reject(new Error('нет доступа'));
-    var p = fetch(C.API + '/photo/read?key=' + encodeURIComponent(key), {
+    var p = nativeFetch(C.API + '/photo/read?key=' + encodeURIComponent(key), {
       headers: { 'Authorization': 'Bearer ' + C.auth.tok() }
     }).then(function (r) {
       return r.json().then(function (d) {
@@ -124,11 +150,6 @@
     return p;
   }
 
-  function applyUrl(img, key, url) {
-    img.setAttribute('data-phkey', key);
-    img.src = url;
-  }
-  
   function resolveImg(img, key) {
     img.setAttribute('data-phkey', key);
     img.src = BLANK;
@@ -138,7 +159,6 @@
       img.title = 'Фото недоступно (нужна подписка или сеть)';
     });
   }
-  
   function fixWithin(root) {
     var list = (root || document).querySelectorAll('img[data-phkey]');
     for (var i = 0; i < list.length; i++) {
@@ -189,11 +209,8 @@
     return r;
   };
 
-  // Запуск миграции при загрузке страницы
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() {
-      if (can()) setTimeout(migratePass, 500);
-    });
+    document.addEventListener('DOMContentLoaded', function () { if (can()) setTimeout(migratePass, 500); });
   } else {
     if (can()) setTimeout(migratePass, 500);
   }
