@@ -132,15 +132,17 @@ var TARS=[],SEL=null,PROMO='',DISC=0,CFG=null;
 function $(id){return document.getElementById(id);}
 function N(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 function fmt(n){return N(n).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2});}
-function days(id){return id==='m12'?365:id==='m6'?183:id==='life'?36500:30;}
-function periodText(id){return id==='m12'?'один раз в год (каждые 365 дней)':id==='m6'?'один раз в 6 месяцев (каждые 183 дня)':id==='life'?'одноразово, без автосписаний':'один раз в месяц (каждые 30 дней)';}
+function tarById(id){return TARS.find(function(x){return x.id===id;})||null;}
+function isOneTime(id){var t=tarById(id);return t?(t.oneTime===true||id==='life'):id==='life';}
+function days(id){var t=tarById(id);if(t&&Number(t.days)>0)return Math.round(Number(t.days));return id==='m12'?365:id==='m6'?183:id==='life'?36500:30;}
+function periodText(id){if(isOneTime(id))return 'одноразово, без автосписаний';return 'один раз каждые '+days(id)+' дней';}
 function price(){var t=TARS.find(function(x){return x.id===SEL;});return t?N(t.price):0;}
 function finalPrice(){return Math.max(0,price()-DISC);}
 function sync(){
   var t=TARS.find(function(x){return x.id===SEL;});
   $('cSum').textContent=fmt(finalPrice())+' ₽';
-  $('cPer').textContent=SEL==='life'?'(разовый платёж)':('(автопродление: '+periodText(SEL)+')');
-  $('cNext').textContent=SEL==='life'?'не потребуется':new Date(Date.now()+days(SEL)*DAY).toLocaleDateString('ru-RU');
+  $('cPer').textContent=isOneTime(SEL)?'(разовый платёж)':('(автопродление: '+periodText(SEL)+'')+')';
+  $('cNext').textContent=isOneTime(SEL)?'не потребуется':new Date(Date.now()+days(SEL)*DAY).toLocaleDateString('ru-RU');
   var mail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value);
   $('payBtn').disabled=!($('consent').checked&&mail&&SEL);
   $('payBtn').textContent='Оплатить '+fmt(finalPrice())+' ₽ через Т-Банк';
