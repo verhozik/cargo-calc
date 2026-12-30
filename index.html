@@ -451,10 +451,10 @@ function renderTars(tars){
   var sp=$('stickPrice');if(sp&&isFinite(min))sp.textContent='от '+fmt(min)+' ₽';
   host.innerHTML=tars.map(function(t){
     return '<div class="tar'+(t.hit?' hit':'')+' rv in">'+(t.hit?'<span class="hitb">Выгодно</span>':'')
-      +'<h3>'+t.name+'</h3><div class="pr">'+fmt(t.price)+' ₽</div><div class="pd">'+t.period+(t.id==='life'?' · разовый платёж':' · автопродление')+'</div>'
+            +'<h3>'+t.name+'</h3><div class="pr">'+fmt(t.price)+' ₽</div><div class="pd">'+t.period+((t.oneTime===true||t.id==='life')?' · разовый платёж':' · автопродление')+'</div>'
       +'<ul>'+(t.desc||[]).map(function(d){return '<li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4"><path d="M5 13l4 4 10-11"/></svg>'+d+'</li>';}).join('')+'</ul>'
       +'<button class="btn" data-buy="'+t.id+'">Оформить за '+fmt(t.price)+' ₽</button>'
-      +'<div class="note">'+(t.id==='life'?'Без списаний: платите один раз':'Списание '+fmt(t.price)+' ₽ раз в '+(t.id==='m12'?'год':t.id==='m6'?'6 месяцев':'месяц'))+'</div></div>';
+           +'<div class="note">'+((t.oneTime===true||t.id==='life')?'Без списаний: платите один раз':'Списание '+fmt(t.price)+' ₽ каждые '+(Number(t.days)>0?Math.round(Number(t.days)):(t.id==='m12'?365:t.id==='m6'?183:30))+' дней')+'</div></div>';
   }).join('');
   host.querySelectorAll('[data-buy]').forEach(function(b){b.onclick=function(){SEL=b.getAttribute('data-buy');goBuy();};});
   var ld={
