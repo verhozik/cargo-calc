@@ -581,7 +581,7 @@ document.addEventListener('click',function(e){
     }).catch(function(ev){t.disabled=false;rm.textContent='Ошибка связи: '+ev.message;});
     return;
   }
-  if(a==='logout'){var tk=localStorage.getItem('cargo_token');if(tk&&window.CC_API){fetch(window.CC_API+'/auth/logout',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8','Authorization':'Bearer '+tk},body:'{}'}).catch(function(){});}localStorage.removeItem('cargo_token');localStorage.removeItem('cargo_access');ME=null;BOXES=[];showLogin();mtoast('Вы вышли');return;}
+      if(a==='logout'){var tk=localStorage.getItem('cargo_token');if(tk&&window.CC_API){fetch(window.CC_API+'/auth/logout',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8','Authorization':'Bearer '+tk},body:'{}'}).catch(function(){});}localStorage.removeItem('cargo_token');localStorage.removeItem('cargo_access');ME=null;BOXES=[];showLogin();return;}
   if(a==='logoutAll'){openModal('<h3>Завершить все сессии</h3><p class="hint">Смените пароль — и все другие устройства выйдут автоматически. Либо выйдите только здесь.</p><div class="acts"><button class="btn sec" data-act="logout">Выйти здесь</button><button class="btn" data-act="close">Остаться</button></div>');return;}
   if(a==='retry'){init();return;}
   if(a==='refreshStatus'){api('/pay/status').then(function(d){ME.sub=d.sub;ME.access=d.access;renderSub();renderOps();toast('Статус обновлён');}).catch(function(ev){toast(ev.message);});return;}
