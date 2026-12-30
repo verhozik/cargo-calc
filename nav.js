@@ -104,7 +104,12 @@
     caret.addEventListener("click", function (e) { e.stopPropagation(); menu.classList.toggle("on"); });
     document.addEventListener("click", function () { menu.classList.remove("on"); });
     menu.addEventListener("click", function (e) { e.stopPropagation(); });
-    document.getElementById("cnvOut").addEventListener("click", function () {
+        document.getElementById("cnvOut").addEventListener("click", function () {
+      var t = localStorage.getItem("cargo_token");
+      if (t && window.CC_API) {
+        fetch(window.CC_API + "/auth/logout", { method: "POST", keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=UTF-8", "Authorization": "Bearer " + t }, body: "{}" }).catch(function(){});
+      }
       localStorage.removeItem("cargo_token");
       localStorage.removeItem("cargo_email");
       localStorage.removeItem("cargo_access");
