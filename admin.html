@@ -423,15 +423,19 @@ function renderTariffs(){
       +'<button class="btn dgr sm" data-del="'+i+'">Удалить</button></div>'
       +'<div class="row3"><div><label>Название</label><input data-tf="name" data-i="'+i+'" value="'+esc(t.name)+'"></div>'
       +'<div><label>Цена, ₽</label><input type="number" data-tf="price" data-i="'+i+'" value="'+N(t.price)+'"></div>'
-      +'<div><label>Период</label><input data-tf="period" data-i="'+i+'" value="'+esc(t.period)+'"></div></div>'
+      +'<div><label>Период (текст на сайте)</label><input data-tf="period" data-i="'+i+'" value="'+esc(t.period)+'"></div></div>'
+      +'<div class="row2"><div><label>Срок доступа, дней</label><input type="number" min="1" max="36500" data-tf="days" data-i="'+i+'" value="'+(Number(t.days)||({m1:30,m6:183,m12:365,life:36500}[t.id]||0))+'"></div>'
+      +'<div><label style="display:flex;align-items:center;gap:8px;margin-top:22px"><input type="checkbox" data-tf="oneTime" data-i="'+i+'" style="width:16px;height:16px"'+((t.oneTime===true||t.id==='life')?' checked':'')+'> Разовый платёж (без автопродления)</label></div></div>'
       +'<label>Описание (каждый пункт с новой строки)</label><textarea data-tf="desc" data-i="'+i+'">'+esc((t.desc||[]).join('\n'))+'</textarea>'
       +'</div>';
   }).join('')||'<div class="empty">Тарифов нет — добавьте первый</div>';
-  host.querySelectorAll('[data-tf]').forEach(function(el){
+    host.querySelectorAll('[data-tf]').forEach(function(el){
     var ev=el.type==='checkbox'?'change':'input';
     el.addEventListener(ev,function(){
       var i=+el.getAttribute('data-i'),f=el.getAttribute('data-tf'),t=CFG.tariffs[i];if(!t)return;
       if(f==='price')t.price=N(el.value);
+      else if(f==='days')t.days=Math.max(0,Math.round(N(el.value)));
+      else if(f==='oneTime')t.oneTime=el.checked;
       else if(f==='hit')t.hit=el.checked;
       else if(f==='desc')t.desc=el.value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
       else t[f]=el.value;
@@ -464,7 +468,7 @@ function tarPreview(){
     return '<div class="pt'+(t.hit?' hit':'')+'" style="margin-bottom:10px"><h4>'+esc(t.name)+'</h4><div class="pr">'+N(t.price).toLocaleString('ru-RU')+' ₽</div><div class="hint">'+esc(t.period)+'</div><ul>'+((t.desc||[]).map(function(d){return '<li>'+esc(d)+'</li>';}).join(''))+'</ul></div>';
   }).join('')||'<div class="empty">Нет тарифов</div>';
 }
-$('tarAdd').onclick=function(){CFG.tariffs.push({id:'t'+Date.now(),name:'Новый тариф',price:299,period:'30 дней',desc:['Пункт 1'],hit:false});markCfg();renderTariffs();};
+$('tarAdd').onclick=function(){CFG.tariffs.push({id:'t'+Date.now(),name:'Новый тариф',price:299,period:'30 дней',days:30,oneTime:false,desc:['Пункт 1'],hit:false});markCfg();renderTariffs();};
 function proStatus(p){
   if(!p.active)return['off','Выключен'];
   if(p.expiresAt&&p.expiresAt<Date.now())return['expired','Истёк'];
